@@ -12,7 +12,7 @@ mkdir -p "$cache"
 
 echo "Wwise will securely prompt for your Audiokinetic email and password."
 "$cli" --cache-dir "$cache" download \
-    --sdk-version 2023.1.14.8770 \
+    --sdk-version 2025.1.6.9117 \
     --filter Packages=SDK \
     --filter DeploymentPlatforms=Windows_vc160 \
     --filter DeploymentPlatforms=Windows_vc170 \
@@ -22,7 +22,7 @@ echo "Wwise will securely prompt for your Audiokinetic email and password."
 
 echo "Authenticate once more to download and integrate the matching Unreal plugin."
 "$cli" --cache-dir "$cache" integrate-ue \
-    --integration-version 2023.1.14.3555 \
+    --integration-version 2025.1.6.4248 \
     --project "$project"
 
 echo "Wwise integration complete: $project"
