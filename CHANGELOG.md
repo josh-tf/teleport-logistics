@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.13
+
+- Runs on Satisfactory 1.2.6 (CL520140) with SML 3.12.1. The 1.2.6 update crashed the game when a save with a Teleporter Hub or Personnel Teleporter loaded, and hid the highlight and E prompt on every Teleport Logistics building. Thanks to [Matt Fellows](https://github.com/MattFellows) for the fix.
+- Endpoints no longer have a rate limit of their own. The 1,200 items/min and 600 m³/min ceilings matched a Mk.6 belt and a Mk.2 pipe, so they only ever held back faster belts and pipes added by other mods. An endpoint now moves whatever its connected belt or pipe carries. Buffers are unchanged at 64 items and 50 m³.
+
 ## 0.5.12
 
 - Buildings no longer snap themselves onto the sign areas of other machines while being placed. The rear sign pads were built on the placement hologram as well as the building, and exist for wall signs to attach to.
