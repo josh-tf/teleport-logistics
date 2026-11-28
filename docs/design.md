@@ -11,7 +11,7 @@ Accepted requirements and implemented policy:
 | Power failure | Transport continues. Management is unavailable and hub screens/lamps go dark until power returns. |
 | Identity | GUIDs identify hubs, routes and endpoints. Names are editable labels. Default uses a zero channel GUID. |
 | Naming | 1-64 characters, no control characters or outer whitespace. Route names are unique within a channel, case-insensitively. |
-| Multiple inputs | Contribute to the same route with per-endpoint rate limits. |
+| Multiple inputs | Contribute to the same route, each offering what its buffer holds. |
 | Multiple outputs | Share accepted material through persistent round-robin scheduling; blocked receivers are skipped. |
 | Mixed items | No automatic material filter. Input and output queues retain arrival order. A blocked first item is not bypassed for a later preferred item. |
 | Fluids | Distinct pipe endpoints; first successfully transferred fluid locks a route. Other fluid types cannot enter destination buffers on that route. |
@@ -22,7 +22,7 @@ Accepted requirements and implemented policy:
 | Unlock | One Tier 5 milestone unlocks four endpoint variants and the hub. |
 | Early limits | Up to 256 routes; directory pages contain 64 endpoints. |
 
-Balance is provisional: item endpoints have a 1,200 items/min ceiling and 64-item buffers; fluid endpoints have a 600 m³/min ceiling and 50 m³ buffers. Scheduling is capped to a quarter-second burst and therefore does not try to catch up indefinitely after long stalls. A fluid scheduling quantum is one m³, so short-term allocation can differ by that amount while remaining balanced over time. Hubs consume 5 MW.
+Balance is provisional: item endpoints have 64-item buffers and fluid endpoints 50 m³ buffers, with no rate limit of their own. The connected belt or pipe sets the pace, and each network tick an input may send what it holds and an output may take what it has room for. A fluid scheduling quantum is one m³, so short-term allocation can differ by that amount while remaining balanced over time. Hubs consume 5 MW.
 
 The interface exposes named channels and routes as searchable lists. Endpoints can select existing routes or create one by typing its name. The hub supplies the bonus directory, channel/route paths, media and buffer status, coordinates, live smoothed throughput, route rename/pause controls, and unused-route removal. A powered hub can also manage Default routes. The interface runs through Satisfactory's native interaction stack, follows its dark/orange visual language, handles Escape centrally, and scales down as a single surface for smaller resolutions.
 

@@ -58,8 +58,8 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     ConfigId = ::ConfigId();
     DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigName", "Teleport Logistics");
     Description = NSLOCTEXT("TeleportLogistics", "ConfigDescription",
-                            "Interface preferences. These apply to your game only and never change transport "
-                            "rates, power draw or travel timings.");
+                            "Interface preferences. These apply to your game only and never change "
+                            "transport, power draw or travel timings.");
 
     const TCHAR *Properties = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/");
     const auto Make = [this](const TCHAR *Name, UClass *Native, UClass *Concrete) {

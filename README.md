@@ -29,7 +29,7 @@ At Tier 9, unlock **Teleport Personnel Transport**. Build and power two **Person
 | Teleporter Hub | Optional channel management | 5 MW | None |
 | Personnel Teleporter | Pioneer travel | 50 MW at each end | None |
 
-Logistics ceilings are **1,200 items/min** and **600 m³/min per endpoint**, limited by connected belts/pipes, supply and receiver capacity. Multiple inputs merge; multiple outputs share available supply and skip full receivers. Mixed items keep FIFO order and item state. There is no shared warehouse or item filter. The current route limit is 256.
+Endpoints have **no rate limit of their own**: each one moves whatever its connected belt or pipe carries, so a Mk.6 belt gives 1,200 items/min and a Mk.2 pipe 600 m³/min, subject to supply and receiver capacity. Multiple inputs merge; multiple outputs share available supply and skip full receivers. Mixed items keep FIFO order and item state. There is no shared warehouse or item filter. The current route limit is 256.
 
 | HUB milestone | Tier | Unlock cost |
 | --- | --- | --- |

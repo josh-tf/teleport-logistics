@@ -6,7 +6,7 @@
 /**
  * Client-side preferences, shown under Mods in the pause menu.
  *
- * Everything here affects only the local interface. Transport rates, power draw,
+ * Everything here affects only the local interface. Buffer sizes, power draw,
  * the route ceiling and travel timings stay compile-time constants: SML writes
  * configuration to a per-client file, so exposing a gameplay number would let one
  * client disagree with the host. Map markers are deliberately absent for the same

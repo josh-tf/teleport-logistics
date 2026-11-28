@@ -33,7 +33,7 @@ The settings under **Mods** in the pause menu are **client-side only**. They cov
 - **Show route when looking at a building**: the channel and route line in the look-at panel.
 - **Confirm before flushing fluid**: the confirmation step on a fluid flush.
 
-Deliberately absent: anything that affects transport rates, power draw, the route ceiling or travel timing. Those are compile-time constants precisely because SML writes settings per client. Exposing a gameplay number would let one player's client disagree with the host about how the world works.
+Deliberately absent: anything that affects transport, buffer sizes, power draw, the route ceiling or travel timing. Those are compile-time constants precisely because SML writes settings per client. Exposing a gameplay number would let one player's client disagree with the host about how the world works.
 
 ## Dedicated server setup
 

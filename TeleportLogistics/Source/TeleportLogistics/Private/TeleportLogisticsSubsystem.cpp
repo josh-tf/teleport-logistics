@@ -209,26 +209,18 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
             Route.UnitsPerMinute = 0;
             continue;
         }
-        // A stalled port is offered an empty budget so the scheduler skips it, and is
-        // excluded from the write-back below so that empty budget never lands on it.
-        TArray<bool, TInlineAllocator<16>> InputActive, OutputActive;
+        // No rate of its own: each tick an input may send what it holds and an output
+        // may take what it has room for. A disabled, empty or full port gets nothing,
+        // so the scheduler skips it.
         for (int32 I = 0; I < Runtime->Inputs.Num(); ++I)
         {
             auto *E = Runtime->Inputs[I].Get();
-            if (E && E->Enabled)
-                E->TransportBudget.accrue(Dt, E->Rate());
-            const bool Active = E && E->Enabled && !E->Cargo.IsEmpty();
-            InputActive.Add(Active);
-            Runtime->InputBudgets[I] = Active ? E->TransportBudget : teleport_logistics::Budget{};
+            Runtime->InputBudgets[I].credit = E && E->Enabled ? E->Buffered() : 0;
         }
         for (int32 I = 0; I < Runtime->Outputs.Num(); ++I)
         {
             auto *E = Runtime->Outputs[I].Get();
-            if (E && E->Enabled)
-                E->TransportBudget.accrue(Dt, E->Rate());
-            const bool Active = E && E->Enabled && E->Buffered() < E->Capacity();
-            OutputActive.Add(Active);
-            Runtime->OutputBudgets[I] = Active ? E->TransportBudget : teleport_logistics::Budget{};
+            Runtime->OutputBudgets[I].credit = E && E->Enabled ? FMath::Max(0, E->Capacity() - E->Buffered()) : 0;
         }
         const int64 Transferred = teleport_logistics::distribute(
             Runtime->InputBudgets, Runtime->OutputBudgets, Runtime->Cursor,
@@ -270,12 +262,6 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
             });
         const double InstantRate = Dt > 0 ? Transferred * 60.0 / Dt : 0;
         Route.UnitsPerMinute = FMath::Lerp(Route.UnitsPerMinute, InstantRate, 1.0 - FMath::Exp(-Dt / 2.0));
-        for (int32 I = 0; I < Runtime->Inputs.Num(); ++I)
-            if (auto *E = Runtime->Inputs[I].Get(); E && InputActive[I])
-                E->TransportBudget = Runtime->InputBudgets[I];
-        for (int32 I = 0; I < Runtime->Outputs.Num(); ++I)
-            if (auto *E = Runtime->Outputs[I].Get(); E && OutputActive[I])
-                E->TransportBudget = Runtime->OutputBudgets[I];
     }
 }
 bool ATeleportLogisticsSubsystem::Managed(FGuid Channel) const

@@ -56,7 +56,7 @@ The way the placement arrow points. Aim it somewhere useful when you build.
 
 ## Can I change transport rates or power costs in the settings?
 
-No, and this is deliberate. SML writes settings per client, so a gameplay number in there would let one player's client disagree with the host. The settings are interface preferences only. See [Multiplayer and dedicated servers](Multiplayer-and-Dedicated-Servers).
+There is no transport rate to change: an endpoint moves whatever its connected belt or pipe carries, including faster ones added by other mods. See [Throughput and power](Throughput-and-Power). Power costs, buffer sizes, the route limit and travel timing cannot be changed, and this is deliberate. SML writes settings per client, so a gameplay number in there would let one player's client disagree with the host. The settings are interface preferences only. See [Multiplayer and dedicated servers](Multiplayer-and-Dedicated-Servers).
 
 ## The interface costs me frames on a big network
 

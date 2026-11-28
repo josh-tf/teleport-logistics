@@ -5,11 +5,17 @@
 #include <numeric>
 #include <random>
 #include <string>
-#include <limits>
 
 using teleport_logistics::Budget;
 using teleport_logistics::Cursor;
 using teleport_logistics::distribute;
+
+// The older tests meter a trickle of credit per tick to exercise fair sharing; the
+// runtime itself offers whole buffers (see unmetered_holdings).
+static void grant(Budget &b, double units)
+{
+    b.credit = std::min(b.credit + units, units * 5);
+}
 
 void merger_splitter()
 {
@@ -19,9 +25,9 @@ void merger_splitter()
     for (int tick = 0; tick < 180; ++tick)
     {
         for (auto &b : in)
-            b.accrue(.05, 20);
+            grant(b, 1);
         for (auto &b : out)
-            b.accrue(.05, 20);
+            grant(b, 1);
         distribute(in, out, cursor, 1, [&](auto i, auto o, auto) {
             if (source[i] == 0)
                 return 0;
@@ -40,9 +46,9 @@ void blocked_receiver_and_recovery()
     int received[3]{};
     for (int t = 0; t < 300; ++t)
     {
-        in[0].accrue(.05, 20);
+        grant(in[0], 1);
         for (auto &b : out)
-            b.accrue(.05, 20);
+            grant(b, 1);
         distribute(in, out, cursor, 1, [&](auto, auto o, auto) {
             if (o == 1 && t < 150)
                 return 0;
@@ -88,10 +94,10 @@ void fluids_fair_by_volume()
     int received[2]{};
     for (int t = 0; t < 1000; ++t)
     {
-        in[0].accrue(.05, 2000);
-        in[1].accrue(.05, 20000);
+        grant(in[0], 100);
+        grant(in[1], 1000);
         for (auto &b : out)
-            b.accrue(.05, 20000);
+            grant(b, 1000);
         distribute(in, out, cursor, 1000, [&](auto, auto o, auto amount) {
             received[o] += amount;
             return amount;
@@ -103,12 +109,9 @@ void fluids_fair_by_volume()
 void budget_bounds()
 {
     Budget b;
-    b.accrue(3600, 20);
+    b.credit = 5.9;
     assert(b.available() == 5);
     b.spend(2);
-    assert(b.available() == 3);
-    b.accrue(-1, 20);
-    b.accrue(std::numeric_limits<double>::quiet_NaN(), 20);
     assert(b.available() == 3);
     b.spend(100);
     assert(b.available() == 0);
@@ -163,9 +166,9 @@ void randomized_conservation()
         for (int tick = 0; tick < 300; ++tick)
         {
             for (auto &b : in)
-                b.accrue(.05, 20);
+                grant(b, 1);
             for (auto &b : out)
-                b.accrue(.05, 20);
+                grant(b, 1);
             distribute(in, out, cursor, 1, [&](auto i, auto o, auto request) {
                 const int moved = std::min({source[i], capacity[o] - dest[o], static_cast<int>(request)});
                 source[i] -= moved;
@@ -187,8 +190,41 @@ void randomized_conservation()
         }
     }
 }
+// The runtime has no rate: each tick an input offers what it holds and an output
+// what it has room for. Sharing must stay even and nothing may be lost or overfilled.
+void unmetered_holdings()
+{
+    std::vector<Budget> in(2), out(3);
+    Cursor cursor;
+    std::vector<int> source{500, 100}, dest(3), taken(3);
+    const int capacity = 64;
+    for (int tick = 0; tick < 20; ++tick)
+    {
+        for (std::size_t i = 0; i < in.size(); ++i)
+            in[i].credit = source[i];
+        for (std::size_t o = 0; o < out.size(); ++o)
+            out[o].credit = capacity - dest[o];
+        distribute(in, out, cursor, 1, [&](auto i, auto o, auto requested) {
+            const int amount = std::min({static_cast<int>(requested), source[i], capacity - dest[o]});
+            source[i] -= amount;
+            dest[o] += amount;
+            return amount;
+        });
+        for (std::size_t o = 0; o < out.size(); ++o)
+        {
+            assert(dest[o] <= capacity);
+            taken[o] += dest[o];
+            dest[o] = 0; // a belt fast enough to empty the buffer every tick
+        }
+        if (tick == 0) // one tick moves a full buffer per output, not a metered trickle
+            assert(taken[0] == capacity && taken[1] == capacity && taken[2] == capacity);
+    }
+    assert(source[0] == 0 && source[1] == 0);
+    assert(taken[0] == 200 && taken[1] == 200 && taken[2] == 200);
+}
 int main()
 {
+    unmetered_holdings();
     merger_splitter();
     blocked_receiver_and_recovery();
     head_of_line_and_item_state();

@@ -444,8 +444,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
         if (!Enabled || !RouteId.IsValid() || IsAboutToBeDismantled())
             return;
-        IntakeBudget.accrue(Dt, Rate());
-        Space = FMath::Min(Capacity() - Buffered(), static_cast<int32>(IntakeBudget.available()));
+        Space = Capacity() - Buffered();
         IoInFlight = true;
     }
     struct FFinishIo
@@ -481,7 +480,6 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
             for (const FInventoryItem &Item : Grabbed)
                 Cargo.Add(FInventoryStack(Item)); // Preserve full item state and arrival order.
-            IntakeBudget.spend(Grabbed.Num());
         }
     }
     else if (Input && Medium == ETeleportLogisticsMedium::Fluid && Pipe && Pipe->IsConnected() && Space > 0)
@@ -509,7 +507,6 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
                 Cargo.Add(Stack);
             else
                 Cargo[0].NumItems += Stack.NumItems;
-            IntakeBudget.spend(Stack.NumItems);
         }
     }
     else if (!Input && Medium == ETeleportLogisticsMedium::Fluid && Pipe && Pipe->IsConnected())
@@ -520,7 +517,6 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
             if (Cargo.IsEmpty())
                 return;
             Stack = Cargo[0];
-            Stack.NumItems = FMath::Min(Stack.NumItems, static_cast<int32>(IntakeBudget.available()));
         }
         if (Stack.NumItems <= 0)
             return;
@@ -532,7 +528,6 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
             Cargo[0].NumItems -= Sent;
             if (!Cargo[0].NumItems)
                 Cargo.RemoveAt(0);
-            IntakeBudget.spend(Sent);
         }
     }
 }

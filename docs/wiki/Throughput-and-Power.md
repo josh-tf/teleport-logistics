@@ -2,21 +2,22 @@
 
 ## The numbers
 
-| | Ceiling | Local buffer | Power |
+| | Rate | Local buffer | Power |
 | --- | --- | --- | --- |
-| Item endpoint | 1,200 items/min | 64 items | none |
-| Fluid endpoint | 600 m³/min | 50 m³ | none |
+| Item endpoint | whatever its belt carries | 64 items | none |
+| Fluid endpoint | whatever its pipe carries | 50 m³ | none |
 | Teleporter Hub | not applicable | none | 5 MW |
 | Personnel Teleporter | not applicable | none | 50 MW at each end |
 
-These are **configured ceilings per endpoint**, not measured rates and not promises. What you actually get is whichever of these is smallest:
+Endpoints have **no rate limit of their own**. What you actually get is whichever of these is smallest:
 
-- the ceiling above,
 - what your connected belts or pipes can carry,
 - what the supply side can produce,
 - what the receiving side can take away.
 
-A Mk.6 belt delivering 1,200 items/min into an input can saturate it. A Mk.1 belt cannot, and no setting will change that.
+A Mk.6 belt delivers 1,200 items/min through an endpoint and a Mk.2 pipe 600 m³/min. A Mk.1 belt delivers 60, and no setting will change that. If a mod gives you faster belts or pipes, endpoints keep up with them.
+
+Each endpoint has one belt or pipe port, so to move more than one belt or pipe's worth, put more inputs and outputs on the same route.
 
 ## Why endpoints need no power
 

@@ -185,16 +185,12 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     TObjectPtr<class UFGPipeConnectionFactory> Pipe;
     // All Cargo reads/writes and topology changes use ATeleportLogisticsSubsystem::Mutex.
     int32 Buffered() const;
+    // There is no rate limit. The connected belt or pipe sets the pace, and this
+    // buffer bounds what one tick can move.
     int32 Capacity() const
     {
         return Medium == ETeleportLogisticsMedium::Items ? 64 : 50000;
     }
-    double Rate() const
-    {
-        return Medium == ETeleportLogisticsMedium::Items ? 20.0 : 10000.0;
-    }
-    teleport_logistics::Budget TransportBudget;
-    teleport_logistics::Budget IntakeBudget;
     bool IoInFlight = false;
 
   protected:

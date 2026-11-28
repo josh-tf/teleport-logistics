@@ -1,6 +1,5 @@
 #pragma once
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -10,16 +9,8 @@ namespace teleport_logistics
 {
 struct Budget
 {
-    // Accrued credit is capped at a quarter second of throughput, so a hitch cannot
-    // release a large backlog in one tick.
-    static constexpr double BurstSeconds = 0.25;
+    // Set each tick to what a port holds or has room for; there is no rate.
     double credit = 0;
-    void accrue(double seconds, double unitsPerSecond)
-    {
-        if (!std::isfinite(seconds) || !std::isfinite(unitsPerSecond) || seconds <= 0 || unitsPerSecond <= 0)
-            return;
-        credit = std::min(credit + seconds * unitsPerSecond, std::max(1.0, unitsPerSecond * BurstSeconds));
-    }
     std::int64_t available() const
     {
         return static_cast<std::int64_t>(credit);
