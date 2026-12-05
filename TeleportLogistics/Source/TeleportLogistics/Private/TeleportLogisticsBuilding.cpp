@@ -368,11 +368,27 @@ ATeleportLogisticsFluidOutput::ATeleportLogisticsFluidOutput()
     mDescription = NSLOCTEXT("TeleportLogistics", "FluidOutputDescription",
                              "Supplies fluid received by every input on the same route.");
 }
+namespace
+{
+// m³/s: 6,000 m³/min, above any pipe, so the pipe sets the pace.
+constexpr float PortFlowLimit = 100.f;
+// Factory_PullPipeInput and Factory_PushPipeOutput move at most
+// FFluidBox::DEFAULT_FLOW_LIMIT × dt whatever the port's FlowLimit (measured: exactly
+// 600 m³/min at every fps), so stretch dt to match the port limit.
+constexpr float PipeDtScale = PortFlowLimit / FFluidBox::DEFAULT_FLOW_LIMIT;
+} // namespace
+
 void ATeleportLogisticsEndpoint::BeginPlay()
 {
     Super::BeginPlay();
     // Native events need forwarding even when no Blueprint graph overrides them.
     mHasFactory_GrabOutput = mHasFactory_PeekOutput = true;
+    // A factory pipe port's fluid box defaults to FFluidBox::DEFAULT_FLOW_LIMIT
+    // (10 m³/s = 600 m³/min), which capped faster modded pipes. The header calls 0
+    // unlimited, but a port at 0 moved no fluid at all in game, so use a ceiling
+    // well above any pipe and let the pipe set the pace.
+    if (FFluidBox *FluidBox = Pipe ? Pipe->GetFluidBox() : nullptr)
+        FluidBox->FlowLimit = PortFlowLimit;
     RefreshConnectionVisual();
     // Sample on the game thread. Clients use the replicated boolean rather than
     // requiring the attached belt/pipe actor to have resolved locally.
@@ -500,7 +516,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
         if (!Type)
             return;
         FInventoryStack Stack;
-        if (Pipe->Factory_PullPipeInput(Dt, Stack, Type, Space) && Stack.HasItems())
+        if (Pipe->Factory_PullPipeInput(Dt * PipeDtScale, Stack, Type, Space) && Stack.HasItems())
         {
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
             if (Cargo.IsEmpty())
@@ -521,7 +537,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
         if (Stack.NumItems <= 0)
             return;
         // Native pipe simulation determines capacity, compatibility, and pressure.
-        const int32 Sent = Pipe->Factory_PushPipeOutput(Dt, Stack);
+        const int32 Sent = Pipe->Factory_PushPipeOutput(Dt * PipeDtScale, Stack);
         if (Sent > 0)
         {
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);

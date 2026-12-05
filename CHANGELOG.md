@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fluid endpoints are no longer held to 600 m³/min. The game limits every machine pipe port, and the transfer between pipe and building, to 600 m³/min, and 0.5.13 removed only the mod's own ceiling, so a faster modded pipe still stopped at 600. Fluid endpoints now take whatever their pipe carries, up to 6,000 m³/min. Tested at 1,200 m³/min on a Pioneer Pipelines Mk.5 pipe.
+- Very fast modded belts are still limited to one item per frame for each input (about 9,000/min at 150 fps). That limit is the game's, and every building has it. Spread a faster line over several inputs on the same route: five inputs moved 45,000 items/min in testing.
+
 ## 0.5.13
 
 - Runs on Satisfactory 1.2.6 (CL520140) with SML 3.12.1. The 1.2.6 update crashed the game when a save with a Teleporter Hub or Personnel Teleporter loaded, and hid the highlight and E prompt on every Teleport Logistics building. Thanks to [Matt Fellows](https://github.com/MattFellows) for the fix.
