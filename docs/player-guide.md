@@ -54,3 +54,4 @@ draw or travel timings.
 | Window refresh interval | 0.35 s | How often an open window refreshes. Raise it on a large network if the interface costs you frames. |
 | Show route when looking at a building | On | Names the channel and route in the look-at panel. |
 | Confirm before flushing fluid | On | Asks before discarding a fluid buffer. Taking items back is never destructive, so it is never confirmed. |
+| Log endpoint throughput | Off | Writes each endpoint's items or fluid per minute to `FactoryGame.log` once a second, for troubleshooting. In multiplayer only the host's setting counts. |

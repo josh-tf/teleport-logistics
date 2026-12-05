@@ -32,6 +32,7 @@ The settings under **Mods** in the pause menu are **client-side only**. They cov
 - **Window refresh interval**: how often an open window re-reads the network.
 - **Show route when looking at a building**: the channel and route line in the look-at panel.
 - **Confirm before flushing fluid**: the confirmation step on a fluid flush.
+- **Log endpoint throughput**: writes each endpoint's rate to the log once a second. Endpoints run on the host, so only the host's setting has any effect.
 
 Deliberately absent: anything that affects transport, buffer sizes, power draw, the route ceiling or travel timing. Those are compile-time constants precisely because SML writes settings per client. Exposing a gameplay number would let one player's client disagree with the host about how the world works.
 

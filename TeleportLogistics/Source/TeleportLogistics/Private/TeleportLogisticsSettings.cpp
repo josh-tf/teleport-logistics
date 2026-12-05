@@ -14,6 +14,7 @@ namespace
 const TCHAR *RefreshKey = TEXT("RefreshSeconds");
 const TCHAR *RouteKey = TEXT("ShowRouteInLookAt");
 const TCHAR *ConfirmKey = TEXT("ConfirmFluidFlush");
+const TCHAR *ThroughputKey = TEXT("LogThroughput");
 
 FConfigId ConfigId()
 {
@@ -103,6 +104,16 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     Confirm->Value = Confirm->DefaultValue;
     Section->SectionProperties.Add(ConfirmKey, Confirm);
 
+    auto *Throughput = Cast<UConfigPropertyBool>(
+        Make(TEXT("LogThroughput"), UConfigPropertyBool::StaticClass(), BoolClass));
+    Throughput->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigThroughputName", "Log endpoint throughput");
+    Throughput->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigThroughput",
+                                    "Write each endpoint's items or fluid per minute to FactoryGame.log once a "
+                                    "second, for troubleshooting. In multiplayer only the host's setting counts.");
+    Throughput->DefaultValue = false;
+    Throughput->Value = Throughput->DefaultValue;
+    Section->SectionProperties.Add(ThroughputKey, Throughput);
+
     RootSection = Section;
 }
 
@@ -122,4 +133,10 @@ bool UTeleportLogisticsConfig::ConfirmFluidFlush(const UObject *Context)
 {
     const auto *Found = Property<UConfigPropertyBool>(Context, ConfirmKey);
     return Found ? Found->Value : true;
+}
+
+bool UTeleportLogisticsConfig::LogThroughput(const UObject *Context)
+{
+    const auto *Found = Property<UConfigPropertyBool>(Context, ThroughputKey);
+    return Found && Found->Value;
 }

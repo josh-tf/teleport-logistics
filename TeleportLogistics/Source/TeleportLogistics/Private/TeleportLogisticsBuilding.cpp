@@ -450,11 +450,52 @@ void ATeleportLogisticsEndpoint::GetLifetimeReplicatedProps(TArray<FLifetimeProp
     DOREPLIFETIME(ATeleportLogisticsEndpoint, Enabled);
 }
 
+std::atomic<bool> ATeleportLogisticsEndpoint::LogThroughput{false};
+
+void ATeleportLogisticsEndpoint::LogStats(float Dt)
+{
+    Stats.Seconds += Dt;
+    ++Stats.Frames;
+    if (Stats.Seconds < 1.f)
+        return;
+    int32 Held, Grabs;
+    {
+        FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+        Held = Buffered();
+        Grabs = OutputGrabs;
+        OutputGrabs = 0;
+    }
+    if (LogThroughput)
+    {
+        const float PerMin = 60.f / Stats.Seconds;
+        const float Fps = Stats.Frames / Stats.Seconds;
+        // UE_LOG expands to a block, so each branch needs braces.
+        if (Medium == ETeleportLogisticsMedium::Fluid)
+        {
+            UE_LOG(LogTeleportLogistics, Log, TEXT("Throughput %s [%s] fluid %s: %.0f m3/min at %.0f fps, buffer %.1f m3"),
+                   *Label, *RoutePath, Input ? TEXT("in") : TEXT("out"), Stats.Moved / 1000.f * PerMin, Fps,
+                   Held / 1000.f);
+        }
+        else if (Input)
+        {
+            UE_LOG(LogTeleportLogistics, Log,
+                   TEXT("Throughput %s [%s] item in: %.0f/min at %.0f fps, belt allows %.0f/min, buffer %d/64"),
+                   *Label, *RoutePath, Stats.Moved * PerMin, Fps, Stats.BeltLimit * PerMin, Held);
+        }
+        else
+        {
+            UE_LOG(LogTeleportLogistics, Log, TEXT("Throughput %s [%s] item out: %.0f/min at %.0f fps, buffer %d/64"),
+                   *Label, *RoutePath, Grabs * PerMin, Fps, Held);
+        }
+    }
+    Stats = {};
+}
 void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
 {
     // Do not run manufacturer's production/input logic: these are transport endpoints.
     if (!HasAuthority())
         return;
+    LogStats(Dt);
     int32 Space;
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
@@ -475,7 +516,11 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
     // Never hold the network mutex while calling into another building/pipe network.
     if (Input && Medium == ETeleportLogisticsMedium::Items && Belt && Belt->IsConnected())
     {
-        const int32 MaxGrab = FMath::Min(Space, static_cast<int32>(Belt->MaxNumGrab(Dt)));
+        // A belt hands over at most one item per frame (fps × 60 a minute) at any belt
+        // speed, so one input tops out there. Grabbing past MaxNumGrab gains nothing:
+        // the next item has not reached the belt's end yet. More inputs scale it.
+        const int32 BeltLimit = Belt->MaxNumGrab(Dt);
+        const int32 MaxGrab = FMath::Min(Space, BeltLimit);
         // Grab first, append under a single lock. The network mutex is one static
         // shared by every endpoint, and the game runs factory ticks on parallel
         // workers, so taking it per item serialised every endpoint against every
@@ -491,6 +536,8 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
                 break;
             Grabbed.Add(Item);
         }
+        Stats.BeltLimit += BeltLimit;
+        Stats.Moved += Grabbed.Num();
         if (!Grabbed.IsEmpty())
         {
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
@@ -518,6 +565,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
         FInventoryStack Stack;
         if (Pipe->Factory_PullPipeInput(Dt * PipeDtScale, Stack, Type, Space) && Stack.HasItems())
         {
+            Stats.Moved += Stack.NumItems;
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
             if (Cargo.IsEmpty())
                 Cargo.Add(Stack);
@@ -540,6 +588,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
         const int32 Sent = Pipe->Factory_PushPipeOutput(Dt * PipeDtScale, Stack);
         if (Sent > 0)
         {
+            Stats.Moved += Sent;
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
             Cargo[0].NumItems -= Sent;
             if (!Cargo[0].NumItems)
@@ -569,6 +618,7 @@ bool ATeleportLogisticsEndpoint::Factory_GrabOutput_Implementation(UFGFactoryCon
         return false;
     Item = Cargo[0].Item;
     Offset = 0;
+    ++OutputGrabs;
     if (--Cargo[0].NumItems == 0)
         Cargo.RemoveAt(0);
     return true;

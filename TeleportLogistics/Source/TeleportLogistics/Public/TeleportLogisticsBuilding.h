@@ -7,6 +7,7 @@
 #include "TeleportLogisticsTypes.h"
 #include "Core/TeleportLogisticsScheduler.h"
 #include "TimerManager.h"
+#include <atomic>
 #include "TeleportLogisticsBuilding.generated.h"
 
 UCLASS()
@@ -192,6 +193,16 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
         return Medium == ETeleportLogisticsMedium::Items ? 64 : 50000;
     }
     bool IoInFlight = false;
+    // Per-second counters behind the "Log endpoint throughput" setting.
+    struct FThroughputStats
+    {
+        float Seconds = 0;
+        int32 Frames = 0, Moved = 0, BeltLimit = 0;
+    } Stats;
+    int32 OutputGrabs = 0; // Under the Mutex: belts grab on their own workers.
+    void LogStats(float Dt);
+    // Copied from the setting on the game thread; read by parallel factory ticks.
+    static std::atomic<bool> LogThroughput;
 
   protected:
     UPROPERTY(ReplicatedUsing = OnRep_PortConnected)

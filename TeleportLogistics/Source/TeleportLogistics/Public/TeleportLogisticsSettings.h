@@ -25,4 +25,6 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsConfig : public UModConfiguration
     static bool ShowRouteInLookAt(const UObject *Context);
     /** Whether flushing a fluid endpoint asks for confirmation first. */
     static bool ConfirmFluidFlush(const UObject *Context);
+    /** Whether endpoints write their throughput to the log once a second. */
+    static bool LogThroughput(const UObject *Context);
 };

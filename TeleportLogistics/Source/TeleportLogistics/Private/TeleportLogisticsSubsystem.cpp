@@ -1,5 +1,6 @@
 #include "TeleportLogisticsSubsystem.h"
 #include "TeleportLogisticsBuilding.h"
+#include "TeleportLogisticsSettings.h"
 #include "Subsystem/SubsystemActorManager.h"
 #include "Misc/ScopeLock.h"
 
@@ -197,6 +198,7 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
     Super::Tick(Dt);
     if (!HasAuthority())
         return;
+    ATeleportLogisticsEndpoint::LogThroughput = UTeleportLogisticsConfig::LogThroughput(this);
     RefreshMap();
     FScopeLock Lock(&Mutex);
     if (Dirty)

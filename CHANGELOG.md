@@ -4,6 +4,7 @@
 
 - Fluid endpoints are no longer held to 600 m³/min. The game limits every machine pipe port, and the transfer between pipe and building, to 600 m³/min, and 0.5.13 removed only the mod's own ceiling, so a faster modded pipe still stopped at 600. Fluid endpoints now take whatever their pipe carries, up to 6,000 m³/min. Tested at 1,200 m³/min on a Pioneer Pipelines Mk.5 pipe.
 - Very fast modded belts are still limited to one item per frame for each input (about 9,000/min at 150 fps). That limit is the game's, and every building has it. Spread a faster line over several inputs on the same route: five inputs moved 45,000 items/min in testing.
+- New setting, **Log endpoint throughput**, writes each endpoint's rate to `FactoryGame.log` once a second for troubleshooting.
 
 ## 0.5.13
 
