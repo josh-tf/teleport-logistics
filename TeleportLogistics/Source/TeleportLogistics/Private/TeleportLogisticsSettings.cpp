@@ -6,6 +6,8 @@
 #include "Configuration/Properties/ConfigPropertyBool.h"
 #include "Configuration/Properties/ConfigPropertyFloat.h"
 #include "Configuration/Properties/ConfigPropertySection.h"
+#include "Configuration/Properties/WidgetExtension/CP_Float.h"
+#include "Configuration/Properties/WidgetExtension/CP_Section.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 
@@ -70,6 +72,9 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
         Make(TEXT("RootSection"), UConfigPropertySection::StaticClass(),
              WidgetCapableClass<UConfigPropertySection>(
                  *(FString(Properties) + TEXT("BP_ConfigPropertySection")))));
+    // SML's section widget defaults to a horizontal list, which runs off the screen.
+    if (auto *Layout = Cast<UCP_Section>(Section))
+        Layout->WidgetType = ECP_SectionWidgetType::CPS_Vertical;
     UClass *const FloatClass = WidgetCapableClass<UConfigPropertyFloat>(
         *(FString(Properties) + TEXT("BP_ConfigPropertyFloat")));
     UClass *const BoolClass = WidgetCapableClass<UConfigPropertyBool>(
@@ -79,8 +84,14 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
         Make(TEXT("RefreshSeconds"), UConfigPropertyFloat::StaticClass(), FloatClass));
     Refresh->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigRefreshName", "Window refresh interval");
     Refresh->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigRefresh",
-                                 "Seconds between refreshes of an open window, clamped to 0.1 to 2. Raise it "
+                                 "Seconds between refreshes of an open window, from 0.1 to 2. Raise it "
                                  "on a large network if the interface costs you frames.");
+    if (auto *Slider = Cast<UCP_Float>(Refresh))
+    {
+        Slider->WidgetType = ECP_FloatWidgetType::CPF_Slider;
+        Slider->MinValue = 0.1f;
+        Slider->MaxValue = 2.f;
+    }
     Refresh->DefaultValue = 0.35f;
     Refresh->Value = Refresh->DefaultValue;
     Section->SectionProperties.Add(RefreshKey, Refresh);
