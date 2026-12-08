@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.15
+
+- Fluid endpoints can now be dismantled while their buffer holds fluid. The fluid is thrown away, as it is when you dismantle a vanilla fluid buffer or pipe. Item endpoints already returned their buffered items to your inventory. Thanks to dodgeress84 for the request.
+
 ## 0.5.14
 
 - Fluid endpoints are no longer held to 600 m³/min. The game limits every machine pipe port, and the transfer between pipe and building, to 600 m³/min, and 0.5.13 removed only the mod's own ceiling, so a faster modded pipe still stopped at 600. Fluid endpoints now take whatever their pipe carries, up to 6,000 m³/min. Tested at 1,200 m³/min on a Pioneer Pipelines Mk.5 pipe.
