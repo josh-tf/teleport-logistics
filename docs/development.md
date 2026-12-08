@@ -32,7 +32,7 @@ Windows alternative:
 .\scripts\build.ps1 -ProjectRoot D:\SatisfactoryModLoader -EngineRoot 'C:\Program Files\Unreal Engine - CSS' -Target WindowsAll -MaxParallelActions 2
 ```
 
-The PowerShell workflow is supplied but has not been exercised on this Linux host. LinuxServer/All require the matching server toolchain and separate testing; current packaged artifacts cover Windows only.
+The PowerShell workflow is supplied but has not been exercised on this Linux host. A release runs the `Windows`, `WindowsServer` and `LinuxServer` targets, then `scripts/package-release.py` packages all three. The Linux module must not depend on `DummyHeaders`, which the game does not ship: check with `readelf -d` that no `DummyHeaders` entry is listed as NEEDED.
 
 Run `scripts/inspect-content.py` in an Unreal Python commandlet after editor compilation. Run native `TeleportLogistics.` automation separately with `Automation RunTests TeleportLogistics.;Quit` and export its report. Native tests exercise SDK code and reconstructed game APIs; a passing report does not establish retail-game acceptance.
 

@@ -21,6 +21,7 @@ Record pass/fail, game build, mod version, test mode, save name and evidence for
 | Required | Sign picker and map | Icons preserve aspect ratio; selection persists; separate Logistics/Personnel sections; no white map squares. |
 | Visual | Model front/rear/oblique, paint and LOD distance | Connector backs closed, no floating details, accents remain restrained, no shader crash. |
 | Performance | Representative 100/1,000 endpoint factory | Record scheduler time and UI traffic; do not claim benchmarked scalability without measurements. |
-| Optional platform | Linux dedicated server, controller, Experimental | Separate build/test evidence needed; currently not certified. |
+| Required | Linux dedicated host | Item and fluid routes and personnel travel from a Windows client. Tested for 0.5.17. |
+| Optional platform | Controller, Experimental | Separate build/test evidence needed; currently not certified. |
 
 Use a standard progression save for unlock costs; Creative Mode can hide them. Keep a test-save backup. Supply both client/server logs for multiplayer defects. Retest the affected rows after any fix; release automation passing is not a substitute for this matrix.

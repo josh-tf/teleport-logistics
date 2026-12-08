@@ -11,11 +11,11 @@ The host and every client must run the **same mod version**. A mismatch is the s
 | Windows client, Steam | supported |
 | Windows client, Epic | supported |
 | Windows dedicated server | supported |
-| Linux dedicated server | not currently certified |
+| Linux dedicated server | supported (since 0.5.17) |
 
-The release ships a Windows client package and a Windows dedicated-server package. The combined archive on the mod page contains both; a server needs the server half.
+The release ships a Windows client package plus Windows and Linux dedicated-server packages. The combined archive on the mod page contains all three, and Satisfactory Mod Manager picks the right one.
 
-Linux dedicated servers are untested rather than known-broken. If you try one, a report either way is genuinely useful.
+Linux dedicated servers were tested with item routes, fluid routes and Personnel Teleporter travel from a Windows client.
 
 ## How it behaves in multiplayer
 

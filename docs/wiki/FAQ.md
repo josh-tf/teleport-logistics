@@ -67,7 +67,7 @@ Raise the **window refresh interval** under Mods in the pause menu. It controls 
 - No item filtering, no priority between outputs, no shared storage.
 - Fluid routes carry one fluid type at a time.
 - 256 routes maximum.
-- Linux dedicated servers and controller input are not currently certified.
+- Controller input is not currently certified.
 - Pre-1.0: full retail multiplayer, progression and save-reload acceptance is still in progress. Keep save backups.
 
 ## Reporting a problem

@@ -4,7 +4,7 @@
 
 An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod. Send items and fluids between distant factories over named routes, and travel between powered Personnel Teleporters. Get it on [ficsit.app](https://ficsit.app/mod/TeleportLogistics) or from [GitHub releases](https://github.com/josh-tf/teleport-logistics/releases/latest).
 
-Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client and Windows dedicated server. Compatible with [Hyperbelt](https://ficsit.app/mod/Hyperbelt).
+Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. Compatible with [Hyperbelt](https://ficsit.app/mod/Hyperbelt).
 
 ## Get started
 
