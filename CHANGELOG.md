@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.16
+
+- The Teleport Logistics tab icon in the build menu is now the same size as the game's own category icons.
+- Item inputs now take items through the game's standard input step, so belt mods that run extra belt passes each frame, such as Hyperbelt, can feed them at the belt's full speed.
+- Buffers on a route are moved every frame instead of 20 times a second, which removes a limit of 76,800 items/min per route.
+
 ## 0.5.15
 
 - Fluid endpoints can now be dismantled while their buffer holds fluid. The fluid is thrown away, as it is when you dismantle a vanilla fluid buffer or pipe. Item endpoints already returned their buffered items to your inventory. Thanks to dodgeress84 for the request.
