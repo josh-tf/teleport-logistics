@@ -1,6 +1,6 @@
 # Teleport Logistics
 
-![Teleport Logistics](docs/media/banner.png)
+![Teleport Logistics](docs/media/banner-blueprint.png)
 
 An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod. Send items and fluids between distant factories over named routes, and travel between powered Personnel Teleporters. Get it on [ficsit.app](https://ficsit.app/mod/TeleportLogistics) or from [GitHub releases](https://github.com/josh-tf/teleport-logistics/releases/latest).
 
