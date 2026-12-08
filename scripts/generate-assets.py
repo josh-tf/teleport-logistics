@@ -53,14 +53,28 @@ def map_icon(name, fluid=False, output=False, hub=False):
 
 
 def category_icon():
-    """Transparent white network mark, matching the stock category art weight."""
+    """Transparent white network mark. The stock category icons are solid shapes that
+    fill the frame, so the glyph's nodes are filled, its links thickened, and the
+    result cropped to its ink and fitted to the frame with a small margin."""
     scale = 4
     size = 128
-    canvas = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
-    span = 96 * scale
-    svg_glyph.draw(canvas, "affiliate", (245, 247, 248, 255),
-                   ((size * scale - span) / 2, (size * scale - span) / 2, span), stroke=1.7)
-    result = canvas.resize((size, size), Image.Resampling.LANCZOS)
+    colour = (245, 247, 248, 255)
+    big = 512 * scale
+    unit = big / 24
+    canvas = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    svg_glyph.draw(canvas, "affiliate", colour, (0, 0, big), stroke=2.6)
+    draw = ImageDraw.Draw(canvas)
+    # Node centres and radii from affiliate.svg, grown by half the stroke.
+    # The large node stays a ring so the mark keeps its shape.
+    for cx, cy, r in ((5.5, 5.5, 1.5), (18.5, 5.5, 1.5), (18.5, 18.5, 1.5)):
+        r += 1.3
+        draw.ellipse(((cx - r) * unit, (cy - r) * unit, (cx + r) * unit, (cy + r) * unit), fill=colour)
+    canvas = canvas.crop(canvas.getbbox())
+    inner = (size - 8) * scale
+    canvas = canvas.resize((inner, round(inner * canvas.height / canvas.width)), Image.Resampling.LANCZOS)
+    framed = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
+    framed.paste(canvas, ((size * scale - canvas.width) // 2, (size * scale - canvas.height) // 2))
+    result = framed.resize((size, size), Image.Resampling.LANCZOS)
     result.save(ICONS / "T_TeleporterCategory_128.png")
     result.save(RESOURCES / "Icon128.png")
 
