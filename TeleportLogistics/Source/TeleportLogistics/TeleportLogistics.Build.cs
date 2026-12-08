@@ -7,7 +7,7 @@ public class TeleportLogistics : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         CppStandard = CppStandardVersion.Cpp20;
         PublicDependencyModuleNames.AddRange(new[] {
-            "Core", "CoreUObject", "Engine", "FactoryGame", "SML", "DummyHeaders",
+            "Core", "CoreUObject", "Engine", "FactoryGame", "SML",
             "InputCore", "Slate", "SlateCore", "UMG", "NetCore", "PhysicsCore",
             "DeveloperSettings", "GeometryCollectionEngine", "AnimGraphRuntime", "AssetRegistry",
             "NavigationSystem", "AIModule", "GameplayTasks", "RenderCore", "CinematicCamera",

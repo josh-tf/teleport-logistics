@@ -53,11 +53,11 @@ def verify_archive(path: Path, version: str, required: tuple[str, ...]) -> None:
             raise SystemExit(f"CRC failure in {path}: {bad}")
 
 
-def write_merged(client: Path, server: Path, destination: Path) -> None:
+def write_merged(parts: list[tuple[str, Path]], destination: Path) -> None:
     # Match Alpakit's ArchiveMergedStagedPlugin layout: each complete staged
     # plugin sits below its FinalCookPlatform directory.
     with ZipFile(destination, "w", ZIP_DEFLATED, compresslevel=9) as output:
-        for platform, source in (("Windows", client), ("WindowsServer", server)):
+        for platform, source in parts:
             with ZipFile(source) as archive:
                 for info in safe_files(archive):
                     merged = ZipInfo(f"{platform}/{info.filename}", info.date_time)
@@ -81,6 +81,9 @@ def main() -> None:
     parser.add_argument("--client", type=Path, default=archive_dir / "TeleportLogistics-Windows.zip")
     parser.add_argument(
         "--server", type=Path, default=archive_dir / "TeleportLogistics-WindowsServer.zip"
+    )
+    parser.add_argument(
+        "--linux-server", type=Path, default=archive_dir / "TeleportLogistics-LinuxServer.zip"
     )
     parser.add_argument(
         "--allow-stale",
@@ -112,52 +115,48 @@ def main() -> None:
         for path in (ROOT / "TeleportLogistics").rglob("*")
         if path.is_file() and not ignored.intersection(path.parts)
     )
-    for source in (args.client, args.server):
+    notices = (
+        "TeleportLogistics.uplugin",
+        "Resources/SFUIKIT-NOTICE.md",
+        "Resources/NAMEPLATE-NOTICE.md",
+        "Resources/MODELING-NOTICE.md",
+        "Resources/ICONS-NOTICE.md",
+    )
+    def paks(platform: str) -> tuple[str, ...]:
+        return tuple(f"Content/Paks/{platform}/TeleportLogisticsFactoryGame-{platform}.{ext}"
+                     for ext in ("pak", "utoc", "ucas"))
+    platforms = [
+        ("Windows", args.client, notices + (
+            "Binaries/Win64/FactoryGameSteam-TeleportLogistics-Win64-Shipping.dll",
+            "Binaries/Win64/FactoryGameEGS-TeleportLogistics-Win64-Shipping.dll") + paks("Windows")),
+        ("WindowsServer", args.server, notices + (
+            "Binaries/Win64/FactoryServer-TeleportLogistics-Win64-Shipping.dll",) + paks("WindowsServer")),
+        ("LinuxServer", args.linux_server, notices + (
+            "Binaries/Linux/libFactoryServer-TeleportLogistics-Linux-Shipping.so",) + paks("LinuxServer")),
+    ]
+    for _, source, _ in platforms:
         if source.stat().st_mtime < newest and not args.allow_stale:
             raise SystemExit(
                 f"{source} predates the plugin sources it packages; rebuild it, "
                 f"or pass --allow-stale if you know the archive is current."
             )
-    required_client = (
-        "TeleportLogistics.uplugin",
-        "Resources/SFUIKIT-NOTICE.md",
-        "Resources/NAMEPLATE-NOTICE.md",
-        "Resources/MODELING-NOTICE.md",
-        "Resources/ICONS-NOTICE.md",
-        "Binaries/Win64/FactoryGameSteam-TeleportLogistics-Win64-Shipping.dll",
-        "Binaries/Win64/FactoryGameEGS-TeleportLogistics-Win64-Shipping.dll",
-        "Content/Paks/Windows/TeleportLogisticsFactoryGame-Windows.pak",
-        "Content/Paks/Windows/TeleportLogisticsFactoryGame-Windows.utoc",
-        "Content/Paks/Windows/TeleportLogisticsFactoryGame-Windows.ucas",
-    )
-    required_server = (
-        "TeleportLogistics.uplugin",
-        "Resources/SFUIKIT-NOTICE.md",
-        "Resources/NAMEPLATE-NOTICE.md",
-        "Resources/MODELING-NOTICE.md",
-        "Resources/ICONS-NOTICE.md",
-        "Binaries/Win64/FactoryServer-TeleportLogistics-Win64-Shipping.dll",
-        "Content/Paks/WindowsServer/TeleportLogisticsFactoryGame-WindowsServer.pak",
-        "Content/Paks/WindowsServer/TeleportLogisticsFactoryGame-WindowsServer.utoc",
-        "Content/Paks/WindowsServer/TeleportLogisticsFactoryGame-WindowsServer.ucas",
-    )
-    verify_archive(args.client, version, required_client)
-    verify_archive(args.server, version, required_server)
+    for _, source, required in platforms:
+        verify_archive(source, version, required)
 
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
-    client_out = dist / f"TeleportLogistics-{version}-Windows.zip"
-    server_out = dist / f"TeleportLogistics-{version}-WindowsServer.zip"
+    outputs = []
+    for platform, source, required in platforms:
+        out = dist / f"TeleportLogistics-{version}-{platform}.zip"
+        shutil.copy2(source, out)
+        verify_archive(out, version, required)
+        outputs.append(out)
     merged_out = dist / f"TeleportLogistics-{version}.zip"
-    shutil.copy2(args.client, client_out)
-    shutil.copy2(args.server, server_out)
-    write_merged(client_out, server_out, merged_out)
-    verify_archive(client_out, version, required_client)
-    verify_archive(server_out, version, required_server)
+    write_merged([(platform, out) for (platform, _, _), out in zip(platforms, outputs)], merged_out)
     with ZipFile(merged_out) as archive:
         merged_names = {info.filename for info in safe_files(archive)}
-        for prefix, required in (("Windows", required_client), ("WindowsServer", required_server)):
-            missing = {f"{prefix}/{name}" for name in required} - merged_names
+        for platform, _, required in platforms:
+            missing = {f"{platform}/{name}" for name in required} - merged_names
             if missing:
                 raise SystemExit(f"{merged_out} is missing: {', '.join(sorted(missing))}")
         bad = archive.testzip()
@@ -167,7 +166,7 @@ def main() -> None:
     # Hash only what this run produced. Superseded archives left in dist/ are not
     # part of the release, and package-source.py writes its zip before this runs.
     source_out = dist / f"TeleportLogistics-{version}-source.zip"
-    produced = [(digest(path), path) for path in (client_out, server_out, merged_out, source_out)
+    produced = [(digest(path), path) for path in (*outputs, merged_out, source_out)
                 if path.is_file()]
     (dist / "SHA256SUMS").write_text(
         "".join(f"{value}  {path.name}\n" for value, path in produced))
