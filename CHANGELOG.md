@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.17
+
+- Linux dedicated servers are now supported. The release includes a Linux server package, and the combined download on ficsit.app covers the Windows client and both Windows and Linux servers, so Satisfactory Mod Manager installs the right one. Tested on a Linux server with item routes, fluid routes and Personnel Teleporter travel from a Windows client.
+
 ## 0.5.16
 
 - The Teleport Logistics tab icon in the build menu is now the same size as the game's own category icons.
