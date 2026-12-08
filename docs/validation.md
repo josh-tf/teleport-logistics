@@ -9,7 +9,7 @@ Record pass/fail, game build, mod version, test mode, save name and evidence for
 | Required | Launch fresh normal-progression map and previous test save | No startup, shader, missing-import or GC crash; TeleportLogistics appears in mod list. |
 | Required | Tier 5 unlock paid normally, save/reload | Correct resource identities/counts; five 3D building rewards; custom milestone tile; recipes stay unlocked. |
 | Required | Tier 9 unlock paid normally, save/reload | Correct 200/100/50 costs; Personnel reward and recipe; custom tile. |
-| Required | Place/use/rotate/dismantle all six buildings | E opens correct panel; connectors and placement arrow align; removed nodes disappear. Dismantle is refused while a transfer is in flight, and for a fluid endpoint while its buffer or attached pipe still holds fluid. |
+| Required | Place/use/rotate/dismantle all six buildings | E opens correct panel; connectors and placement arrow align; removed nodes disappear. Dismantle is refused while a transfer is in flight; a fluid endpoint with fluid in its buffer dismantles and discards the fluid. |
 | Required | Item 2-to-3 route with mixed cargo, blocked output and recovery | Conservation, FIFO/state retention, fair available output shares; no loss/duplication. |
 | Required | Water route, second fluid/gas, full pipes, flush/cancel | Fluid separation, conservation/backpressure, explicit local-only flush. |
 | Required | Save/reload with cargo, routes and custom names/icons | State persists; no duplicate IDs/markers; old names remain valid. |

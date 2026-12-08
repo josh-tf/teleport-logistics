@@ -18,7 +18,7 @@ Accepted requirements and implemented policy:
 | Fluid recovery | Disable an endpoint, explicitly confirm flushing its local buffer, clear attached pipes separately if necessary. A powered hub can reset an empty route's fluid lock. |
 | Congestion | Local buffers fill; upstream intake stops. Nothing is automatically discarded. |
 | Reassignment | Drain buffers before changing a route; disable an endpoint if it is actively transferring. |
-| Dismantling | Item cargo is added to dismantle refunds. Fluid cargo must first be drained/flushed. Hubs with assigned endpoints cannot be dismantled. |
+| Dismantling | Item cargo is added to dismantle refunds. Fluid cargo is discarded, as with vanilla fluid buffers. Hubs with assigned endpoints cannot be dismantled. |
 | Unlock | One Tier 5 milestone unlocks four endpoint variants and the hub. |
 | Early limits | Up to 256 routes; directory pages contain 64 endpoints. |
 

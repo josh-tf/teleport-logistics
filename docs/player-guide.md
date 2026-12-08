@@ -35,7 +35,7 @@ The row beside each button states why it is unavailable: nothing buffered, or th
 | Symptom | Check |
 | --- | --- |
 | Nothing transfers | Matching channel and route, correct Input/Output, enabled endpoints, unpaused route, space at receiver, belt/pipe direction. |
-| Dismantle refused | A transfer in flight blocks any endpoint; a fluid endpoint also needs an empty buffer and a drained attached pipe. |
+| Dismantle refused | A transfer in flight blocks any endpoint. Fluid in a fluid endpoint's buffer is thrown away on dismantle, as with vanilla fluid buffers. |
 | Fluid route rejects assignment | Existing fluid lock or local contents; drain before reassignment. |
 | Hub controls disabled | Hub power and whether the selected channel is managed by this hub. |
 | Personnel destination unavailable | Both hubs powered, cooldown elapsed and landing area clear. |

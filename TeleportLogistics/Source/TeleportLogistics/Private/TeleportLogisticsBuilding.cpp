@@ -555,7 +555,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
             if (const auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
                 Locked = Network->LockedFluid(RouteId);
             // The route refuses a fluid it is not pinned to, so taking it in would
-            // strand the buffer and block dismantle, reroute and reset. Let the pipe
+            // strand the buffer and block reroute and reset. Let the pipe
             // back up instead.
             if (Locked && Locked != Type)
                 return;
@@ -647,11 +647,9 @@ void ATeleportLogisticsEndpoint::PostSerializedToBlueprint()
 }
 bool ATeleportLogisticsEndpoint::CanDismantle_Implementation() const
 {
+    // Fluid in the buffer is discarded on dismantle, like vanilla fluid buffers and pipes.
     FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-    const FFluidBox *FluidBox = Pipe ? Pipe->GetFluidBox() : nullptr;
-    const bool HasConnectionFluid = FluidBox && FluidBox->Content > KINDA_SMALL_NUMBER;
-    return !IoInFlight && (Medium != ETeleportLogisticsMedium::Fluid || (Cargo.IsEmpty() && !HasConnectionFluid)) &&
-           Super::CanDismantle_Implementation();
+    return !IoInFlight && Super::CanDismantle_Implementation();
 }
 
 ATeleportLogisticsHub::ATeleportLogisticsHub()
