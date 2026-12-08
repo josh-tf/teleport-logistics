@@ -17,7 +17,7 @@ Endpoints have **no rate limit of their own**. What you actually get is whicheve
 
 A Mk.6 belt delivers 1,200 items/min through an endpoint and a Mk.2 pipe 600 m³/min. A Mk.1 belt delivers 60, and no setting will change that. If a mod gives you faster belts or pipes, endpoints keep up with them, up to two ceilings:
 
-- **Items: one item per frame per belt.** The game hands a building at most one item per frame from a belt, whatever the belt's speed, so one input tops out at your frame rate × 60 (about 9,000/min at 150 fps). Every building in the game has the same limit. A 30,000/min modded belt needs four or more inputs on the route to be used in full.
+- **Items: one item per frame per belt.** The game hands a building at most one item per frame from a belt, whatever the belt's speed, so one input tops out at your frame rate × 60 (about 9,000/min at 150 fps). Every building in the game has the same limit. A 30,000/min modded belt needs four or more inputs on the route to be used in full. [Hyperbelt](https://ficsit.app/mod/Hyperbelt) belts are the exception: they run extra belt passes each frame and inputs take from every pass, so one input keeps up with a Hyperbelt line.
 - **Fluid: 6,000 m³/min per endpoint**, well above any pipe.
 
 Each endpoint has one belt or pipe port, so to move more than one belt or pipe's worth, put more inputs and outputs on the same route.

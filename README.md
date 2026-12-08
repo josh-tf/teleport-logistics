@@ -44,6 +44,8 @@ Use matching versions on host and clients. Install the current release from [fic
 
 Keep a backup of any save you test with. Linux dedicated servers, controller navigation and large multiplayer factories are not certified by the current release checks.
 
+Compatible with [Hyperbelt](https://ficsit.app/mod/Hyperbelt): item inputs take a Hyperbelt line at its full speed.
+
 [Player guide and troubleshooting](docs/player-guide.md) · [Acceptance checklist](docs/validation.md) · [Changelog](CHANGELOG.md)
 
 ## Development
