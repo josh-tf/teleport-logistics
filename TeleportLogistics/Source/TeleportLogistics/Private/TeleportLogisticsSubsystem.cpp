@@ -9,7 +9,8 @@ ATeleportLogisticsSubsystem::ATeleportLogisticsSubsystem()
 {
     ReplicationPolicy = ESubsystemReplicationPolicy::SpawnOnServer;
     PrimaryActorTick.bCanEverTick = true;
-    PrimaryActorTick.TickInterval = 0.05f;
+    // Every frame: at 20 a second the 64-item buffers capped an endpoint at 76,800/min.
+    PrimaryActorTick.TickInterval = 0.f;
     PrimaryActorTick.TickGroup = TG_PostPhysics;
 }
 ATeleportLogisticsSubsystem *ATeleportLogisticsSubsystem::Get(UWorld *World)

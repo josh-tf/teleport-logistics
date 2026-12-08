@@ -155,6 +155,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void Factory_Tick(float Dt) override;
+    virtual void Factory_CollectInput_Implementation() override;
     /** Buffered cargo is not part of a design. Without these a blueprint saved over a
      *  full endpoint carries its contents and mints them again at every placement. */
     virtual void PreSerializedToBlueprint() override;
@@ -186,6 +187,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     TObjectPtr<class UFGPipeConnectionFactory> Pipe;
     // All Cargo reads/writes and topology changes use ATeleportLogisticsSubsystem::Mutex.
     int32 Buffered() const;
+    /** Take up to Space items from the belt into Cargo. Call without the network mutex. */
+    void GrabFromBelt(int32 Space);
     // There is no rate limit. The connected belt or pipe sets the pace, and this
     // buffer bounds what one tick can move.
     int32 Capacity() const
@@ -197,7 +200,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     struct FThroughputStats
     {
         float Seconds = 0;
-        int32 Frames = 0, Moved = 0, BeltLimit = 0;
+        int32 Frames = 0, Moved = 0;
     } Stats;
     int32 OutputGrabs = 0; // Under the Mutex: belts grab on their own workers.
     void LogStats(float Dt);

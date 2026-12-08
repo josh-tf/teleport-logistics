@@ -479,8 +479,8 @@ void ATeleportLogisticsEndpoint::LogStats(float Dt)
         else if (Input)
         {
             UE_LOG(LogTeleportLogistics, Log,
-                   TEXT("Throughput %s [%s] item in: %.0f/min at %.0f fps, belt allows %.0f/min, buffer %d/64"),
-                   *Label, *RoutePath, Stats.Moved * PerMin, Fps, Stats.BeltLimit * PerMin, Held);
+                   TEXT("Throughput %s [%s] item in: %.0f/min at %.0f fps, buffer %d/64"),
+                   *Label, *RoutePath, Stats.Moved * PerMin, Fps, Held);
         }
         else
         {
@@ -514,37 +514,8 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
         }
     } FinishIo{this};
     // Never hold the network mutex while calling into another building/pipe network.
-    if (Input && Medium == ETeleportLogisticsMedium::Items && Belt && Belt->IsConnected())
-    {
-        // A belt hands over at most one item per frame (fps × 60 a minute) at any belt
-        // speed, so one input tops out there. Grabbing past MaxNumGrab gains nothing:
-        // the next item has not reached the belt's end yet. More inputs scale it.
-        const int32 BeltLimit = Belt->MaxNumGrab(Dt);
-        const int32 MaxGrab = FMath::Min(Space, BeltLimit);
-        // Grab first, append under a single lock. The network mutex is one static
-        // shared by every endpoint, and the game runs factory ticks on parallel
-        // workers, so taking it per item serialised every endpoint against every
-        // other one. That cost shows up as stutter across the whole factory rather
-        // than as something you can see near these buildings.
-        TArray<FInventoryItem> Grabbed;
-        Grabbed.Reserve(FMath::Max(MaxGrab, 0));
-        for (int32 Count = 0; Count < MaxGrab; ++Count)
-        {
-            FInventoryItem Item;
-            float Offset = 0;
-            if (!Belt->Factory_GrabOutput(Item, Offset))
-                break;
-            Grabbed.Add(Item);
-        }
-        Stats.BeltLimit += BeltLimit;
-        Stats.Moved += Grabbed.Num();
-        if (!Grabbed.IsEmpty())
-        {
-            FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-            for (const FInventoryItem &Item : Grabbed)
-                Cargo.Add(FInventoryStack(Item)); // Preserve full item state and arrival order.
-        }
-    }
+    if (Input && Medium == ETeleportLogisticsMedium::Items)
+        GrabFromBelt(Space);
     else if (Input && Medium == ETeleportLogisticsMedium::Fluid && Pipe && Pipe->IsConnected() && Space > 0)
     {
         TSubclassOf<UFGItemDescriptor> Type;
@@ -595,6 +566,46 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
                 Cargo.RemoveAt(0);
         }
     }
+}
+void ATeleportLogisticsEndpoint::GrabFromBelt(int32 Space)
+{
+    if (!Belt || !Belt->IsConnected() || Space <= 0)
+        return;
+    // A belt only offers the item that has reached its end, so this usually takes one
+    // and stops. Grab first, append under a single lock: the network mutex is one
+    // static shared by every endpoint, and factory ticks run on parallel workers.
+    TArray<FInventoryItem, TInlineAllocator<4>> Grabbed;
+    for (int32 Count = 0; Count < Space; ++Count)
+    {
+        FInventoryItem Item;
+        float Offset = 0;
+        if (!Belt->Factory_GrabOutput(Item, Offset))
+            break;
+        Grabbed.Add(Item);
+    }
+    Stats.Moved += Grabbed.Num();
+    if (!Grabbed.IsEmpty())
+    {
+        FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+        for (const FInventoryItem &Item : Grabbed)
+            Cargo.Add(FInventoryStack(Item)); // Preserve full item state and arrival order.
+    }
+}
+// The factory tick takes one item a frame from a belt. Hyperbelt's fast pass calls
+// this again for every belt step in the frame, on the game thread after the factory
+// tick, so a fast belt can fill an input at its full speed.
+void ATeleportLogisticsEndpoint::Factory_CollectInput_Implementation()
+{
+    if (!HasAuthority() || !Input || Medium != ETeleportLogisticsMedium::Items)
+        return;
+    int32 Space;
+    {
+        FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+        if (!Enabled || !RouteId.IsValid() || IsAboutToBeDismantled())
+            return;
+        Space = Capacity() - Buffered();
+    }
+    GrabFromBelt(Space);
 }
 bool ATeleportLogisticsEndpoint::Factory_PeekOutput_Implementation(const UFGFactoryConnectionComponent *,
                                                        TArray<FInventoryItem> &Items,
