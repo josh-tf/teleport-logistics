@@ -28,6 +28,10 @@ Endpoints have no rate limit of their own; they move whatever the belt or pipe c
 
 Use the same mod version on host and clients, and keep a backup of saves you test with.
 
+## See also
+
+**[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): conveyor belts and lifts up to 120,000 items a minute without losing items. Teleport Logistics inputs take a Hyperbelt line at full speed.
+
 ## Development
 
 ```sh
