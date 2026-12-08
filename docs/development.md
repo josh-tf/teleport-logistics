@@ -11,6 +11,8 @@ npm run --prefix tools/model-viewer build
 node tools/model-viewer/check.mjs
 ```
 
+`scripts/test.sh` runs the production scheduler with address/undefined-behaviour sanitizers, randomized conservation scenarios, source/content checks, connector/LOD validation and archive regression tests. Leak detection is off by default; `ASAN_OPTIONS=detect_leaks=1 bash scripts/test.sh` enables it. Native SDK tests and in-game tests are separate.
+
 Use a configured local Chromium via `PLAYWRIGHT_CHROMIUM_EXECUTABLE` when needed. Viewer checks write to a versioned report directory and must not overwrite historical screenshots.
 
 ## Unreal

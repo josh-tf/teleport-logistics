@@ -15,6 +15,19 @@ The build menu clamps a tile label to two lines, so the endpoints use short name
 
 <!-- IMG: WIKI_BUILDINGS_LINEUP, all six buildings placed side by side, powered -->
 
+## Costs
+
+| Building | Cost |
+| --- | --- |
+| Item or Fluid endpoint | 4 Reinforced Iron Plates, 4 Circuit Boards, 10 Cable |
+| Teleporter Hub | the endpoint cost plus 5 Computers |
+| Personnel Teleporter | 20 Time Crystals, 10 Supercomputers, 5 Turbo Motors |
+
+| HUB milestone | Tier | Unlock cost |
+| --- | --- | --- |
+| Teleport Logistics | 5 | 100 Circuit Boards, 100 Reinforced Iron Plates, 200 Cable |
+| Teleport Personnel Transport | 9 | 200 Time Crystals, 100 Supercomputers, 50 Turbo Motors |
+
 ## Item endpoints
 
 **Item (In)** takes anything a conveyor can carry and sends it into its route. **Item (Out)** takes whatever arrives on that route and puts it on a belt.
