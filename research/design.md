@@ -1,4 +1,4 @@
-> Historical design record. For current behaviour see [architecture](architecture.md), [player guide](player-guide.md) and [release acceptance](validation.md).
+> Historical design record. For current behaviour see [architecture](../docs/architecture.md), [player guide](../docs/player-guide.md) and [release acceptance](../docs/validation.md).
 
 TeleportLogistics's initial design follows the examples recorded in [ui-design-handoff.md](ui-design-handoff.md): `small_copper_ingot` and `mega_copper_ingot` are independent routes even though both carry copper ingots. A `sink` route accepts mixed items. A `north_farm` route can carry mixed freight to physical sorting machinery elsewhere. The material does not determine an item route's identity or eligibility.
 

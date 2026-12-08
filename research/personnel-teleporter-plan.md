@@ -1,4 +1,4 @@
-> Historical design record. For current behaviour see [architecture](architecture.md), [player guide](player-guide.md) and [release acceptance](validation.md).
+> Historical design record. For current behaviour see [architecture](../docs/architecture.md), [player guide](../docs/player-guide.md) and [release acceptance](../docs/validation.md).
 
 # Personnel Teleporter: implementation plan
 
