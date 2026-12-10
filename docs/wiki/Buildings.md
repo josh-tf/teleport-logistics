@@ -4,8 +4,8 @@ Six buildings, all in the **Teleporter** build category under **Teleporter Netwo
 
 | Build menu | Power | Local buffer | Connection |
 | --- | --- | --- | --- |
-| Item (In) | none | 64 items | one conveyor input |
-| Item (Out) | none | 64 items | one conveyor output |
+| Item (In) | none | 256 items | one conveyor input |
+| Item (Out) | none | 256 items | one conveyor output |
 | Fluid (In) | none | 50 m³ | one pipe input |
 | Fluid (Out) | none | 50 m³ | one pipe output |
 | Teleporter Hub | 5 MW | none | none |
@@ -36,7 +36,7 @@ Mixed cargo is fine. Items keep their order and their state, so partially-used e
 
 Several inputs on one route merge their cargo. Several outputs on one route share what is available and skip any that are backed up, so one full receiver does not stall the others.
 
-Each endpoint holds 64 individual items locally. That buffer exists to smooth belt timing, not to store anything. Treat a persistently full buffer as a sign the far end cannot keep up.
+Each endpoint holds 256 items locally. That buffer exists to smooth belt timing, not to store anything. Treat a persistently full buffer as a sign the far end cannot keep up.
 
 <!-- IMG: WIKI_BUILDINGS_ITEM, Item (In) and Item (Out) with belts attached, window open -->
 

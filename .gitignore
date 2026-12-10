@@ -5,7 +5,7 @@ TeleportLogistics/DerivedDataCache/
 dist/
 .DS_Store
 __pycache__/
-.toolchains/
+.toolchains
 node_modules/
 .claude/settings.local.json
 # Dated engineering records and the publication kit. Both are kept on disk and

@@ -27,4 +27,9 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsConfig : public UModConfiguration
     static bool ConfirmFluidFlush(const UObject *Context);
     /** Whether endpoints write their throughput to the log once a second. */
     static bool LogThroughput(const UObject *Context);
+    /** Whether this key press should close a window: E, with "Close windows with E" on,
+     *  and no text field focused. */
+    /** Whether "Close windows with E" is on. */
+    static bool CloseWithE(const UObject *Context);
+    static bool IsCloseKey(const UObject *Context, const struct FKeyEvent &Key);
 };

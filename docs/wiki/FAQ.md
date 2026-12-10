@@ -20,7 +20,7 @@ No. An output receives whatever the inputs on its route send. If you need separa
 
 ## Is there a shared warehouse or storage?
 
-No. The buffers are 64 items or 50 m³ and exist to smooth belt timing. Nothing is stored between sessions beyond what happens to be buffered.
+No. The buffers are 256 items or 50 m³ and exist to smooth belt timing. Nothing is stored between sessions beyond what happens to be buffered.
 
 ## Can I change what a fluid route carries?
 
@@ -32,7 +32,7 @@ No. Flush discards **only** the endpoint's local buffer. Your pipe network is un
 
 ## What happens to items in a buffer when I reassign a route?
 
-Take them first. Item endpoints let you move buffered items into your own inventory, so nothing is destroyed. Drain before reassigning, or the old route's cargo is delivered to the new one.
+Take them first. Item endpoints let you move buffered items into your own inventory, so nothing is destroyed. An endpoint with anything in its buffer cannot change route, so take or flush the buffer before reassigning it.
 
 ## Do the endpoints need power?
 

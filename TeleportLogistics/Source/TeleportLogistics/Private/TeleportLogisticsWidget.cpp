@@ -28,6 +28,7 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Input/Reply.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "InputCoreTypes.h"
 #include "Framework/Application/SlateApplication.h"
 
@@ -65,6 +66,18 @@ TSharedRef<STextBlock> Text(const FString &Value, float Size = 15, FLinearColor 
         .Font(Font(Size, Bold))
         .ColorAndOpacity(Color)
         .AutoWrapText(true);
+}
+TSharedRef<SWidget> KeyCap(const FString &Key, float Size)
+{
+    // The orange key of the game's "Press E to ..." prompts.
+    static const FSlateRoundedBoxBrush Cap(FLinearColor::FromSRGBColor(FColor(0xE5, 0x8C, 0x3A)), 3.f);
+    return SNew(SBorder)
+        .BorderImage(&Cap)
+        .Padding(FMargin(5, 0))
+        .VAlign(VAlign_Center)[SNew(STextBlock)
+                                   .Text(FText::FromString(Key))
+                                   .Font(Font(Size, true))
+                                   .ColorAndOpacity(FLinearColor::FromSRGBColor(FColor(0x1E, 0x1E, 0x1E)))];
 }
 TSharedRef<SWidget> Sized(const TSharedRef<SWidget> &Button, float Width = 186)
 {
@@ -144,6 +157,14 @@ FString Rate(const FTeleportLogisticsRoute *R)
                : FString::Printf(TEXT("%.1f m³/min"), R->UnitsPerMinute / 1000.0);
 }
 } // namespace
+TSharedRef<SWidget> TeleportLogisticsCloseKeys(const UObject *Context, float Size)
+{
+    auto Keys = SNew(SHorizontalBox);
+    Keys->AddSlot().AutoWidth().VAlign(VAlign_Center)[KeyCap(TEXT("Esc"), Size)];
+    if (UTeleportLogisticsConfig::CloseWithE(Context))
+        Keys->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4, 0, 0, 0)[KeyCap(TEXT("E"), Size)];
+    return Keys;
+}
 UTeleportLogisticsWidget::UTeleportLogisticsWidget(const FObjectInitializer &ObjectInitializer) : Super(ObjectInitializer)
 {
     mSupportsCaching = false;
@@ -190,16 +211,22 @@ void UTeleportLogisticsWidget::InitializeInteraction()
         InitializedSelection = false;
         Dirty = Pending = LastActionFailed = false;
         Confirmation.Empty();
+        ActionMessage.Empty();
         LastListKey.Empty();
         Page = RoutePage = RequestedPage = 0;
+        RequestedChannel.Invalidate();
+        RequestedRoute.Invalidate();
         LastPollSent = -100;
         LastReceivedRequestId = 0;
         if (ContentRoot)
             ContentRoot->SetContent(BuildPanel());
     }
+    // The timer only checks; Refresh decides when a request goes. A short period lets a
+    // pending action, page or new route answer quickly while idle polls keep the user's pace.
+    PollSeconds = UTeleportLogisticsConfig::RefreshSeconds(this);
     if (GetWorld())
-        GetWorld()->GetTimerManager().SetTimer(RefreshTimer, this, &UTeleportLogisticsWidget::Refresh,
-                                               UTeleportLogisticsConfig::RefreshSeconds(this), true, 0.01f);
+        GetWorld()->GetTimerManager().SetTimer(RefreshTimer, this, &UTeleportLogisticsWidget::Refresh, 0.1f, true,
+                                               0.01f);
 }
 TSharedRef<SWidget> UTeleportLogisticsWidget::RebuildWidget()
 {
@@ -262,9 +289,10 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::Frame(const TSharedRef<SWidget> &B
            SVerticalBox::Slot().AutoHeight()[Surface(
                SNew(SHorizontalBox) +
                    SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center).Padding(16, 0)[Text(Title, 18)] +
+                   SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[TeleportLogisticsCloseKeys(this, 12)] +
                    SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(54).HeightOverride(42)[Action(
                        TEXT("×"), [this] { return Close(); }, [] { return true; }, false,
-                       TEXT("Close (Esc)"))]],
+                       TEXT("Close"))]],
                Hex(TEXT("3E3E3E")), FMargin(0))] +
            SVerticalBox::Slot().FillHeight(1)[Body];
 }
@@ -296,6 +324,15 @@ FString UTeleportLogisticsWidget::RoutePath(FGuid Id) const
 {
     const auto *R = FindRoute(Id);
     return R ? ChannelName(R->Channel) + TEXT(" / ") + R->Name : TEXT("Unassigned");
+}
+bool UTeleportLogisticsWidget::RoutesListed(FGuid Channel) const
+{
+    // Mirrors Snapshot: the channel asked for and the context's own. Any other channel's
+    // routes are still on their way.
+    if (Channel == Data.Channel || (Cast<ATeleportLogisticsHub>(Context) && Channel == Data.Context))
+        return true;
+    const auto *Assigned = FindRoute(Data.AssignedRoute);
+    return Assigned && Assigned->Channel == Channel;
 }
 bool UTeleportLogisticsWidget::CanAct() const
 {
@@ -618,6 +655,7 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildPanel()
 {
     LoadPresentation();
     LastListKey.Empty();
+    LastDirectoryKey.Empty();
     Directory = SNew(SVerticalBox);
     const bool IsHub = Cast<ATeleportLogisticsHub>(Context) != nullptr;
     const auto *E = Cast<ATeleportLogisticsEndpoint>(Context);
@@ -836,14 +874,18 @@ void UTeleportLogisticsWidget::Refresh()
         UE_LOG(LogTeleportLogistics, Verbose, TEXT("TeleportLogistics: interaction connection ready for %s"), *GetNameSafe(Context));
     }
     const double Now = FPlatformTime::Seconds();
-    // Paging skips the poll throttle, so a page turn answers in one round trip rather
-    // than waiting out the next tick. The server keeps its own read rate limit.
-    if (Page == RequestedPage && Now - LastPollSent < (Data.ContextAvailable && !Pending ? 0.9 : 0.30))
+    // A page, channel or route the last request did not ask for goes as soon as the
+    // server's 0.25 s read limit allows, not after the idle wait; one sent inside that
+    // limit is dropped there and would cost a full wait.
+    const bool Changed = Page != RequestedPage || SelectedChannel != RequestedChannel || SelectedRoute != RequestedRoute;
+    if (Now - LastPollSent < (Changed ? 0.26 : Data.ContextAvailable && !Pending ? PollSeconds : 0.30))
         return;
     LastPollSent = Now;
     RequestedPage = Page;
+    RequestedChannel = SelectedChannel;
+    RequestedRoute = SelectedRoute;
     NextRequestId = Remote->AllocateSnapshotRequest();
-    Remote->ServerSnapshot(Context, SelectedRoute, Page, NextRequestId);
+    Remote->ServerSnapshot(Context, SelectedChannel, SelectedRoute, Page, NextRequestId);
 }
 void UTeleportLogisticsWidget::Receive(const FTeleportLogisticsSnapshot &Snapshot)
 {
@@ -871,7 +913,7 @@ void UTeleportLogisticsWidget::Receive(const FTeleportLogisticsSnapshot &Snapsho
             Dirty = false;
             InitializedSelection = false;
         }
-        Status->SetText(FText::FromString(Data.Message));
+        ActionMessage = Data.MutationMessage;
     }
     if (!InitializedSelection && Data.ContextAvailable)
     {
@@ -891,8 +933,8 @@ void UTeleportLogisticsWidget::Receive(const FTeleportLogisticsSnapshot &Snapsho
         SyncingFields = false;
         InitializedSelection = true;
     }
-    if (!Pending && !LastActionFailed)
-        Status->SetText(FText::FromString(Data.Message));
+    if (Completed || (!Pending && !LastActionFailed))
+        Status->SetText(FText::FromString(ActionMessage.IsEmpty() || !Data.ContextAvailable ? Data.Message : ActionMessage));
     RenderLists();
 }
 void UTeleportLogisticsWidget::RenderLists()
@@ -903,10 +945,12 @@ void UTeleportLogisticsWidget::RenderLists()
     const auto *Endpoint = Cast<ATeleportLogisticsEndpoint>(Context);
     TArray<FGuid> Visible;
     VisibleRouteCount = 0;
-    FString Key = SelectedChannel.ToString() + Search + (Data.ContextAvailable ? TEXT("ready") : TEXT("waiting"));
+    const bool Listed = RoutesListed(SelectedChannel);
+    FString Key = SelectedChannel.ToString() + Search + (Data.ContextAvailable ? TEXT("ready") : TEXT("waiting")) +
+                  (Listed ? TEXT("") : TEXT("loading"));
     for (const auto &R : Data.Routes)
     {
-        if (R.Channel != SelectedChannel || (Endpoint && R.Medium != Endpoint->Medium) ||
+        if (!Listed || R.Channel != SelectedChannel || (Endpoint && R.Medium != Endpoint->Medium) ||
             (!Search.IsEmpty() && !R.Name.Contains(Search, ESearchCase::IgnoreCase)))
             continue;
         Visible.Add(R.Id);
@@ -970,12 +1014,24 @@ void UTeleportLogisticsWidget::RenderLists()
         if (Visible.IsEmpty())
             RoutesBox->AddSlot().AutoHeight().Padding(10, 24)[Text(
                 Data.ContextAvailable
-                    ? Search.IsEmpty()
+                    ? !Listed ? TEXT("Loading routes…")
+                    : Search.IsEmpty()
                           ? (Cast<ATeleportLogisticsHub>(Context) ? TEXT("No routes in this channel. Assign an endpoint to create one.") : TEXT("No routes yet. Enter a route name below."))
                           : TEXT("No matching routes. Clear the search or enter a new route name.")
                     : TEXT("Connecting to the teleporter network…"),
                 14, TextMuted)];
     }
+    const FString Filter = DirectorySearch ? DirectorySearch->GetText().ToString() : FString();
+    const FString Path = RoutePath(SelectedRoute);
+    // Rows are rebuilt only when what they list changes. Enabled and buffered figures
+    // read the newest snapshot live, so a poll no longer rebuilds up to 64 rows a second
+    // and resets hover in the list.
+    FString DirectoryKey = FString(Data.HubPowered ? TEXT("on") : TEXT("off")) + SelectedRoute.ToString() + Filter + Path;
+    for (const auto &E : Data.Endpoints)
+        DirectoryKey += E.Id.ToString() + E.Name;
+    if (DirectoryKey == LastDirectoryKey)
+        return;
+    LastDirectoryKey = DirectoryKey;
     Directory->ClearChildren();
     if (!Cast<ATeleportLogisticsHub>(Context))
         return;
@@ -988,28 +1044,40 @@ void UTeleportLogisticsWidget::RenderLists()
             15, TextMuted)];
         return;
     }
-    const FString Filter = DirectorySearch ? DirectorySearch->GetText().ToString() : FString();
     int32 Shown = 0;
     for (const auto &E : Data.Endpoints)
     {
         if (E.Route != SelectedRoute ||
             (!Filter.IsEmpty() && !E.Name.Contains(Filter, ESearchCase::IgnoreCase) &&
-             !E.RoutePath.Contains(Filter, ESearchCase::IgnoreCase)))
+             !Path.Contains(Filter, ESearchCase::IgnoreCase)))
             continue;
         auto Row = SNew(SHorizontalBox);
         auto Name = SNew(SVerticalBox);
         Name->AddSlot().AutoHeight()[Line(E.Name, 15)];
-        Name->AddSlot().AutoHeight().Padding(0, 3, 0, 0)[Line(E.RoutePath, 11, TextMuted)];
+        Name->AddSlot().AutoHeight().Padding(0, 3, 0, 0)[Line(Path, 11, TextMuted)];
         Row->AddSlot().FillWidth(.38f).VAlign(VAlign_Center).Padding(0, 0, 6, 0)[Name];
         Row->AddSlot().FillWidth(.15f).VAlign(
             VAlign_Center)[Text(FString(E.Input ? TEXT("IN") : TEXT("OUT")) + TEXT("\n") +
                                     (E.Medium == ETeleportLogisticsMedium::Fluid ? TEXT("Fluid") : TEXT("Items")),
                                 12, E.Medium == ETeleportLogisticsMedium::Fluid ? Cyan : TextPrimary)];
-        Row->AddSlot().FillWidth(.24f).VAlign(VAlign_Center)[Text(
-            FString(E.Enabled ? TEXT("Enabled") : TEXT("Disabled")) + TEXT("\n") +
-                (E.Medium == ETeleportLogisticsMedium::Fluid ? FString::Printf(TEXT("%.1f m³"), E.Buffered / 1000.f)
-                                                 : FString::Printf(TEXT("%d items"), E.Buffered)),
-            12, E.Enabled ? TextPrimary : TextMuted)];
+        const auto Find = [this, Id = E.Id] {
+            return Data.Endpoints.FindByPredicate([Id](const FTeleportLogisticsEndpointView &V) { return V.Id == Id; });
+        };
+        Row->AddSlot().FillWidth(.24f).VAlign(VAlign_Center)[SNew(STextBlock)
+            .Font(Font(12))
+            .AutoWrapText(true)
+            .Text_Lambda([Find, Fluid = E.Medium == ETeleportLogisticsMedium::Fluid]() -> FText {
+                const auto *V = Find();
+                if (!V)
+                    return FText::GetEmpty();
+                return FText::FromString(FString(V->Enabled ? TEXT("Enabled") : TEXT("Disabled")) + TEXT("\n") +
+                    (Fluid ? FString::Printf(TEXT("%.1f m³"), V->Buffered / 1000.f)
+                           : FString::Printf(TEXT("%d items"), V->Buffered)));
+            })
+            .ColorAndOpacity_Lambda([Find]() -> FSlateColor {
+                const auto *V = Find();
+                return V && V->Enabled ? TextPrimary : TextMuted;
+            })];
         Row->AddSlot().FillWidth(.23f).VAlign(
             VAlign_Center)[Text(FString::Printf(TEXT("X %.0f  Y %.0f\nZ %.0f"), E.Location.X / 100,
                                                 E.Location.Y / 100, E.Location.Z / 100),
@@ -1055,7 +1123,7 @@ FReply UTeleportLogisticsWidget::Close()
 FReply UTeleportLogisticsWidget::NativeOnPreviewKeyDown(const FGeometry &Geometry, const FKeyEvent &Key)
 {
     // Preview runs before editable fields can consume Escape to cancel editing.
-    if (Key.GetKey() == EKeys::Escape)
+    if (Key.GetKey() == EKeys::Escape || UTeleportLogisticsConfig::IsCloseKey(this, Key))
         return Close();
     return Super::NativeOnPreviewKeyDown(Geometry, Key);
 }

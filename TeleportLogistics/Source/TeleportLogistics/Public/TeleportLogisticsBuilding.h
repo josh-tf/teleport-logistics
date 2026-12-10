@@ -59,6 +59,11 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     virtual bool AddAsRepresentation() override;
     virtual bool UpdateRepresentation() override;
     virtual bool RemoveAsRepresentation() override;
+    bool HasRepresentation() const { return Representation.IsValid(); }
+    // The game resets mesh materials when it applies paint, a skin or shared material
+    // instances, which drops the signal and screen overrides. These put them back.
+    virtual void ApplyCustomizationData_Native(const FFactoryCustomizationData &Customization) override;
+    virtual void Native_OnMaterialInstancesUpdated() override;
     virtual FVector GetRealActorLocation() override
     {
         return GetActorLocation();
@@ -110,6 +115,18 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     bool NetworkRegistered = false;
   protected:
     void ApplyPowerVisual(bool HasPower);
+    /** Re-applies the last visual state with freshly looked-up material slots. */
+    void RepairVisual();
+    // The build effect restores the mesh's own materials when it ends.
+    virtual void OnBuildEffectFinished() override;
+    virtual void OnLegacyBuildEffectFinished() override;
+    // MainMesh and its signal and screen slots, looked up once rather than on every
+    // visual refresh. RepairVisual looks again, since a skin can swap the mesh.
+    UPROPERTY(Transient)
+    TObjectPtr<class UStaticMeshComponent> VisualMesh;
+    int32 SignalSlot = INDEX_NONE;
+    int32 ScreenSlot = INDEX_NONE;
+    bool VisualSlotsFound = false;
     UPROPERTY(Transient)
     /** This building's map marker, held so refreshes need not search the world for it. */
     TWeakObjectPtr<class UFGActorRepresentation> Representation;
@@ -156,10 +173,13 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void Factory_Tick(float Dt) override;
     virtual void Factory_CollectInput_Implementation() override;
+    virtual void PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
     /** Buffered cargo is not part of a design. Without these a blueprint saved over a
      *  full endpoint carries its contents and mints them again at every placement. */
     virtual void PreSerializedToBlueprint() override;
     virtual void PostSerializedToBlueprint() override;
+    /** Follows its hub's routes to the fresh ids a placed blueprint gives them. */
+    virtual void PostSerializedFromBlueprint(bool IsBlueprintWorld) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
     virtual void GetDismantleRefund_Implementation(TArray<FInventoryStack> &Refund,
                                                    bool NoBuildCost) const override;
@@ -186,14 +206,40 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<class UFGPipeConnectionFactory> Pipe;
     // All Cargo reads/writes and topology changes use ATeleportLogisticsSubsystem::Mutex.
-    int32 Buffered() const;
-    /** Take up to Space items from the belt into Cargo. Call without the network mutex. */
-    void GrabFromBelt(int32 Space);
+    // Every Cargo writer keeps CargoCount, so the transport tick reads the total without
+    // summing the stacks. LogStats checks it against CountCargo once a second.
+    int32 Buffered() const
+    {
+        return CargoCount;
+    }
+    int32 CargoCount = 0;
+    int32 CountCargo() const;
+    virtual void Serialize(FArchive &Ar) override;
+    // The fluid this endpoint's route is pinned to, or null. Written by the subsystem
+    // under the Mutex and read under it by a fluid input's tick.
+    TSubclassOf<class UFGItemDescriptor> RouteFluid;
+    /** Take up to Space items from the belt into Cargo. Call without the network mutex.
+     *  FinishIo clears IoInFlight in the same lock that stows the items. */
+    void GrabFromBelt(int32 Space, bool FinishIo = false);
     // There is no rate limit. The connected belt or pipe sets the pace, and this
     // buffer bounds what one tick can move.
+    // Routes move items once a frame, so an endpoint's buffer is a route's ceiling per frame: 256 is 460,000 a
+    // minute on a 30 Hz server, enough for a 240,000 Hyperbelt Flux.
     int32 Capacity() const
     {
-        return Medium == ETeleportLogisticsMedium::Items ? 64 : 50000;
+        return Medium == ETeleportLogisticsMedium::Items ? 256 : 50000;
+    }
+    // Appends items under the network mutex. Plain items of the same kind join the last stack, so a belt of one item
+    // keeps the buffer a few stacks long and taking from its front never shifts hundreds of entries. Items with state
+    // keep their own.
+    void Stow(const FInventoryStack &Stack)
+    {
+        if (FInventoryStack *Last = Cargo.IsEmpty() ? nullptr : &Cargo.Last();
+            Last && !Last->Item.HasState() && !Stack.Item.HasState() && Last->Item.GetItemClass() == Stack.Item.GetItemClass())
+            Last->NumItems += Stack.NumItems;
+        else
+            Cargo.Add(Stack);
+        CargoCount += Stack.NumItems;
     }
     bool IoInFlight = false;
     // Per-second counters behind the "Log endpoint throughput" setting.
@@ -264,8 +310,22 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsHub : public ATeleportLogisticsBui
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual bool CanDismantle_Implementation() const override;
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
     virtual void Factory_Tick(float Dt) override;
     bool ControlPowered() const;
+    /** Gives a placed copy its own identity and route ids; see DesignRoutes. */
+    virtual void PostSerializedFromBlueprint(bool IsBlueprintWorld) override;
+    // A hub inside a Blueprint Designer never joins the network (see BeginPlay), so it keeps
+    // its channel name and routes here instead, and they are saved into the blueprint. A
+    // placed copy turns them into a live channel of its own when it registers, then clears them.
+    UPROPERTY(SaveGame)
+    FString DesignChannel;
+    UPROPERTY(SaveGame)
+    TArray<FTeleportLogisticsRoute> DesignRoutes;
+    // Set by the subsystem in RefreshMap. The subsystem exists only on the server, so a
+    // client's dismantle check reads this instead.
+    UPROPERTY(Replicated)
+    bool ChannelInUse = false;
     UPROPERTY(VisibleAnywhere)
     TObjectPtr<class UFGPowerConnectionComponent> Power;
 

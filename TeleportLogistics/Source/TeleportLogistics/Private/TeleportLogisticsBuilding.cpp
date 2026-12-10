@@ -119,6 +119,21 @@ void ATeleportLogisticsBuilding::BeginPlay()
         FlushNetDormancy();
         ForceNetUpdate();
     }
+    else if (HasAuthority())
+    {
+        // Still kept off the network, but a designer hub's channel and an endpoint's window
+        // are keyed by this id. Placed copies get fresh ones (AdoptBlueprint, Register).
+        if (!TeleporterId.IsValid())
+            TeleporterId = FGuid::NewGuid();
+        if (Label.IsEmpty())
+            Label = mDisplayName.ToString();
+        // After a load the designer may not list its contents yet, so wait a moment before
+        // naming routes in the look-at panel.
+        FTimerHandle Once;
+        GetWorldTimerManager().SetTimer(Once, FTimerDelegate::CreateWeakLambda(this, [this] {
+            ATeleportLogisticsSubsystem::RefreshDesignPaths(this);
+        }), 1.f, false);
+    }
 }
 void ATeleportLogisticsBuilding::EnsureNetworkRegistration()
 {
@@ -284,7 +299,7 @@ void ATeleportLogisticsEndpoint::ItemPort(bool IsInput)
             return HalfExtent > UE_KINDA_SMALL_NUMBER ? Target / (2 * HalfExtent) : 1.0;
         };
         Fog->SetRelativeScale3D(FVector(Fit(FogWidth, Extent.X), 1, Fit(FogHeight, Extent.Z)));
-        UE_LOG(LogTeleportLogistics, Log,
+        UE_LOG(LogTeleportLogistics, Verbose,
                TEXT("TeleportLogistics: fog plane extent %s, scale %s"), *Extent.ToString(),
                *Fog->GetRelativeScale3D().ToString());
     }
@@ -390,10 +405,14 @@ void ATeleportLogisticsEndpoint::BeginPlay()
     if (FFluidBox *FluidBox = Pipe ? Pipe->GetFluidBox() : nullptr)
         FluidBox->FlowLimit = PortFlowLimit;
     RefreshConnectionVisual();
-    // Sample on the game thread. Clients use the replicated boolean rather than
-    // requiring the attached belt/pipe actor to have resolved locally.
-    GetWorldTimerManager().SetTimer(ConnectionVisualTimer, this,
-        &ATeleportLogisticsEndpoint::RefreshConnectionVisual, 0.2f, true);
+    ApplyPowerVisual(PortConnected);
+    // Only the server samples, on the game thread. Clients repaint from the replicated
+    // boolean and the material hooks rather than polling. A random first delay spreads
+    // the timers: a save loads every endpoint in one frame, and in phase they all fired
+    // together every fifth of a second.
+    if (HasAuthority())
+        GetWorldTimerManager().SetTimer(ConnectionVisualTimer, this,
+            &ATeleportLogisticsEndpoint::RefreshConnectionVisual, 0.2f, true, FMath::FRand() * 0.2f);
 }
 void ATeleportLogisticsEndpoint::EndPlay(const EEndPlayReason::Type Reason)
 {
@@ -406,28 +425,32 @@ void ATeleportLogisticsEndpoint::OnRep_PortConnected()
 }
 void ATeleportLogisticsEndpoint::RefreshConnectionVisual()
 {
-    if (!IsInGameThread())
+    if (!IsInGameThread() || !HasAuthority())
         return;
-    if (HasAuthority())
-    {
-        const bool Connected = Medium == ETeleportLogisticsMedium::Items
-            ? Belt && Belt->IsConnected() : Pipe && Pipe->IsConnected();
-        if (PortConnected != Connected)
-        {
-            PortConnected = Connected;
-            FlushNetDormancy();
-            ForceNetUpdate();
-        }
-    }
-    // Also repairs material overrides after painting while connection is unchanged.
+    const bool Connected = Medium == ETeleportLogisticsMedium::Items
+        ? Belt && Belt->IsConnected() : Pipe && Pipe->IsConnected();
+    if (PortConnected == Connected)
+        return;
+    PortConnected = Connected;
+    FlushNetDormancy();
+    ForceNetUpdate();
+    // A listen server's host gets no OnRep for its own change. A dedicated server returns at once.
     ApplyPowerVisual(PortConnected);
 }
-int32 ATeleportLogisticsEndpoint::Buffered() const
+int32 ATeleportLogisticsEndpoint::CountCargo() const
 {
     int32 Total = 0;
     for (const auto &Stack : Cargo)
         Total += Stack.NumItems;
     return Total;
+}
+void ATeleportLogisticsEndpoint::Serialize(FArchive &Ar)
+{
+    Super::Serialize(Ar);
+    // Cargo arrives here from a save or a blueprint, so the count follows it. No lock: the
+    // transport reaches an endpoint only once it registers in BeginPlay.
+    if (Ar.IsLoading())
+        CargoCount = CountCargo();
 }
 FString ATeleportLogisticsEndpoint::LookAtDetail() const
 {
@@ -462,6 +485,12 @@ void ATeleportLogisticsEndpoint::LogStats(float Dt)
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
         Held = Buffered();
+#if !UE_BUILD_SHIPPING
+        // A Cargo writer that forgets CargoCount shows up here within a second.
+        const int32 Counted = CountCargo();
+        ensureMsgf(Held == Counted, TEXT("TeleportLogistics: %s counts %d buffered, holds %d"), *GetName(), Held,
+                   Counted);
+#endif
         Grabs = OutputGrabs;
         OutputGrabs = 0;
     }
@@ -479,13 +508,13 @@ void ATeleportLogisticsEndpoint::LogStats(float Dt)
         else if (Input)
         {
             UE_LOG(LogTeleportLogistics, Log,
-                   TEXT("Throughput %s [%s] item in: %.0f/min at %.0f fps, buffer %d/64"),
-                   *Label, *RoutePath, Stats.Moved * PerMin, Fps, Held);
+                   TEXT("Throughput %s [%s] item in: %.0f/min at %.0f fps, buffer %d/%d"),
+                   *Label, *RoutePath, Stats.Moved * PerMin, Fps, Held, Capacity());
         }
         else
         {
-            UE_LOG(LogTeleportLogistics, Log, TEXT("Throughput %s [%s] item out: %.0f/min at %.0f fps, buffer %d/64"),
-                   *Label, *RoutePath, Grabs * PerMin, Fps, Held);
+            UE_LOG(LogTeleportLogistics, Log, TEXT("Throughput %s [%s] item out: %.0f/min at %.0f fps, buffer %d/%d"),
+                   *Label, *RoutePath, Grabs * PerMin, Fps, Held, Capacity());
         }
     }
     Stats = {};
@@ -496,13 +525,27 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
     if (!HasAuthority())
         return;
     LogStats(Dt);
+    // Belts take from an item output through Factory_GrabOutput, so it has nothing to do
+    // here, and the two locks below were spent on every one of them every frame.
+    if (!Input && Medium == ETeleportLogisticsMedium::Items)
+        return;
     int32 Space;
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
         if (!Enabled || !RouteId.IsValid() || IsAboutToBeDismantled())
             return;
         Space = Capacity() - Buffered();
+        // A full input has nothing to take.
+        if (Input && Space <= 0)
+            return;
         IoInFlight = true;
+    }
+    // Never hold the network mutex while calling into another building/pipe network.
+    if (Input && Medium == ETeleportLogisticsMedium::Items)
+    {
+        // Clears IoInFlight in the lock that stows what it took: two locks a tick, not three.
+        GrabFromBelt(Space, true);
+        return;
     }
     struct FFinishIo
     {
@@ -513,22 +556,18 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
             Endpoint->IoInFlight = false;
         }
     } FinishIo{this};
-    // Never hold the network mutex while calling into another building/pipe network.
-    if (Input && Medium == ETeleportLogisticsMedium::Items)
-        GrabFromBelt(Space);
-    else if (Input && Medium == ETeleportLogisticsMedium::Fluid && Pipe && Pipe->IsConnected() && Space > 0)
+    if (Input && Medium == ETeleportLogisticsMedium::Fluid && Pipe && Pipe->IsConnected() && Space > 0)
     {
+        // Read before the lock, which every endpoint shares.
+        const TSubclassOf<UFGItemDescriptor> PipeType = Pipe->GetFluidDescriptor();
         TSubclassOf<UFGItemDescriptor> Type;
         {
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-            Type = Cargo.IsEmpty() ? Pipe->GetFluidDescriptor() : Cargo[0].Item.GetItemClass();
-            TSubclassOf<UFGItemDescriptor> Locked;
-            if (const auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
-                Locked = Network->LockedFluid(RouteId);
+            Type = Cargo.IsEmpty() ? PipeType : Cargo[0].Item.GetItemClass();
             // The route refuses a fluid it is not pinned to, so taking it in would
             // strand the buffer and block reroute and reset. Let the pipe
             // back up instead.
-            if (Locked && Locked != Type)
+            if (RouteFluid && RouteFluid != Type)
                 return;
         }
         if (!Type)
@@ -542,6 +581,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
                 Cargo.Add(Stack);
             else
                 Cargo[0].NumItems += Stack.NumItems;
+            CargoCount += Stack.NumItems;
         }
     }
     else if (!Input && Medium == ETeleportLogisticsMedium::Fluid && Pipe && Pipe->IsConnected())
@@ -562,34 +602,37 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
             Stats.Moved += Sent;
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
             Cargo[0].NumItems -= Sent;
+            CargoCount -= Sent;
             if (!Cargo[0].NumItems)
                 Cargo.RemoveAt(0);
         }
     }
 }
-void ATeleportLogisticsEndpoint::GrabFromBelt(int32 Space)
+void ATeleportLogisticsEndpoint::GrabFromBelt(int32 Space, bool FinishIo)
 {
-    if (!Belt || !Belt->IsConnected() || Space <= 0)
-        return;
     // A belt only offers the item that has reached its end, so this usually takes one
     // and stops. Grab first, append under a single lock: the network mutex is one
     // static shared by every endpoint, and factory ticks run on parallel workers.
     TArray<FInventoryItem, TInlineAllocator<4>> Grabbed;
-    for (int32 Count = 0; Count < Space; ++Count)
-    {
-        FInventoryItem Item;
-        float Offset = 0;
-        if (!Belt->Factory_GrabOutput(Item, Offset))
-            break;
-        Grabbed.Add(Item);
-    }
+    if (Belt && Belt->IsConnected())
+        for (int32 Count = 0; Count < Space; ++Count)
+        {
+            FInventoryItem Item;
+            float Offset = 0;
+            if (!Belt->Factory_GrabOutput(Item, Offset))
+                break;
+            Grabbed.Add(Item);
+        }
     Stats.Moved += Grabbed.Num();
-    if (!Grabbed.IsEmpty())
-    {
-        FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        for (const FInventoryItem &Item : Grabbed)
-            Cargo.Add(FInventoryStack(Item)); // Preserve full item state and arrival order.
-    }
+    if (Grabbed.IsEmpty() && !FinishIo)
+        return;
+    FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+    for (const FInventoryItem &Item : Grabbed)
+        Stow(FInventoryStack(Item)); // Keeps item state and arrival order.
+    // Cleared only once the items are in Cargo, so a route change, taking the buffer or
+    // dismantling never catches items that have left the belt but not reached the buffer.
+    if (FinishIo)
+        IoInFlight = false;
 }
 // The factory tick takes one item a frame from a belt. Hyperbelt's fast pass calls
 // this again for every belt step in the frame, on the game thread after the factory
@@ -606,6 +649,16 @@ void ATeleportLogisticsEndpoint::Factory_CollectInput_Implementation()
         Space = Capacity() - Buffered();
     }
     GrabFromBelt(Space);
+}
+void ATeleportLogisticsEndpoint::PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion)
+{
+    Super::PostLoadGame_Implementation(SaveVersion, GameVersion);
+    // Items from a mod that has since been removed load with no class. The game drops
+    // these from its own inventories; left here they went to belts and refunds. Order
+    // is kept, unlike the game's SAVE_SANTIZE_ARRAY.
+    FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+    Cargo.RemoveAll([](const FInventoryStack &Stack) { return !Stack.Item.GetItemClass(); });
+    CargoCount = CountCargo();
 }
 bool ATeleportLogisticsEndpoint::Factory_PeekOutput_Implementation(const UFGFactoryConnectionComponent *,
                                                        TArray<FInventoryItem> &Items,
@@ -630,6 +683,7 @@ bool ATeleportLogisticsEndpoint::Factory_GrabOutput_Implementation(UFGFactoryCon
     Item = Cargo[0].Item;
     Offset = 0;
     ++OutputGrabs;
+    --CargoCount;
     if (--Cargo[0].NumItems == 0)
         Cargo.RemoveAt(0);
     return true;
@@ -640,7 +694,15 @@ void ATeleportLogisticsEndpoint::GetDismantleRefund_Implementation(TArray<FInven
     Super::GetDismantleRefund_Implementation(Refund, NoBuildCost);
     FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
     if (Medium == ETeleportLogisticsMedium::Items)
-        Refund.Append(Cargo);
+        for (FInventoryStack Stack : Cargo) // Stow merges plain items past a normal stack; refund normal stacks
+        {
+            const int32 Size = FMath::Max(1, UFGItemDescriptor::GetStackSize(Stack.Item.GetItemClass()));
+            if (Stack.NumItems <= Size) // as it is, so an item with state keeps it
+                Refund.Add(Stack);
+            else
+                for (; Stack.NumItems > 0; Stack.NumItems -= Size)
+                    Refund.Add(FInventoryStack(FMath::Min(Stack.NumItems, Size), Stack.Item.GetItemClass()));
+        }
 }
 void ATeleportLogisticsEndpoint::PreSerializedToBlueprint()
 {
@@ -648,6 +710,7 @@ void ATeleportLogisticsEndpoint::PreSerializedToBlueprint()
     FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
     StashedCargo = MoveTemp(Cargo);
     Cargo.Reset();
+    CargoCount = 0;
 }
 void ATeleportLogisticsEndpoint::PostSerializedToBlueprint()
 {
@@ -655,6 +718,21 @@ void ATeleportLogisticsEndpoint::PostSerializedToBlueprint()
     FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
     Cargo = MoveTemp(StashedCargo);
     StashedCargo.Reset();
+    CargoCount = CountCargo();
+}
+void ATeleportLogisticsEndpoint::PostSerializedFromBlueprint(bool IsBlueprintWorld)
+{
+    Super::PostSerializedFromBlueprint(IsBlueprintWorld);
+    if (HasAuthority() && !IsBlueprintWorld)
+        if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
+            Network->AdoptBlueprint(this);
+}
+void ATeleportLogisticsHub::PostSerializedFromBlueprint(bool IsBlueprintWorld)
+{
+    Super::PostSerializedFromBlueprint(IsBlueprintWorld);
+    if (HasAuthority() && !IsBlueprintWorld)
+        if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
+            Network->AdoptBlueprint(this);
 }
 bool ATeleportLogisticsEndpoint::CanDismantle_Implementation() const
 {
@@ -704,7 +782,8 @@ void ATeleportLogisticsHub::BeginPlay()
     if (GetNetMode() != NM_DedicatedServer)
     {
         RefreshPowerVisual();
-        GetWorldTimerManager().SetTimer(PowerVisualTimer, this, &ATeleportLogisticsHub::RefreshPowerVisual, 0.1f, true);
+        GetWorldTimerManager().SetTimer(PowerVisualTimer, this, &ATeleportLogisticsHub::RefreshPowerVisual, 0.1f, true,
+                                        FMath::FRand() * 0.1f);
     }
 }
 void ATeleportLogisticsHub::EndPlay(const EEndPlayReason::Type Reason)
@@ -715,9 +794,16 @@ void ATeleportLogisticsHub::EndPlay(const EEndPlayReason::Type Reason)
 }
 bool ATeleportLogisticsHub::CanDismantle_Implementation() const
 {
+    if (!HasAuthority())
+        return !ChannelInUse && Super::CanDismantle_Implementation();
     FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
     auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld());
     return (!Network || Network->ChannelEmpty(TeleporterId)) && Super::CanDismantle_Implementation();
+}
+void ATeleportLogisticsHub::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(ATeleportLogisticsHub, ChannelInUse);
 }
 
 void ATeleportLogisticsHub::Factory_Tick(float)
@@ -746,11 +832,18 @@ void ATeleportLogisticsBuilding::ApplyPowerVisual(bool HasPower)
     // the cached state nor any UObject/material work is safe on factory workers.
     if (!IsInGameThread() || GetNetMode() == NM_DedicatedServer)
         return;
-    auto *Main = Cast<UStaticMeshComponent>(GetDefaultSubobjectByName(TEXT("MainMesh")));
+    if (!VisualSlotsFound)
+    {
+        VisualMesh = Cast<UStaticMeshComponent>(GetDefaultSubobjectByName(TEXT("MainMesh")));
+        SignalSlot = VisualMesh ? VisualMesh->GetMaterialIndex(TEXT("signal")) : INDEX_NONE;
+        ScreenSlot = VisualMesh ? VisualMesh->GetMaterialIndex(TEXT("screen")) : INDEX_NONE;
+        VisualSlotsFound = VisualMesh != nullptr;
+    }
+    auto *Main = VisualMesh.Get();
     if (!Main)
         return;
 
-    const int32 SignalIndex = Main->GetMaterialIndex(TEXT("signal"));
+    const int32 SignalIndex = SignalSlot;
     if (SignalIndex != INDEX_NONE)
     {
         // Read the powered material from the mesh asset's own slot rather than naming
@@ -765,7 +858,7 @@ void ATeleportLogisticsBuilding::ApplyPowerVisual(bool HasPower)
                 Main->SetMaterial(SignalIndex, Signal);
     }
 
-    const int32 ScreenIndex = Main->GetMaterialIndex(TEXT("screen"));
+    const int32 ScreenIndex = ScreenSlot;
     if (ScreenIndex != INDEX_NONE)
     {
         if (!ScreenMaterial)
@@ -781,6 +874,32 @@ void ATeleportLogisticsBuilding::ApplyPowerVisual(bool HasPower)
     }
     LastVisualPower = HasPower;
     VisualPowerInitialized = true;
+}
+void ATeleportLogisticsBuilding::RepairVisual()
+{
+    VisualSlotsFound = false;
+    if (VisualPowerInitialized)
+        ApplyPowerVisual(LastVisualPower);
+}
+void ATeleportLogisticsBuilding::ApplyCustomizationData_Native(const FFactoryCustomizationData &Customization)
+{
+    Super::ApplyCustomizationData_Native(Customization);
+    RepairVisual();
+}
+void ATeleportLogisticsBuilding::Native_OnMaterialInstancesUpdated()
+{
+    Super::Native_OnMaterialInstancesUpdated();
+    RepairVisual();
+}
+void ATeleportLogisticsBuilding::OnBuildEffectFinished()
+{
+    Super::OnBuildEffectFinished();
+    RepairVisual();
+}
+void ATeleportLogisticsBuilding::OnLegacyBuildEffectFinished()
+{
+    Super::OnLegacyBuildEffectFinished();
+    RepairVisual();
 }
 
 void ATeleportLogisticsHub::RefreshWireAnchors()

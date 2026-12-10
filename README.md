@@ -17,7 +17,7 @@ A **Teleporter Hub** is optional: it adds a named channel and lets you rename, p
 
 | Building | Power | Buffer |
 | --- | --- | --- |
-| Item (In) / (Out) | None | 64 items |
+| Item (In) / (Out) | None | 256 items |
 | Fluid (In) / (Out) | None | 50 m³ |
 | Teleporter Hub | 5 MW | None |
 | Personnel Teleporter | 50 MW each end | None |
@@ -30,7 +30,7 @@ Use the same mod version on host and clients, and keep a backup of saves you tes
 
 ## See also
 
-**[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): conveyor belts and lifts up to 120,000 items a minute without losing items. Teleport Logistics inputs take a Hyperbelt line at full speed.
+**[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): conveyor belts and lifts without losing items. A Hyperbelt Flux can carry up to 240,000 items a minute (Hyperbelt 0.10.0), and one Teleport Logistics input takes it at full speed: its 256-item buffer carries a full Flux even on a 30 Hz dedicated server.
 
 ## Development
 

@@ -26,7 +26,7 @@ Changing an endpoint's route is a two-step job, deliberately:
 2. **Empty the local buffer.** Item endpoints let you take the buffered items into your inventory. Fluid endpoints have a flush that discards the buffer, which asks for confirmation.
 3. Pick the new channel and route, and re-enable.
 
-The buffer step matters. Cargo sitting in a buffer belongs to the route it arrived on; moving an endpoint without draining it would deliver the old route's cargo to the new one.
+The buffer step matters. Cargo sitting in a buffer belongs to the route it arrived on, so an endpoint with anything in its buffer cannot change route until you take or flush it.
 
 <!-- IMG: WIKI_ROUTES_REASSIGN, endpoint disabled, buffer actions available -->
 

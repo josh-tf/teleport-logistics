@@ -54,10 +54,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsSubsystem : public AModSubsystem, 
                       const FString &Label);
     FString RenameHub(ATeleportLogisticsHub *Hub, const FString &Name);
     FString Control(ATeleportLogisticsHub *Hub, FGuid Route, const FString &Action, const FString &Name);
-    FTeleportLogisticsSnapshot Snapshot(FGuid Route, int32 Page) const;
-    // The fluid a route is pinned to, or null while the route is unpinned. Read from
-    // factory worker threads, so the caller holds Mutex.
-    TSubclassOf<class UFGItemDescriptor> LockedFluid(FGuid Route) const;
+    FTeleportLogisticsSnapshot Snapshot(const ATeleportLogisticsBuilding *Context, FGuid Channel, FGuid Route,
+                                        int32 Page) const;
     bool ChannelEmpty(FGuid Channel) const;
     bool Managed(FGuid Channel) const;
     void InvalidateMap()
@@ -65,6 +63,11 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsSubsystem : public AModSubsystem, 
         MapDirty = true;
     }
     static bool ValidName(const FString &Name);
+    /** Called as a blueprint is placed, in the world or in a designer. Each copy of a hub
+     *  gets a new identity and new route ids, and the endpoints placed with it follow. */
+    void AdoptBlueprint(ATeleportLogisticsBuilding *Building);
+    /** Sets the look-at route text of every endpoint in this building's designer. */
+    static void RefreshDesignPaths(const ATeleportLogisticsBuilding *Member);
     UPROPERTY(SaveGame)
     TArray<FTeleportLogisticsChannel> Channels;
     UPROPERTY(SaveGame)
@@ -80,6 +83,14 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsSubsystem : public AModSubsystem, 
     };
     TMap<FGuid, FRouteRuntime> Index;
     TMap<FGuid, TWeakObjectPtr<ATeleportLogisticsBuilding>> Buildings;
+    // Routes of dismantled endpoints, removed in Reindex if nothing else uses them.
+    TSet<FGuid> OrphanCandidates;
+    // One blueprint placement's route ids, old to new. A placement spawns all its buildings
+    // in one call, so Tick clears these before the next placement can begin.
+    TMap<FGuid, FGuid> BlueprintRouteIds;
+    TArray<TWeakObjectPtr<ATeleportLogisticsEndpoint>> AwaitingBlueprintHub;
+    FTeleportLogisticsSnapshot DesignSnapshot(const ATeleportLogisticsBuilding *Context, FGuid Channel, FGuid Route,
+                                              FTeleportLogisticsSnapshot S) const;
     bool Dirty = true;
     bool MapDirty = true;
     void RefreshMap();

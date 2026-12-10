@@ -18,7 +18,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsRemoteCall : public UFGRemoteCallO
     UPROPERTY(Replicated)
     bool Registered = true;
     UFUNCTION(Server, Reliable, WithValidation)
-    void ServerSnapshot(ATeleportLogisticsBuilding *Context, FGuid Route, int32 Page, uint32 RequestId);
+    void ServerSnapshot(ATeleportLogisticsBuilding *Context, FGuid Channel, FGuid Route, int32 Page, uint32 RequestId);
     UFUNCTION(Server, Reliable, WithValidation)
     void ServerConfigure(ATeleportLogisticsEndpoint *Endpoint, FGuid Channel, const FString &Route, const FString &Label);
     UFUNCTION(Server, Reliable, WithValidation)
@@ -43,6 +43,8 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsRemoteCall : public UFGRemoteCallO
     bool ValidateContext(ATeleportLogisticsBuilding *Context) const { return ContextError(Context).IsEmpty(); }
     uint32 SnapshotSequence = 0;
     bool RateLimit(bool Mutation);
+    /** Context and write rate checks for a mutation; a rate refusal is reported to the window. */
+    bool WriteAllowed(ATeleportLogisticsBuilding *Context);
     double LastRead = -100;
     double LastWrite = -100;
     FString LastMessage;

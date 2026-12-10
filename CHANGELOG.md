@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Teleporter Hubs now work in blueprints. Name a hub and set up its routes in the Blueprint Designer, and every placed copy gets a channel of its own with the same name (numbered if the name is taken) and the same routes, with the endpoints from the blueprint already on them. Endpoints in a blueprint can still use Default or a hub that is already in the world. Personnel Teleporter names already carried over.
+- New setting, **Close windows with E**, closes Teleport Logistics windows with E as well as Esc. It is on by default; turn it off in the mod settings if you prefer. E still types normally in text fields.
+- Fixed a crash when selecting a blueprint that contains a Personnel Teleporter.
+- Fixed Personnel Teleporters refusing to save a name, and showing no destinations, with "Move closer to the Personnel Teleporter" while you stood right at one. They now use the same reach as the other teleporter windows.
+- Windows show their close keys the way the game shows a key in its prompts.
+- Item endpoint buffers hold 256 items, up from 64. Routes move once a frame, so the buffer caps what one route can carry: 256 is over 400,000 items a minute on a 30 Hz dedicated server, enough for the fastest modded belts.
+- Painting a teleporter or applying a skin no longer turns off its signal light and screen.
+- Hub windows on large networks open and refresh with less work: a window now receives only the routes of the channel it shows ("Loading routes…" appears while they arrive), and the refresh interval slider runs from 0.5 to 2 seconds.
+
 ## 0.5.17
 
 - Linux dedicated servers are now supported. The release includes a Linux server package, and the combined download on ficsit.app covers the Windows client and both Windows and Linux servers, so Satisfactory Mod Manager installs the right one. Tested on a Linux server with item routes, fluid routes and Personnel Teleporter travel from a Windows client.

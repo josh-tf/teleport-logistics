@@ -58,6 +58,7 @@ bool FTeleportLogisticsSaveClipboardTest::RunTest(const FString &)
     Endpoint->RouteId = OldRoute;
     Endpoint->Label = OldLabel;
     Endpoint->Cargo = OldCargo;
+    Endpoint->CargoCount = Endpoint->CountCargo();
     return true;
 }
 #endif

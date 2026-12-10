@@ -26,6 +26,8 @@ Cutting its power disables **management, not logistics**. Routes keep moving car
 
 Each hub provides one named channel. Endpoints choose a channel when you set their route, so an endpoint belongs to Default or to a hub's channel, not both. A powered hub manages Default routes too, which is why it is the recovery path for a network that never built one.
 
+A hub cannot be dismantled while endpoints use routes on its channel. Move those endpoints to another route or dismantle them first.
+
 Use channels to separate concerns rather than to subdivide arbitrarily: a channel per factory complex, or one for bulk feedstock and one for finished parts, keeps the pickers short.
 
 ## When you do not need one

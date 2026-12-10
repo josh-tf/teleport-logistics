@@ -10,6 +10,8 @@
 #include "Configuration/Properties/WidgetExtension/CP_Section.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Input/Events.h"
 
 namespace
 {
@@ -17,6 +19,7 @@ const TCHAR *RefreshKey = TEXT("RefreshSeconds");
 const TCHAR *RouteKey = TEXT("ShowRouteInLookAt");
 const TCHAR *ConfirmKey = TEXT("ConfirmFluidFlush");
 const TCHAR *ThroughputKey = TEXT("LogThroughput");
+const TCHAR *CloseWithEKey = TEXT("CloseWithE");
 
 FConfigId ConfigId()
 {
@@ -84,15 +87,17 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
         Make(TEXT("RefreshSeconds"), UConfigPropertyFloat::StaticClass(), FloatClass));
     Refresh->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigRefreshName", "Window refresh interval");
     Refresh->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigRefresh",
-                                 "Seconds between refreshes of an open window, from 0.1 to 2. Raise it "
-                                 "on a large network if the interface costs you frames.");
+                                 "Seconds between refreshes of an open window, from 0.5 to 2. Your own "
+                                 "changes and page turns still show at once. Raise it on a large network "
+                                 "if the interface costs you frames.");
     if (auto *Slider = Cast<UCP_Float>(Refresh))
     {
         Slider->WidgetType = ECP_FloatWidgetType::CPF_Slider;
-        Slider->MinValue = 0.1f;
+        // The floor bounds the snapshot traffic each open window sends.
+        Slider->MinValue = 0.5f;
         Slider->MaxValue = 2.f;
     }
-    Refresh->DefaultValue = 0.35f;
+    Refresh->DefaultValue = 1.f;
     Refresh->Value = Refresh->DefaultValue;
     Section->SectionProperties.Add(RefreshKey, Refresh);
 
@@ -125,13 +130,24 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     Throughput->Value = Throughput->DefaultValue;
     Section->SectionProperties.Add(ThroughputKey, Throughput);
 
+    auto *CloseWithE = Cast<UConfigPropertyBool>(
+        Make(TEXT("CloseWithE"), UConfigPropertyBool::StaticClass(), BoolClass));
+    CloseWithE->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigCloseWithEName", "Close windows with E");
+    CloseWithE->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigCloseWithE",
+                                    "Press E to close a teleporter window, as well as Esc. E still types "
+                                    "normally while a text field is selected.");
+    CloseWithE->DefaultValue = true;
+    CloseWithE->Value = CloseWithE->DefaultValue;
+    Section->SectionProperties.Add(CloseWithEKey, CloseWithE);
+
     RootSection = Section;
 }
 
 float UTeleportLogisticsConfig::RefreshSeconds(const UObject *Context)
 {
     const auto *Found = Property<UConfigPropertyFloat>(Context, RefreshKey);
-    return Found ? FMath::Clamp(Found->Value, 0.1f, 2.0f) : 0.35f;
+    // Clamped, so a value saved under the old 0.1 minimum rises to the floor.
+    return Found ? FMath::Clamp(Found->Value, 0.5f, 2.0f) : 1.f;
 }
 
 bool UTeleportLogisticsConfig::ShowRouteInLookAt(const UObject *Context)
@@ -150,4 +166,22 @@ bool UTeleportLogisticsConfig::LogThroughput(const UObject *Context)
 {
     const auto *Found = Property<UConfigPropertyBool>(Context, ThroughputKey);
     return Found && Found->Value;
+}
+
+bool UTeleportLogisticsConfig::IsCloseKey(const UObject *Context, const FKeyEvent &Key)
+{
+    // Held E repeats; the press that opened the window must not close it.
+    if (Key.GetKey() != EKeys::E || Key.IsRepeat())
+        return false;
+    if (!CloseWithE(Context))
+        return false;
+    // A route or label field takes E as text. Text boxes focus an inner SEditableText.
+    const TSharedPtr<SWidget> Focused = FSlateApplication::Get().GetUserFocusedWidget(Key.GetUserIndex());
+    return !Focused || (Focused->GetType() != TEXT("SEditableText") && Focused->GetType() != TEXT("SMultiLineEditableText"));
+}
+
+bool UTeleportLogisticsConfig::CloseWithE(const UObject *Context)
+{
+    const auto *Found = Property<UConfigPropertyBool>(Context, CloseWithEKey);
+    return !Found || Found->Value;
 }

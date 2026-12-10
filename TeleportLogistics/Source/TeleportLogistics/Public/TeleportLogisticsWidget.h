@@ -5,6 +5,10 @@
 #include "Styling/SlateBrush.h"
 #include "TeleportLogisticsWidget.generated.h"
 
+/** The close keys as the game draws a key in its prompts: Esc, and E when "Close windows
+ *  with E" is on. Shared by the endpoint, hub and Personnel Teleporter windows. */
+TELEPORTLOGISTICS_API TSharedRef<class SWidget> TeleportLogisticsCloseKeys(const UObject *Context, float Size);
+
 class SVerticalBox;
 class SEditableTextBox;
 class STextBlock;
@@ -57,7 +61,9 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     FString PendingAction;
     FString Confirmation;
     FGuid ConfirmationRoute;
-    FString LastListKey;
+    FString LastListKey, LastDirectoryKey;
+    /** The last action's result, shown until the next action. Empty in a new window. */
+    FString ActionMessage;
     TSharedPtr<SEditableTextBox> DirectorySearch;
     TSharedPtr<SBox> ConfirmationHost;
     UPROPERTY(Transient)
@@ -83,6 +89,8 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     const FTeleportLogisticsRoute *PreviewRoute() const;
     FString ChannelName(FGuid Id) const;
     FString RoutePath(FGuid Id) const;
+    /** Whether the snapshot carries Channel's routes; it lists only some channels. */
+    bool RoutesListed(FGuid Channel) const;
     void StageChanges();
     void SelectRoute(FGuid Id);
     void BeginAction(const FString &Action);
@@ -95,6 +103,10 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     int32 Page = 0;
     /** The page the last snapshot was asked for, so a stale answer cannot move the view. */
     int32 RequestedPage = 0;
+    /** What the last snapshot was asked for, so a change is requested without the idle wait. */
+    FGuid RequestedChannel, RequestedRoute;
+    /** The user's refresh interval: the gap between idle polls. */
+    double PollSeconds = 1;
     int32 RoutePage = 0;
     int32 VisibleRouteCount = 0;
     double LastPollSent = -100;

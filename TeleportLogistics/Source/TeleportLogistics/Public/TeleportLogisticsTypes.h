@@ -54,8 +54,6 @@ struct FTeleportLogisticsEndpointView
     UPROPERTY()
     FGuid Route;
     UPROPERTY()
-    FString RoutePath;
-    UPROPERTY()
     FString Name;
     UPROPERTY()
     FVector Location = FVector::ZeroVector;
@@ -83,6 +81,11 @@ struct FTeleportLogisticsSnapshot
     uint32 RequestId = 0;
     UPROPERTY()
     TArray<FTeleportLogisticsChannel> Channels;
+    // The channel these routes were asked for. Routes holds that channel's routes, the
+    // context's own channel's (a hub's, or an endpoint's assigned route's) and the
+    // selected route, not the whole network.
+    UPROPERTY()
+    FGuid Channel;
     UPROPERTY()
     TArray<FTeleportLogisticsRoute> Routes;
     UPROPERTY()
@@ -111,4 +114,8 @@ struct FTeleportLogisticsSnapshot
     uint32 MutationRevision = 0;
     UPROPERTY()
     bool MutationSucceeded = false;
+    // The last action's result. Apart from Message, so a window reopened later shows the
+    // network status rather than an old result.
+    UPROPERTY()
+    FString MutationMessage;
 };

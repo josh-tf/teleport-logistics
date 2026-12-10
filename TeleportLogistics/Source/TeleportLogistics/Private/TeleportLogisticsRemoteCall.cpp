@@ -46,12 +46,23 @@ bool UTeleportLogisticsRemoteCall::RateLimit(bool Mutation)
     Previous = Now;
     return true;
 }
-bool UTeleportLogisticsRemoteCall::ServerSnapshot_Validate(ATeleportLogisticsBuilding *, FGuid, int32 Page, uint32)
+bool UTeleportLogisticsRemoteCall::WriteAllowed(ATeleportLogisticsBuilding *Context)
+{
+    if (!ValidateContext(Context))
+        return false;
+    if (RateLimit(true))
+        return true;
+    // Dropped silently, the window waited out its 8 s confirmation timeout and then
+    // reported an error for what was only a quick second click.
+    Result(Context, TEXT("Too many changes at once. Try again."), false);
+    return false;
+}
+bool UTeleportLogisticsRemoteCall::ServerSnapshot_Validate(ATeleportLogisticsBuilding *, FGuid, FGuid, int32 Page, uint32)
 {
     return Page >= 0 && Page <= 16384;
 }
-void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogisticsBuilding *Context, FGuid Route, int32 Page,
-                                                     uint32 RequestId)
+void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogisticsBuilding *Context, FGuid Channel, FGuid Route,
+                                                     int32 Page, uint32 RequestId)
 {
     if (!RateLimit(false))
         return;
@@ -71,7 +82,7 @@ void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogist
     if (auto *Network = ATeleportLogisticsSubsystem::Get(Context->GetWorld()))
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        S = Network->Snapshot(Route, Page);
+        S = Network->Snapshot(Context, Channel, Route, Page);
         S.ContextAvailable = true;
         S.ContextLabel = Context->Label;
         if (auto *E = Cast<ATeleportLogisticsEndpoint>(Context))
@@ -83,7 +94,15 @@ void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogist
         }
         if (auto *Hub = Cast<ATeleportLogisticsHub>(Context))
         {
-            S.HubPowered = Hub->ControlPowered();
+            // A designer has no power, and its hub only edits what the blueprint will carry.
+            S.HubPowered = Hub->IsBuildableInsideBlueprintDesigner() || Hub->ControlPowered();
+            if (Hub->IsBuildableInsideBlueprintDesigner())
+                S.ContextLabel = Hub->DesignChannel.IsEmpty() ? Hub->Label : Hub->DesignChannel;
+            // The name the rest of the network shows for this hub. A new hub's label is
+            // still the building's display name until the player renames it.
+            if (const auto *Channel = Network->Channels.FindByPredicate(
+                    [Hub](const FTeleportLogisticsChannel &C) { return C.Id == Hub->TeleporterId; }))
+                S.ContextLabel = Channel->Name;
             if (!S.HubPowered)
             {
                 S.Endpoints.Reset();
@@ -101,8 +120,7 @@ void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogist
         {
             S.MutationRevision = MutationRevision;
             S.MutationSucceeded = MutationSucceeded;
-            if (!LastMessage.IsEmpty())
-                S.Message = LastMessage;
+            S.MutationMessage = LastMessage;
         }
     }
     else
@@ -120,7 +138,7 @@ bool UTeleportLogisticsRemoteCall::ServerConfigure_Validate(ATeleportLogisticsEn
 void UTeleportLogisticsRemoteCall::ServerConfigure_Implementation(ATeleportLogisticsEndpoint *E, FGuid Channel, const FString &Route,
                                                       const FString &Label)
 {
-    if (!RateLimit(true) || !ValidateContext(E))
+    if (!WriteAllowed(E))
         return;
     if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
     {
@@ -135,7 +153,7 @@ bool UTeleportLogisticsRemoteCall::ServerToggle_Validate(ATeleportLogisticsEndpo
 }
 void UTeleportLogisticsRemoteCall::ServerToggle_Implementation(ATeleportLogisticsEndpoint *E)
 {
-    if (!RateLimit(true) || !ValidateContext(E))
+    if (!WriteAllowed(E))
         return;
     FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
     E->FlushNetDormancy();
@@ -152,7 +170,7 @@ bool UTeleportLogisticsRemoteCall::ServerFlushFluid_Validate(ATeleportLogisticsE
 }
 void UTeleportLogisticsRemoteCall::ServerFlushFluid_Implementation(ATeleportLogisticsEndpoint *E)
 {
-    if (!RateLimit(true) || !ValidateContext(E))
+    if (!WriteAllowed(E))
         return;
     FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
     if (E->Medium != ETeleportLogisticsMedium::Fluid || E->Enabled || E->IoInFlight)
@@ -161,6 +179,7 @@ void UTeleportLogisticsRemoteCall::ServerFlushFluid_Implementation(ATeleportLogi
         return;
     }
     E->Cargo.Reset();
+    E->CargoCount = 0;
     Result(E, TeleportLogisticsResult::FlushedFluid, true);
 }
 bool UTeleportLogisticsRemoteCall::ServerTakeBuffer_Validate(ATeleportLogisticsEndpoint *)
@@ -169,7 +188,7 @@ bool UTeleportLogisticsRemoteCall::ServerTakeBuffer_Validate(ATeleportLogisticsE
 }
 void UTeleportLogisticsRemoteCall::ServerTakeBuffer_Implementation(ATeleportLogisticsEndpoint *E)
 {
-    if (!RateLimit(true) || !ValidateContext(E))
+    if (!WriteAllowed(E))
         return;
     auto *Player = GetOwnerPlayerCharacter();
     if (!Player)
@@ -209,6 +228,7 @@ void UTeleportLogisticsRemoteCall::ServerTakeBuffer_Implementation(ATeleportLogi
     }
     const bool Complete = Remaining.IsEmpty();
     E->Cargo = MoveTemp(Remaining);
+    E->CargoCount = E->CountCargo();
     Result(E, Complete ? TeleportLogisticsResult::BufferCollected
                        : TeleportLogisticsResult::BufferPartlyCollected, true);
 }
@@ -218,7 +238,7 @@ bool UTeleportLogisticsRemoteCall::ServerRenameHub_Validate(ATeleportLogisticsHu
 }
 void UTeleportLogisticsRemoteCall::ServerRenameHub_Implementation(ATeleportLogisticsHub *Hub, const FString &Name)
 {
-    if (!RateLimit(true) || !ValidateContext(Hub))
+    if (!WriteAllowed(Hub))
         return;
     if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
     {
@@ -236,7 +256,7 @@ bool UTeleportLogisticsRemoteCall::ServerControl_Validate(ATeleportLogisticsHub 
 void UTeleportLogisticsRemoteCall::ServerControl_Implementation(ATeleportLogisticsHub *Hub, FGuid Route, const FString &Action,
                                                     const FString &Name)
 {
-    if (!RateLimit(true) || !ValidateContext(Hub) || Action.Len() > 32 || Name.Len() > 64)
+    if (!WriteAllowed(Hub) || Action.Len() > 32 || Name.Len() > 64)
         return;
     if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
     {
@@ -270,7 +290,7 @@ bool UTeleportLogisticsRemoteCall::ServerPasteRoute_Validate(ATeleportLogisticsE
 }
 void UTeleportLogisticsRemoteCall::ServerPasteRoute_Implementation(ATeleportLogisticsEndpoint *Endpoint, FGuid Route)
 {
-    if (!RateLimit(true) || !ValidateContext(Endpoint))
+    if (!WriteAllowed(Endpoint))
         return;
     auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld());
     if (!Network)

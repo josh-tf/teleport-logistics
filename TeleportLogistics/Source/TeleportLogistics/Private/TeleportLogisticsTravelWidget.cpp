@@ -1,5 +1,7 @@
 #include "TeleportLogisticsTravel.h"
 #include "TeleportLogisticsAsset.h"
+#include "TeleportLogisticsSettings.h"
+#include "TeleportLogisticsWidget.h"
 #include "FGPlayerController.h"
 #include "FGHUD.h"
 #include "UI/FGGameUI.h"
@@ -125,7 +127,8 @@ TSharedRef<SWidget> UTeleportLogisticsTravelWidget::RebuildWidget()
     Header->AddSlot().FillWidth(1)[Caption(TEXT("Personnel Teleporter"), 19)];
     Header->AddSlot().AutoWidth()[SNew(SButton).ButtonStyle(&TravelButton()).OnClicked_Lambda([this] {
         return Close();
-    })[Caption(TEXT("Close  [Esc]"))]];
+    })[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Caption(TEXT("Close"))] +
+       SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[TeleportLogisticsCloseKeys(this, 12)]]];
     Layout->AddSlot().AutoHeight()[Back(Header, FLinearColor(.08, .08, .08))];
     auto Rename = SNew(SHorizontalBox);
     Rename->AddSlot().FillWidth(1).Padding(
@@ -392,7 +395,8 @@ void UTeleportLogisticsTravelWidget::OnEscapePressed_Implementation()
 }
 FReply UTeleportLogisticsTravelWidget::NativeOnPreviewKeyDown(const FGeometry &G, const FKeyEvent &K)
 {
-    return K.GetKey() == EKeys::Escape ? Close() : Super::NativeOnPreviewKeyDown(G, K);
+    return K.GetKey() == EKeys::Escape || UTeleportLogisticsConfig::IsCloseKey(this, K) ? Close()
+                                                                                        : Super::NativeOnPreviewKeyDown(G, K);
 }
 void UTeleportLogisticsTravelWidget::NativeDestruct()
 {

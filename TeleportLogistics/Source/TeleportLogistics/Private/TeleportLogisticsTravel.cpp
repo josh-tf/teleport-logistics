@@ -16,6 +16,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/WorldPartitionStreamingSourceComponent.h"
+#include "WorldPartition/WorldPartitionSubsystem.h"
 #include "Curves/CurveFloat.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -88,6 +89,10 @@ ATeleportLogisticsTravelHub::ATeleportLogisticsTravelHub()
     // has drained: measured at 2.3 seconds in a single frame on a large save.
     StreamingSource = CreateDefaultSubobject<UWorldPartitionStreamingSourceComponent>(TEXT("StreamingSource"));
     StreamingSource->DisableStreamingSource();
+    // Registered in BeginPlay, and only in a world with World Partition. A blueprint
+    // hologram loads its buildings into a separate world without one, where the
+    // component's OnRegister hits check(WorldPartitionSubsystem) and crashes the game.
+    StreamingSource->bAutoRegister = false;
     {
         FStreamingSourceShape Shape;
         Shape.bUseGridLoadingRange = true;
@@ -102,6 +107,8 @@ ATeleportLogisticsTravelHub::ATeleportLogisticsTravelHub()
 void ATeleportLogisticsTravelHub::BeginPlay()
 {
     Super::BeginPlay();
+    if (StreamingSource && !StreamingSource->IsRegistered() && GetWorld()->GetSubsystem<UWorldPartitionSubsystem>())
+        StreamingSource->RegisterComponent();
     if (SignMount && SignMount->GetAttachParent() == nullptr)
         SignMount->SetupAttachment(RootComponent);
     if (mAttachmentPoints.IsEmpty())
@@ -254,8 +261,14 @@ FString UTeleportLogisticsTravelRemote::CheckSource(ATeleportLogisticsTravelHub 
         return TEXT("Cannot travel while dead.");
     if (Source->GetIsDismantled() || Source->IsAboutToBeDismantled())
         return TEXT("This teleporter is being dismantled.");
-    if (Source->GetComponentsBoundingBox(true).ComputeSquaredDistanceToPoint(Player->GetActorLocation()) >
-        FMath::Square(500.f))
+    // Same reach as the logistics windows. The old 5 m check against the raw
+    // bounds refused renames and directory reads while standing at the teleporter.
+    const FBox Bounds = Source->GetComponentsBoundingBox(true);
+    const FVector Position = Player->GetPawnViewLocation();
+    const double DistanceSquared = Bounds.IsValid ? Bounds.ComputeSquaredDistanceToPoint(Position)
+        : FVector::DistSquared(Position, Source->GetActorLocation());
+    if (Position.ContainsNaN() || !FMath::IsFinite(DistanceSquared) ||
+        DistanceSquared > FMath::Square(FMath::Max(1500.0, double(Player->GetUseDistance()) + 300.0)))
         return TEXT("Move closer to the Personnel Teleporter.");
     return {};
 }

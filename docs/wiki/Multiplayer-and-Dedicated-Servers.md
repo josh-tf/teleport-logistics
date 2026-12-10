@@ -29,7 +29,7 @@ Map markers are created by the host, so every player sees the same endpoints on 
 
 The settings under **Mods** in the pause menu are **client-side only**. They cover interface preferences and nothing else:
 
-- **Window refresh interval**: how often an open window re-reads the network.
+- **Window refresh interval**: how often an open window re-reads the network, from 0.5 to 2 seconds (default 1). Your own changes show without waiting for it.
 - **Show route when looking at a building**: the channel and route line in the look-at panel.
 - **Confirm before flushing fluid**: the confirmation step on a fluid flush.
 - **Log endpoint throughput**: writes each endpoint's rate to the log once a second. Endpoints run on the host, so only the host's setting has any effect.

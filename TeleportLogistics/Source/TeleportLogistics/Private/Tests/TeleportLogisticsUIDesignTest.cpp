@@ -140,7 +140,6 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
             E.Route = Snapshot.Routes[0].Id;
             E.Name = I == 0 ? TEXT("North West Farm — Coal Generators")
                             : FString::Printf(TEXT("Fluid Drop Point %d"), I + 1);
-            E.RoutePath = TEXT("Default / north_farm");
             E.Medium = ETeleportLogisticsMedium::Fluid;
             E.Input = I < 2;
             E.Enabled = I != 3;
@@ -153,6 +152,23 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         Widget->SelectedRoute = Snapshot.AssignedRoute;
         Widget->RenderLists();
         TestTrue(TEXT("Server snapshot initializes the selection"), Widget->InitializedSelection);
+        // A snapshot carries the requested channel's routes and the context's own, so any
+        // other channel waits for a snapshot of its own rather than showing as empty.
+        const auto FirstRoute = [&Widget] {
+            return StaticCastSharedRef<STextBlock>(Widget->RoutesBox->GetChildren()->GetChildAt(0))->GetText().ToString();
+        };
+        Widget->SelectedChannel = Copper.Id;
+        Widget->RenderLists();
+        TestEqual(TEXT("An unlisted channel shows its routes loading"), FirstRoute(), FString(TEXT("Loading routes…")));
+        Snapshot.Channel = Copper.Id;
+        ++Snapshot.RequestId;
+        Widget->Receive(Snapshot);
+        TestNotEqual(TEXT("The requested channel's snapshot ends the loading row"), FirstRoute(),
+                     FString(TEXT("Loading routes…")));
+        Snapshot.Channel.Invalidate();
+        Widget->SelectedChannel.Invalidate();
+        ++Snapshot.RequestId;
+        Widget->Receive(Snapshot);
         Widget->NameField->SetText(FText::FromString(TEXT("Unsaved draft")));
         Widget->RouteField->SetText(FText::FromString(TEXT("new_route")));
         if (!Hub)
@@ -183,7 +199,7 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         ++Snapshot.RequestId;
         ++Snapshot.MutationRevision;
         Snapshot.MutationSucceeded = false;
-        Snapshot.Message = TEXT("Drain the local buffer before changing its route.");
+        Snapshot.MutationMessage = TEXT("Drain the local buffer before changing its route.");
         Widget->Receive(Snapshot);
         TestFalse(TEXT("Server rejection ends pending state"), Widget->Pending);
         TestTrue(TEXT("Server rejection is visible"), Widget->LastActionFailed);
@@ -193,7 +209,7 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         ++Snapshot.RequestId;
         ++Snapshot.MutationRevision;
         Snapshot.MutationSucceeded = true;
-        Snapshot.Message = TEXT("Endpoint saved.");
+        Snapshot.MutationMessage = TEXT("Endpoint saved.");
         Widget->Receive(Snapshot);
         TestFalse(TEXT("Accepted mutation ends pending state"), Widget->Pending);
         TestFalse(TEXT("Accepted mutation clears the failure flag"), Widget->LastActionFailed);

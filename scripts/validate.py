@@ -44,7 +44,7 @@ for token in (
     assert token in building_header or token in building_source, token
 assert "DOREPLIFETIME(ATeleportLogisticsEndpoint, RoutePath)" in building_source, \
     "the look-at route text must replicate; the panel is built client-side"
-assert "Endpoint->RoutePath = Path" in (root / "TeleportLogistics/Source/TeleportLogistics/Private"
+assert "Endpoint->RoutePath = MoveTemp(RoutePath)" in (root / "TeleportLogistics/Source/TeleportLogistics/Private"
                                         "/TeleportLogisticsSubsystem.cpp").read_text(), \
     "RefreshMap must feed the replicated route text"
 assert "CreateAndAddNewRepresentation" in building_source

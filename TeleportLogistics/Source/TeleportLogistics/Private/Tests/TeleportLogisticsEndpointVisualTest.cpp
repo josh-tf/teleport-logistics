@@ -49,8 +49,8 @@ bool FTeleportLogisticsEndpointConnectionVisualTest::RunTest(const FString &)
             Endpoint->OnRep_PortConnected();
             Main->SetMaterial(SignalIndex, Endpoint->PoweredSignalMaterial);
             Main->SetMaterial(ScreenIndex, nullptr);
-            Endpoint->RefreshConnectionVisual();
-            TestTrue(TEXT("Detached state repairs Customizer material overrides"),
+            Endpoint->Native_OnMaterialInstancesUpdated();
+            TestTrue(TEXT("A material update repairs Customizer material overrides"),
                 Main->GetMaterial(SignalIndex) == Endpoint->UnpoweredSignalMaterial.Get() &&
                 Main->GetMaterial(ScreenIndex) == Endpoint->ScreenMaterial.Get());
             TestEqual(TEXT("Detaching darkens screen again"),
