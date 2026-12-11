@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "Components/StaticMeshComponent.h"
 #include "UObject/StrongObjectPtr.h"
 
 /**
@@ -22,3 +23,16 @@ template <typename T> T *TeleportLogisticsAsset(const TCHAR *Path)
         Slot.Reset(LoadObject<T>(nullptr, Path, nullptr, LOAD_NoWarn));
     return Cast<T>(Slot.Get());
 }
+
+/**
+ * Render limits for every mesh part of a teleporter building. Each building draws as its own primitive (no instancing),
+ * 4 to 6 draws per pass, so a big network cost players frame rate at any range: past 250 m the part is not drawn, and
+ * it casts no far (distance-field cascade) shadows.
+ */
+inline void TeleportLogisticsLimitDrawing(UStaticMeshComponent *Component)
+{
+    Component->LDMaxDrawDistance = 25000.f;
+    Component->CachedMaxDrawDistance = 25000.f;
+    Component->bCastFarShadow = false;
+}
+

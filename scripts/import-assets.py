@@ -237,7 +237,9 @@ for model_name in models:
             raise RuntimeError("Failed importing authored LOD: " + source)
     if mesh.get_num_lods() != 3:
         raise RuntimeError("Expected three authored LODs on " + path)
-    if not editor.set_lod_screen_sizes(mesh, [1.0, .10, .035]):
+    # Simpler models sooner (were .10 and .035, so a building drew all 25-32k triangles until it was tiny): each costs
+    # its own draws, and a big network is many of them in view at once.
+    if not editor.set_lod_screen_sizes(mesh, [1.0, .25, .08]):
         raise RuntimeError("Failed setting LOD screen sizes")
     unreal.EditorAssetLibrary.save_loaded_asset(mesh)
 

@@ -295,7 +295,8 @@ void ATeleportLogisticsSubsystem::Reindex()
 }
 void ATeleportLogisticsSubsystem::RefreshMap()
 {
-    if (!MapDirty)
+    // A marker the map manager keeps refusing would otherwise rebuild every label every frame: retries wait a second.
+    if (!MapDirty || GetWorld()->GetTimeSeconds() < MapRetryAt)
         return;
     TArray<TWeakObjectPtr<ATeleportLogisticsBuilding>> Pending;
     {
@@ -375,6 +376,7 @@ void ATeleportLogisticsSubsystem::RefreshMap()
                 // Cleared so the next pass retries this marker.
                 Building->MapLabel.Reset();
                 MapDirty = true;
+                MapRetryAt = GetWorld()->GetTimeSeconds() + 1.0;
             }
 }
 void ATeleportLogisticsSubsystem::Tick(float Dt)

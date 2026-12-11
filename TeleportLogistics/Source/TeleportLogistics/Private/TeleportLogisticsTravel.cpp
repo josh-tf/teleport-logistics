@@ -71,6 +71,7 @@ ATeleportLogisticsTravelHub::ATeleportLogisticsTravelHub()
         TEXT("/TeleportLogistics/Models/SM_TeleporterTravelHub.SM_TeleporterTravelHub")));
     Mesh->SetCollisionProfileName(TEXT("BlockAll"));
     Mesh->SetMobility(EComponentMobility::Static);
+    TeleportLogisticsLimitDrawing(Mesh);
     Power = CreateDefaultSubobject<UFGPowerConnectionComponent>(TEXT("PowerConnection"));
     Power->SetupAttachment(RootComponent);
     Power->SetRelativeLocation(FVector(-180, 220, 310));

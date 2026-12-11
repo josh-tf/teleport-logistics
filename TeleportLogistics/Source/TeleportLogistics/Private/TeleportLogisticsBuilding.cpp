@@ -59,6 +59,7 @@ void ATeleportLogisticsBuilding::Part(const TCHAR *Name, const TCHAR *Mesh, FVec
     Component->SetRelativeRotation(Rotation);
     Component->SetCollisionProfileName(TEXT("BlockAll"));
     Component->SetMobility(EComponentMobility::Static);
+    TeleportLogisticsLimitDrawing(Component);
 }
 
 void ATeleportLogisticsBuilding::AddSignMount(const FVector &At)
@@ -270,6 +271,7 @@ void ATeleportLogisticsEndpoint::ItemPort(bool IsInput)
     constexpr double FogWidth = 188, FogHeight = 205, FogCentreZ = 176;
     auto *Fog = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("InputFog"));
     Fog->SetupAttachment(RootComponent);
+    TeleportLogisticsLimitDrawing(Fog);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> FogMesh(
         TEXT("/Game/FactoryGame/Buildable/-Shared/Material/InputFogPlane.InputFogPlane"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> FogMaterial(

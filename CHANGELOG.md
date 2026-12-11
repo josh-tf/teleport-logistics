@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.19
+
+- Better frame rate in big bases: teleporter buildings stop drawing beyond 250 m, no longer cast distant shadows, and switch to their simpler models sooner. Up close they look the same.
+- The map no longer retries a teleporter marker every frame when the map isn't ready for it; it retries once a second.
+
 ## 0.5.18
 
 - Teleporter Hubs now work in blueprints. Name a hub and set up its routes in the Blueprint Designer, and every placed copy gets a channel of its own with the same name (numbered if the name is taken) and the same routes, with the endpoints from the blueprint already on them. Endpoints in a blueprint can still use Default or a hub that is already in the world. Personnel Teleporter names already carried over.

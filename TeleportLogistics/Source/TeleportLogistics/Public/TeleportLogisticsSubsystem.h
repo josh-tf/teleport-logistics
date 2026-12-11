@@ -93,6 +93,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsSubsystem : public AModSubsystem, 
                                               FTeleportLogisticsSnapshot S) const;
     bool Dirty = true;
     bool MapDirty = true;
+    double MapRetryAt = 0.0; // world time; set when a marker could not be added yet
     void RefreshMap();
     void Reindex();
 };
