@@ -76,7 +76,11 @@ for item in tasks:
         if item.destination_path in ("/TeleportLogistics/Icons", "/TeleportLogistics/UI"):
             asset.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
             asset.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
-            asset.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+            # Mips, as the game's own icons have: the build menu draws them at about 85 px, and without mips they look jagged.
+            asset.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
+            asset.set_editor_property("never_stream", True)
+        else:  # streamed world textures show dark, blurry low mips for a moment where a teleporter is first placed
+            asset.set_editor_property("never_stream", True)
         unreal.EditorAssetLibrary.save_loaded_asset(asset)
 
 
