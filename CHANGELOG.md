@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.20
+
+- New icons for every teleporter, at the same angle, size and lighting as the game's own building icons.
+- Teleporters no longer look dark and blurry for a moment the first time you place one.
+- Teleport Logistics' settings stay as you set them after you restart the game.
+
 ## 0.5.19
 
 - Better frame rate in big bases: teleporter buildings stop drawing beyond 250 m, no longer cast distant shadows, and switch to their simpler models sooner. Up close they look the same.
