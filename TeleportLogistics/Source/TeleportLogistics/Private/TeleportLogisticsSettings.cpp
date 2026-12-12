@@ -68,13 +68,18 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
                             "transport, power draw or travel timings.");
 
     const TCHAR *Properties = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/");
-    const auto Make = [this](const TCHAR *Name, UClass *Native, UClass *Concrete) {
-        return CreateDefaultSubobject(Name, Native, Concrete, true, false);
-    };
     auto *Section = Cast<UConfigPropertySection>(
-        Make(TEXT("RootSection"), UConfigPropertySection::StaticClass(),
-             WidgetCapableClass<UConfigPropertySection>(
-                 *(FString(Properties) + TEXT("BP_ConfigPropertySection")))));
+        CreateDefaultSubobject(TEXT("RootSection"), UConfigPropertySection::StaticClass(),
+                               WidgetCapableClass<UConfigPropertySection>(
+                                   *(FString(Properties) + TEXT("BP_ConfigPropertySection"))),
+                               true, false));
+    // Settings are owned by the section, not by this: SML copies only what the section owns, and
+    // a setting finds its way to SML's save through its owners. As this config's own subobjects
+    // they changed for the session but were never saved.
+    const auto Make = [Section](const TCHAR *Name, UClass *Concrete) {
+        return NewObject<UConfigProperty>(Section, Concrete, Name,
+                                          Section->GetMaskedFlags(RF_PropagateToSubObjects));
+    };
     // SML's section widget defaults to a horizontal list, which runs off the screen.
     if (auto *Layout = Cast<UCP_Section>(Section))
         Layout->WidgetType = ECP_SectionWidgetType::CPS_Vertical;
@@ -84,7 +89,7 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
         *(FString(Properties) + TEXT("BP_ConfigPropertyBool")));
 
     auto *Refresh = Cast<UConfigPropertyFloat>(
-        Make(TEXT("RefreshSeconds"), UConfigPropertyFloat::StaticClass(), FloatClass));
+        Make(TEXT("RefreshSeconds"), FloatClass));
     Refresh->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigRefreshName", "Window refresh interval");
     Refresh->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigRefresh",
                                  "Seconds between refreshes of an open window, from 0.5 to 2. Your own "
@@ -102,7 +107,7 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     Section->SectionProperties.Add(RefreshKey, Refresh);
 
     auto *Route = Cast<UConfigPropertyBool>(
-        Make(TEXT("ShowRouteInLookAt"), UConfigPropertyBool::StaticClass(), BoolClass));
+        Make(TEXT("ShowRouteInLookAt"), BoolClass));
     Route->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigRouteName", "Show route when looking at a building");
     Route->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigRoute",
                                "Name the channel and route in the look-at panel.");
@@ -111,7 +116,7 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     Section->SectionProperties.Add(RouteKey, Route);
 
     auto *Confirm = Cast<UConfigPropertyBool>(
-        Make(TEXT("ConfirmFluidFlush"), UConfigPropertyBool::StaticClass(), BoolClass));
+        Make(TEXT("ConfirmFluidFlush"), BoolClass));
     Confirm->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigConfirmName", "Confirm before flushing fluid");
     Confirm->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigConfirm",
                                  "Ask before discarding a fluid endpoint's buffer. Taking items back is never "
@@ -121,7 +126,7 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     Section->SectionProperties.Add(ConfirmKey, Confirm);
 
     auto *Throughput = Cast<UConfigPropertyBool>(
-        Make(TEXT("LogThroughput"), UConfigPropertyBool::StaticClass(), BoolClass));
+        Make(TEXT("LogThroughput"), BoolClass));
     Throughput->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigThroughputName", "Log endpoint throughput");
     Throughput->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigThroughput",
                                     "Write each endpoint's items or fluid per minute to FactoryGame.log once a "
@@ -131,7 +136,7 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     Section->SectionProperties.Add(ThroughputKey, Throughput);
 
     auto *CloseWithE = Cast<UConfigPropertyBool>(
-        Make(TEXT("CloseWithE"), UConfigPropertyBool::StaticClass(), BoolClass));
+        Make(TEXT("CloseWithE"), BoolClass));
     CloseWithE->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigCloseWithEName", "Close windows with E");
     CloseWithE->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigCloseWithE",
                                     "Press E to close a teleporter window, as well as Esc. E still types "
