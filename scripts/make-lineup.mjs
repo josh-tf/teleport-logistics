@@ -17,9 +17,9 @@ const GROUPS = [
   [['TravelHub'], 'Personnel Teleporter', 'Travel between outposts'],
 ];
 for (const g of GROUPS) g[0] = await Promise.all(g[0].map(icon));
-const lineup = `<div style="height:100%;display:flex;align-items:flex-end;justify-content:center;gap:22px;padding:0 10px 24px">
+const lineup = `<div style="height:100%;display:flex;align-items:flex-end;justify-content:center;gap:18px;padding:0 10px 24px">
   ${GROUPS.map(([icons, name, what]) => `<div style="text-align:center;white-space:nowrap">
-    <div style="display:flex;justify-content:center;align-items:flex-end;gap:10px">${icons.map(src => `<img src="${src}" style="width:${icons.length > 1 ? 112 : 150}px">`).join('')}</div>
+    <div style="display:flex;justify-content:center;align-items:flex-end;gap:10px">${icons.map(src => `<img src="${src}" style="width:${icons.length > 1 ? 98 : 140}px">`).join('')}</div>
     <div style="font:700 16px Plate;color:#ebf0ff;margin-top:8px">${name}</div>
     <div style="font:700 12px Plate;color:#9fb3c3;margin-top:3px">${what}</div></div>`).join('')}</div>`;
 const [ITEM, FLUID, HUB, TRAVEL] = [GROUPS[0][0][0], GROUPS[1][0][0], GROUPS[2][0][0], GROUPS[3][0][0]];
