@@ -32,7 +32,10 @@ Use the same mod version on host and clients, and keep a backup of saves you tes
 
 ## See also
 
-**[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): conveyor belts and lifts without losing items. A Hyperbelt Flux can carry up to 240,000 items a minute (Hyperbelt 0.10.0), and one Teleport Logistics input takes it at full speed: its 256-item buffer carries a full Flux even on a 30 Hz dedicated server.
+- **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): six tiers of belt and lift plus the Flux, up to 240,000 items a minute. One Teleport Logistics input takes it at full speed: its 256-item buffer carries a full Flux even on a 30 Hz dedicated server.
+- **[Hyperpipes](https://ficsit.app/mod/Hyperpipes)** ([GitHub](https://github.com/josh-tf/hyperpipes)): six tiers of pipe plus the Flux, up to 60,000 m³ of fluid a minute.
+- **[Hypertweaks](https://ficsit.app/mod/Hypertweaks)** ([GitHub](https://github.com/josh-tf/hypertweaks)): 27 quality of life settings, all off until you change one.
+- **[Hyperspawner](https://ficsit.app/mod/Hyperspawner)** ([GitHub](https://github.com/josh-tf/hyperspawner)): item and fluid spawners and sinks, for testing.
 
 ## Development
 
