@@ -35,14 +35,14 @@ FSlateFontInfo TravelFont(int32 Size)
     return Family.IsValid() ? FSlateFontInfo(Family.Get(), Size * .9f, TEXT("Regular"))
                             : FCoreStyle::GetDefaultFontStyle("Regular", Size * .9f);
 }
-TSharedRef<STextBlock> Caption(const FText &S, int32 Size = 14)
+TSharedRef<STextBlock> Caption(const FText &S, int32 Size = 14, bool Wrap = false)
 {
     return SNew(STextBlock)
         .Text(S)
         .Font(TravelFont(Size))
         .ColorAndOpacity(FLinearColor(.85, .85, .85))
-        .AutoWrapText(false)
-        .OverflowPolicy(ETextOverflowPolicy::Ellipsis);
+        .AutoWrapText(Wrap)
+        .OverflowPolicy(Wrap ? ETextOverflowPolicy::Clip : ETextOverflowPolicy::Ellipsis);
 }
 TSharedRef<SWidget> Back(const TSharedRef<SWidget> &W, FLinearColor C = FLinearColor(.035, .035, .035))
 {
@@ -305,7 +305,7 @@ void UTeleportLogisticsTravelWidget::Receive(const FTeleportLogisticsTravelDirec
         Rows->AddSlot().AutoHeight().Padding(20)[Caption(
             Search->GetText().IsEmpty()
                 ? LOCTEXT("TravelNoOthers", "No other destinations. Build another Personnel Teleporter and connect it to power.")
-                : LOCTEXT("TravelNoMatch", "No matching destinations. Clear the search to see every destination."))];
+                : LOCTEXT("TravelNoMatch", "No matching destinations. Clear the search to see every destination."), 14, true)];
     for (const auto &Row : D.Destinations)
     {
         auto Lines = SNew(SVerticalBox);

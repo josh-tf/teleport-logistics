@@ -713,12 +713,12 @@ msgstr "Keine passenden Symbole."
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteRow"
 msgid "{0} in / {1} out · {2}"
-msgstr "{0} ein / {1} aus · {2}"
+msgstr "{0} Eing. / {1} Ausg. · {2}"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteRowPaused"
 msgid "{0} in / {1} out · {2} · Paused"
-msgstr "{0} ein / {1} aus · {2} · Pausiert"
+msgstr "{0} Eing. / {1} Ausg. · {2} · Pausiert"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,LoadingRoutes"
@@ -758,12 +758,12 @@ msgstr "Wähle eine Route, um ihre Endpunkte und Koordinaten zu sehen."
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,DirectionIn"
 msgid "IN"
-msgstr "EIN"
+msgstr "EINGANG"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,DirectionOut"
 msgid "OUT"
-msgstr "AUS"
+msgstr "AUSGANG"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TypeFluid"
@@ -1038,7 +1038,7 @@ msgstr "HUB-/KANALNAME"
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteSummary"
 msgid "{0} · {1} · {2} IN / {3} OUT · {4}"
-msgstr "{0} · {1} · {2} EIN / {3} AUS · {4}"
+msgstr "{0} · {1} · {2} EING. / {3} AUSG. · {4}"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,SelectToManage"
