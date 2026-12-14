@@ -84,6 +84,8 @@ rm -rf "$teleport_logistics_root/TeleportLogistics/Content"
 mkdir -p "$teleport_logistics_root/TeleportLogistics/Content"
 cp -a "$destination/Content/." "$teleport_logistics_root/TeleportLogistics/Content/"
 [[ "$target" != Editor ]] || exit 0
+# After the copy above: compiled translations are build output, translations/*.po the source.
+python3 "$teleport_logistics_root/scripts/localize.py" --engine "$engine_root" --install "$destination"
 args=("-ScriptsForProject=$project" PackagePlugin "-project=$project" -DLCName=TeleportLogistics
     -clientconfig=Shipping -serverconfig=Shipping -utf8output -build -nocompileeditor)
 if [[ -n "${TELEPORTLOGISTICS_MAX_PARALLEL_ACTIONS:-}" ]]; then

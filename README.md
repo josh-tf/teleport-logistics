@@ -46,6 +46,8 @@ bash scripts/test.sh
 
 [Build instructions](docs/development.md) · [Architecture](docs/architecture.md) · [Model viewer](tools/model-viewer/README.md)
 
+`translations/` holds the text of the mod, one `.po` file per language. English comes from the source, so change it there and run `python3 scripts/localize.py`. To add a language, copy `en.po` to its code (`de.po`, `pt-BR.po`) and translate each `msgstr`. The build compiles them into the mod.
+
 ## Credits
 
 SFUIKIT artwork by Deantendo and Treelo, adapted under CC BY-SA 4.0. Standard connector references from David "AngryBeaver" Gillen's Satisfactory Modeling Tools. Satisfactory and FICSIT belong to Coffee Stain. See [third-party credits](THIRD-PARTY-NOTICES.md).

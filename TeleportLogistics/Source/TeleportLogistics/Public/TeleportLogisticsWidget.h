@@ -63,7 +63,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     FGuid ConfirmationRoute;
     FString LastListKey, LastDirectoryKey;
     /** The last action's result, shown until the next action. Empty in a new window. */
-    FString ActionMessage;
+    FText ActionMessage;
     TSharedPtr<SEditableTextBox> DirectorySearch;
     TSharedPtr<SBox> ConfirmationHost;
     UPROPERTY(Transient)
@@ -73,10 +73,10 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     UPROPERTY(Transient)
     FSlateBrush BuildingBrush;
     void LoadPresentation();
-    TSharedRef<SWidget> Frame(const TSharedRef<SWidget> &Body, const FString &Title);
+    TSharedRef<SWidget> Frame(const TSharedRef<SWidget> &Body, const FText &Title);
     TSharedRef<SWidget> Action(
-        const FString &Label, TFunction<FReply()> Callback, TFunction<bool()> Enabled = [] { return true; },
-        bool Primary = false, const FString &Hint = FString());
+        const FText &Label, TFunction<FReply()> Callback, TFunction<bool()> Enabled = [] { return true; },
+        bool Primary = false, const FText &Hint = FText());
     TSharedRef<SWidget> Plate(const TSharedRef<SWidget> &Body);
     TSharedRef<SWidget> BuildEndpoint();
     TSharedRef<SWidget> BuildHub();
@@ -87,8 +87,8 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     const FTeleportLogisticsRoute *FindRoute(FGuid Id) const;
     const FTeleportLogisticsRoute *Selected() const;
     const FTeleportLogisticsRoute *PreviewRoute() const;
-    FString ChannelName(FGuid Id) const;
-    FString RoutePath(FGuid Id) const;
+    FText ChannelName(FGuid Id) const;
+    FText RoutePath(FGuid Id) const;
     /** Whether the snapshot carries Channel's routes; it lists only some channels. */
     bool RoutesListed(FGuid Channel) const;
     void StageChanges();

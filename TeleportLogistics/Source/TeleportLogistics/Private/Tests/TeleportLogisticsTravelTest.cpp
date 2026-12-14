@@ -111,11 +111,11 @@ bool FTeleportLogisticsTravelTest::RunTest(const FString &)
     TestEqual(TEXT("Late reply for the same query survives a polling retry"), Widget->Data.Sequence,
               uint32(4));
     Widget->Pending = true;
-    Widget->Result(nullptr, true, TEXT("stale result"));
+    Widget->Result(nullptr, true, INVTEXT("stale result"));
     TestFalse(TEXT("Unrelated source result cannot close this panel"), Widget->Closing);
-    Widget->Result(Hub, false, TEXT("Destination blocked"));
+    Widget->Result(Hub, false, INVTEXT("Destination blocked"));
     Directory.Sequence = 5;
-    Directory.Message = TEXT("Directory ready");
+    Directory.Message = INVTEXT("Directory ready");
     Widget->Receive(Directory);
     TestEqual(TEXT("Polling does not immediately erase an action error"),
               Widget->Status->GetText().ToString(), FString(TEXT("Destination blocked")));

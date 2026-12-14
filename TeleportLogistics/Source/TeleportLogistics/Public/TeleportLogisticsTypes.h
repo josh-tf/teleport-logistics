@@ -2,6 +2,14 @@
 #include "CoreMinimal.h"
 #include "TeleportLogisticsTypes.generated.h"
 
+/** A number for display: the player's decimal mark, no digit grouping. */
+inline FText TeleportLogisticsNumber(double Value, int32 Decimals = 0)
+{
+    FNumberFormattingOptions Options;
+    Options.SetUseGrouping(false).SetMinimumFractionalDigits(Decimals).SetMaximumFractionalDigits(Decimals);
+    return FText::AsNumber(Value, &Options);
+}
+
 UENUM(BlueprintType)
 enum class ETeleportLogisticsMedium : uint8
 {
@@ -95,7 +103,7 @@ struct FTeleportLogisticsSnapshot
     UPROPERTY()
     int32 Page = 0;
     UPROPERTY()
-    FString Message;
+    FText Message;
     UPROPERTY()
     bool ContextAvailable = false;
     UPROPERTY()
@@ -117,5 +125,5 @@ struct FTeleportLogisticsSnapshot
     // The last action's result. Apart from Message, so a window reopened later shows the
     // network status rather than an old result.
     UPROPERTY()
-    FString MutationMessage;
+    FText MutationMessage;
 };

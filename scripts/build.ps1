@@ -89,6 +89,8 @@ if (Test-Path $retainedContent) { Remove-Item $retainedContent -Recurse -Force }
 New-Item -ItemType Directory -Force $retainedContent | Out-Null
 Copy-Item (Join-Path $teleportLogisticsDestination "Content/*") $retainedContent -Recurse -Force
 if ($Target -eq "Editor") { return }
+& python (Join-Path $PSScriptRoot "localize.py") --engine $EngineRoot --install $teleportLogisticsDestination
+if ($LASTEXITCODE -ne 0) { throw "Compiling the translations failed ($LASTEXITCODE)." }
 $arguments = @("-ScriptsForProject=$project", "PackagePlugin", "-project=$project", "-DLCName=TeleportLogistics",
     "-clientconfig=Shipping", "-serverconfig=Shipping", "-utf8output", "-build", "-nocompileeditor")
 if ($MaxParallelActions -gt 0) { $arguments += "-ubtargs=-MaxParallelActions=$MaxParallelActions" }

@@ -1,0 +1,1302 @@
+# TeleportLogistics Polish translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: TeleportLogistics\n"
+"Language-Team: \n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,ItemInput"
+msgid "Item (In)"
+msgstr "Przedmioty (wejście)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,ItemInputDescription"
+msgid "Accepts any conveyor item into a named teleporter route."
+msgstr "Przyjmuje dowolne przedmioty z taśmociągu na nazwaną trasę teleportera."
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,ItemOutput"
+msgid "Item (Out)"
+msgstr "Przedmioty (wyjście)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,ItemOutputDescription"
+msgid "Outputs items received by every input on the same route."
+msgstr "Wydaje przedmioty przyjęte przez wszystkie wejścia tej samej trasy."
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,FluidInput"
+msgid "Fluid (In)"
+msgstr "Płyn (wejście)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,FluidInputDescription"
+msgid "Accepts pipe contents into a type-safe fluid route."
+msgstr "Przyjmuje zawartość rurociągu na trasę, która dopuszcza tylko jeden rodzaj płynu."
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,FluidOutput"
+msgid "Fluid (Out)"
+msgstr "Płyn (wyjście)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,FluidOutputDescription"
+msgid "Supplies fluid received by every input on the same route."
+msgstr "Wydaje płyn przyjęty przez wszystkie wejścia tej samej trasy."
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,LookAtUnassigned"
+msgid "unassigned"
+msgstr "nieprzypisana"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,LookAtRoute"
+msgid "Route: {0}"
+msgstr "Trasa: {0}"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,LookAtRouteDisabled"
+msgid "Route: {0} (disabled)"
+msgstr "Trasa: {0} (teleporter wyłączony)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,Hub"
+msgid "Teleporter Hub"
+msgstr "Hub teleporterów"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,HubDescription"
+msgid "Creates a named channel and provides powered network management."
+msgstr "Tworzy nazwany kanał, a po podłączeniu zasilania pozwala zarządzać siecią."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,Milestone"
+msgid "Teleport Logistics"
+msgstr "Teleport Logistics"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,MilestoneDescription"
+msgid "Connect distant factories with mixed-item and fluid routes. Add powered hubs to organise and monitor your network."
+msgstr "Połącz odległe fabryki trasami dla różnych przedmiotów i płynów. Zasilane huby pomogą ci uporządkować i nadzorować sieć."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelDescriptor"
+msgid "Personnel Teleporter"
+msgstr "Teleporter osobowy"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelShort"
+msgid "Personnel"
+msgstr "Osobowy"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelDescriptorInfo"
+msgid "Select any powered Personnel Teleporter as a destination. Requires 50 MW at both ends. Choose a destination from the directory to travel."
+msgstr "Wybierz jako cel dowolny zasilany Teleporter osobowy. Wymaga 50 MW na obu końcach. Aby podróżować, wybierz cel ze spisu."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,Category"
+msgid "Teleporter"
+msgstr "Teleportery"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelMilestone"
+msgid "Teleport Personnel Transport"
+msgstr "Teleportacja osób"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelMilestoneInfo"
+msgid "Unlock a network of powered Personnel Teleporters for long-distance Pioneer travel."
+msgstr "Odblokowuje sieć zasilanych Teleporterów osobowych do dalekich podróży pionierów."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,SubCategory"
+msgid "Teleporter Network"
+msgstr "Sieć teleporterów"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemInputDescriptor"
+msgid "Item (In)"
+msgstr "Przedmioty (wejście)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemInputShort"
+msgid "Item (In)"
+msgstr "Przedmioty (wej.)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemInputDescriptorDescription"
+msgid "Accepts any conveyor item into a named teleporter route."
+msgstr "Przyjmuje dowolne przedmioty z taśmociągu na nazwaną trasę teleportera."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemOutputDescriptor"
+msgid "Item (Out)"
+msgstr "Przedmioty (wyjście)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemOutputShort"
+msgid "Item (Out)"
+msgstr "Przedmioty (wyj.)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemOutputDescriptorDescription"
+msgid "Outputs items received by every input on the same route."
+msgstr "Wydaje przedmioty przyjęte przez wszystkie wejścia tej samej trasy."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidInputDescriptor"
+msgid "Fluid (In)"
+msgstr "Płyn (wejście)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidInputShort"
+msgid "Fluid (In)"
+msgstr "Płyn (wej.)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidInputDescriptorDescription"
+msgid "Accepts pipe contents into a type-safe fluid route."
+msgstr "Przyjmuje zawartość rurociągu na trasę, która dopuszcza tylko jeden rodzaj płynu."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidOutputDescriptor"
+msgid "Fluid (Out)"
+msgstr "Płyn (wyjście)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidOutputShort"
+msgid "Fluid (Out)"
+msgstr "Płyn (wyj.)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidOutputDescriptorDescription"
+msgid "Supplies fluid received by every input on the same route."
+msgstr "Wydaje płyn przyjęty przez wszystkie wejścia tej samej trasy."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,HubDescriptor"
+msgid "Teleporter Hub"
+msgstr "Hub teleporterów"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,HubShort"
+msgid "Hub"
+msgstr "Hub"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,HubDescriptorDescription"
+msgid "Creates a named channel and provides powered network management."
+msgstr "Tworzy nazwany kanał, a po podłączeniu zasilania pozwala zarządzać siecią."
+
+#: TeleportLogisticsMap.cpp
+msgctxt "TeleportLogistics,MapLogistics"
+msgid "Teleport Logistics"
+msgstr "Teleportery: logistyka"
+
+#: TeleportLogisticsMap.cpp
+msgctxt "TeleportLogistics,MapPersonnel"
+msgid "Teleport Personnel"
+msgstr "Teleportery: osobowe"
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,HubNeedsPower"
+msgid "Connect power to unlock the directory and route controls. Transport continues without hub power."
+msgstr "Podłącz zasilanie, aby odblokować spis i sterowanie trasami. Transport działa także bez zasilania huba."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,NetworkLoading"
+msgid "Teleporter network is still loading."
+msgstr "Sieć teleporterów wciąż się wczytuje."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,EndpointDisabled"
+msgid "Endpoint disabled. Contents are retained."
+msgstr "Punkt końcowy wyłączony. Zawartość zostaje."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,EndpointEnabled"
+msgid "Endpoint enabled."
+msgstr "Punkt końcowy włączony."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,WaitPlaced"
+msgid "Waiting for the placed teleporter to reach the server…"
+msgstr "Oczekiwanie, aż postawiony teleporter dotrze do serwera…"
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,WaitPlayer"
+msgid "Waiting for the player connection…"
+msgstr "Oczekiwanie na połączenie gracza…"
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,WaitInstance"
+msgid "Waiting for the server's teleporter instance…"
+msgstr "Oczekiwanie na teleporter po stronie serwera…"
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,DismantledClose"
+msgid "This teleporter is being dismantled. Close this window."
+msgstr "Ten teleporter jest demontowany. Zamknij to okno."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,PasteUnavailable"
+msgid "Copied route is unavailable or uses a different transport type."
+msgstr "Skopiowana trasa jest niedostępna lub ma inny rodzaj transportu."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,RoutePasted"
+msgid "Route settings pasted."
+msgstr "Wklejono ustawienia trasy."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,OutOfRange"
+msgid "Outside interaction range. Move closer to the teleporter building."
+msgstr "Poza zasięgiem. Podejdź bliżej do teleportera."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,TooManyChanges"
+msgid "Too many changes at once. Try again."
+msgstr "Zbyt wiele zmian naraz. Spróbuj ponownie."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigRouteName"
+msgid "Show route when looking at a building"
+msgstr "Pokazuj trasę po spojrzeniu na budynek"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigRoute"
+msgid "Name the channel and route in the look-at panel."
+msgstr "Wyświetla kanał i trasę, gdy patrzysz na budynek."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigConfirmName"
+msgid "Confirm before flushing fluid"
+msgstr "Potwierdzaj opróżnianie z płynu"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigConfirm"
+msgid "Ask before discarding a fluid endpoint's buffer. Taking items back is never destructive, so it is never confirmed."
+msgstr "Pyta przed usunięciem zawartości bufora punktu końcowego płynów. Zabieranie przedmiotów niczego nie niszczy, więc nigdy nie wymaga potwierdzenia."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigThroughputName"
+msgid "Log endpoint throughput"
+msgstr "Zapisuj przepustowość w dzienniku"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigThroughput"
+msgid "Write each endpoint's items or fluid per minute to FactoryGame.log once a second, for troubleshooting. In multiplayer only the host's setting counts."
+msgstr "Co sekundę zapisuje w pliku FactoryGame.log liczbę przedmiotów lub ilość płynu na minutę dla każdego punktu końcowego, aby ułatwić szukanie problemów. W grze wieloosobowej liczy się tylko ustawienie hosta."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigCloseWithEName"
+msgid "Close windows with E"
+msgstr "Zamykaj okna klawiszem E"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigCloseWithE"
+msgid "Press E to close a teleporter window, as well as Esc. E still types normally while a text field is selected."
+msgstr "Klawisz E zamyka okno teleportera, tak samo jak Esc. W zaznaczonym polu tekstowym E nadal normalnie pisze."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigName"
+msgid "Teleport Logistics"
+msgstr "Teleport Logistics"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigDescription"
+msgid "Interface preferences. These apply to your game only and never change transport, power draw or travel timings."
+msgstr "Ustawienia interfejsu. Dotyczą tylko twojej gry i nigdy nie zmieniają transportu, poboru mocy ani czasu podróży."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigRefreshName"
+msgid "Window refresh interval"
+msgstr "Odstęp między odświeżeniami okien"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigRefresh"
+msgid "Seconds between refreshes of an open window, from 0.5 to 2. Your own changes and page turns still show at once. Raise it on a large network if the interface costs you frames."
+msgstr "Sekundy między odświeżeniami otwartego okna, od 0,5 do 2. Twoje zmiany i przewijanie stron nadal widać od razu. Zwiększ tę wartość w dużej sieci, jeśli interfejs obniża liczbę klatek."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PathPaused"
+msgid "{0} [PAUSED]"
+msgstr "{0} [WSTRZYMANA]"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapItemsInput"
+msgid "Items Input"
+msgstr "Wejście przedmiotów"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapItemsOutput"
+msgid "Items Output"
+msgstr "Wyjście przedmiotów"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapFluidInput"
+msgid "Fluid Input"
+msgstr "Wejście płynu"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapFluidOutput"
+msgid "Fluid Output"
+msgstr "Wyjście płynu"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapDisabled"
+msgid "{0} / {1} [DISABLED] / {2}"
+msgstr "{0} / {1} [WYŁĄCZONE] / {2}"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,Unassigned"
+msgid "Unassigned"
+msgstr "Nieprzypisana"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,TitleHub"
+msgid "Teleporter Hub"
+msgstr "Hub teleporterów"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,DefaultChannel"
+msgid "Default"
+msgstr "Domyślny"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,BadName"
+msgid "Use names of 1–64 characters without leading/trailing spaces."
+msgstr "Nazwa musi mieć 1–64 znaki, bez spacji na początku i końcu."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,EndpointTransferring"
+msgid "Endpoint is transferring. Disable it, then change its route."
+msgstr "Punkt końcowy przesyła zawartość. Wyłącz go, a potem zmień trasę."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,NameOtherType"
+msgid "That name belongs to a different transport type. Choose another route."
+msgstr "Ta nazwa należy do innego rodzaju transportu. Wybierz inną trasę."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,RouteLimit"
+msgid "Up to 256 routes are supported. Remove unused routes at a hub."
+msgstr "Można mieć najwyżej 256 tras. Usuń nieużywane trasy w hubie."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,ChannelGone"
+msgid "Channel no longer exists."
+msgstr "Ten kanał już nie istnieje."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,DrainFirst"
+msgid "Drain the endpoint before changing its route."
+msgstr "Opróżnij punkt końcowy przed zmianą trasy."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,BadHubName"
+msgid "Choose a unique hub name (1–64 characters)."
+msgstr "Wybierz niepowtarzalną nazwę huba (1–64 znaki)."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,HubNameUsed"
+msgid "That hub name is already used."
+msgstr "Ta nazwa huba jest już zajęta."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PowerHubControls"
+msgid "Power the hub to use its management controls."
+msgstr "Podłącz hub do zasilania, aby nim zarządzać."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,HubRegistering"
+msgid "Hub is still registering. Try again."
+msgstr "Hub wciąż się rejestruje. Spróbuj ponownie."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,DefaultRoutesInWorld"
+msgid "Default routes are managed from a hub in the world, not in a blueprint."
+msgstr "Trasami domyślnymi zarządza się z huba w świecie, a nie w schemacie."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,BadRouteName"
+msgid "Enter a valid route name."
+msgstr "Wpisz prawidłową nazwę trasy."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,RouteNameUsed"
+msgid "Route name is already used."
+msgstr "Ta nazwa trasy jest już zajęta."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,RouteHasEndpoints"
+msgid "Move or dismantle attached endpoints before deleting a route."
+msgstr "Przed usunięciem trasy przenieś lub zdemontuj podłączone punkty końcowe."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,UnknownAction"
+msgid "Unknown action."
+msgstr "Nieznane działanie."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PowerHubRoutes"
+msgid "Power the hub to manage routes."
+msgstr "Podłącz hub do zasilania, aby zarządzać trasami."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,SelectOwnRoute"
+msgid "Select a route belonging to this hub or Default."
+msgstr "Wybierz trasę należącą do tego huba lub kanału „Domyślny”."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,OnlyFluidReset"
+msgid "Only fluid routes can reset their fluid type."
+msgstr "Rodzaj płynu można zresetować tylko na trasach płynów."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,DrainBeforeReset"
+msgid "Disable and drain every endpoint before resetting the fluid type."
+msgstr "Przed zresetowaniem rodzaju płynu wyłącz i opróżnij wszystkie punkty końcowe."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,NetworkOnline"
+msgid "Network online · {0} channels · {1} routes"
+msgstr "Sieć online · kanały: {0} · trasy: {1}"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,BlueprintDesign"
+msgid "Blueprint design. Hub names and routes set here are copied with the blueprint, and each placed copy gets a channel of its own."
+msgstr "Projekt schematu. Ustawione tu nazwy hubów i trasy są kopiowane ze schematem, a każda postawiona kopia dostaje własny kanał."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelWait"
+msgid "Waiting for the teleporter and player to reach the server."
+msgstr "Oczekiwanie, aż teleporter i gracz dotrą do serwera."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelDead"
+msgid "Cannot travel while dead."
+msgstr "Nie możesz podróżować, gdy nie żyjesz."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelDismantled"
+msgid "This teleporter is being dismantled."
+msgstr "Ten teleporter jest demontowany."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelOutOfRange"
+msgid "Move closer to the Personnel Teleporter."
+msgstr "Podejdź bliżej do Teleportera osobowego."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelPick"
+msgid "Click a ready destination to travel. Both teleporters require 50 MW."
+msgstr "Kliknij gotowy cel, aby podróżować. Oba teleportery wymagają 50 MW."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelNeedsPower"
+msgid "Connect power to this teleporter to travel."
+msgstr "Podłącz ten teleporter do zasilania, aby podróżować."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelEnterName"
+msgid "Enter a teleporter name."
+msgstr "Wpisz nazwę teleportera."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelRenameWait"
+msgid "Please wait before renaming again."
+msgstr "Odczekaj chwilę przed kolejną zmianą nazwy."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelSingleLine"
+msgid "Use a single-line name."
+msgstr "Nazwa musi mieścić się w jednym wierszu."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelNameSaved"
+msgid "Teleporter name saved."
+msgstr "Zapisano nazwę teleportera."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelTryWait"
+msgid "Please wait before trying again."
+msgstr "Odczekaj chwilę przed kolejną próbą."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelBothReady"
+msgid "Both teleporters must be powered, idle and intact."
+msgstr "Oba teleportery muszą być zasilane, wolne i sprawne."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelVehicle"
+msgid "Leave your vehicle or finish the current journey first."
+msgstr "Najpierw wysiądź z pojazdu lub dokończ obecną podróż."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,PersonnelHub"
+msgid "Personnel Teleporter"
+msgstr "Teleporter osobowy"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelLandingBlocked"
+msgid "Destination landing area is blocked."
+msgstr "Miejsce lądowania u celu jest zablokowane."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelDepartureBlocked"
+msgid "The departure platform is blocked."
+msgstr "Platforma startowa jest zablokowana."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,PersonnelHubDesc"
+msgid "Travel between powered Personnel Teleporters. Open the destination directory with Use."
+msgstr "Podróżuj między zasilanymi Teleporterami osobowymi. Spis celów otworzysz klawiszem użycia."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelNoPortal"
+msgid "Native portal travel did not start. Please report this message."
+msgstr "Nie udało się rozpocząć podróży przez portal gry. Zgłoś ten komunikat."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,Travelling"
+msgid "Travelling…"
+msgstr "Podróż…"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelIconWait"
+msgid "Please wait before changing the icon again."
+msgstr "Odczekaj chwilę przed kolejną zmianą ikony."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelIconGone"
+msgid "This icon is unavailable. Choose another sign icon."
+msgstr "Ta ikona jest niedostępna. Wybierz inną ikonę wyświetlacza."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelIconSaved"
+msgid "Destination icon saved."
+msgstr "Zapisano ikonę celu."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelTitle"
+msgid "Personnel Teleporter"
+msgstr "Teleporter osobowy"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,Close"
+msgid "Close"
+msgstr "Zamknij"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelNameHint"
+msgid "Name this teleporter"
+msgstr "Nazwij ten teleporter"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelSaveName"
+msgid "Save name"
+msgstr "Zapisz nazwę"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelChooseIcon"
+msgid "Choose icon"
+msgstr "Wybierz ikonę"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelDestinations"
+msgid "DESTINATIONS   ·   Coordinates in metres   ·   50 MW at each end"
+msgstr "CELE   ·   Współrzędne w metrach   ·   50 MW na każdym końcu"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelSearch"
+msgid "Search destination names…"
+msgstr "Szukaj nazw celów…"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,Previous"
+msgid "Previous"
+msgstr "Wstecz"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconsFirst"
+msgid "First 400 of {0} icons · search to narrow"
+msgstr "Pierwsze 400 z {0} ikon · zawęź wyszukiwaniem"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconCount"
+msgid "{0} {0}|plural(one=icon,other=icons)"
+msgstr "{0} {0}|plural(one=ikona,few=ikony,many=ikon,other=ikony)"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,DestinationPage"
+msgid "Page {0} / {1} · {2} destinations"
+msgstr "Strona {0} / {1} · cele: {2}"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,Next"
+msgid "Next"
+msgstr "Dalej"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelConnecting"
+msgid "Connecting to teleporter directory…"
+msgstr "Łączenie ze spisem teleporterów…"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelTimedOut"
+msgid "Travel request timed out. Try again."
+msgstr "Upłynął czas oczekiwania na podróż. Spróbuj ponownie."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelNoOthers"
+msgid "No other destinations. Build another Personnel Teleporter and connect it to power."
+msgstr "Brak innych celów. Zbuduj kolejny Teleporter osobowy i podłącz go do zasilania."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelNoMatch"
+msgid "No matching destinations. Clear the search to see every destination."
+msgstr "Brak pasujących celów. Wyczyść wyszukiwanie, aby zobaczyć wszystkie."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,DestinationUnpowered"
+msgid "Unpowered"
+msgstr "Brak zasilania"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,DestinationReady"
+msgid "Ready · click to travel"
+msgstr "Gotowy · kliknij, aby podróżować"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,DestinationCooldown"
+msgid "Cooldown"
+msgstr "Odnawianie"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelChecking"
+msgid "Checking destination…"
+msgstr "Sprawdzanie celu…"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconSearch"
+msgid "Search sign icons…"
+msgstr "Szukaj ikon wyświetlaczy…"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconBack"
+msgid "Back to destinations"
+msgstr "Wróć do celów"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconsLoading"
+msgid "Sign icons are still loading. Reopen the picker shortly."
+msgstr "Ikony wyświetlaczy wciąż się wczytują. Za chwilę otwórz wybór ponownie."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconDefault"
+msgid "Use default Personnel Teleporter icon"
+msgstr "Użyj domyślnej ikony Teleportera osobowego"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconNoMatch"
+msgid "No matching icons."
+msgstr "Brak pasujących ikon."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteRow"
+msgid "{0} in / {1} out · {2}"
+msgstr "{0} wej. / {1} wyj. · {2}"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteRowPaused"
+msgid "{0} in / {1} out · {2} · Paused"
+msgstr "{0} wej. / {1} wyj. · {2} · Wstrzymana"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,LoadingRoutes"
+msgid "Loading routes…"
+msgstr "Wczytywanie tras…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoChannelRoutes"
+msgid "No routes in this channel. Assign an endpoint to create one."
+msgstr "Brak tras w tym kanale. Przypisz punkt końcowy, aby utworzyć trasę."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoRoutes"
+msgid "No routes yet. Enter a route name below."
+msgstr "Nie ma jeszcze tras. Wpisz poniżej nazwę trasy."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoMatchingRoutes"
+msgid "No matching routes. Clear the search or enter a new route name."
+msgstr "Brak pasujących tras. Wyczyść wyszukiwanie lub wpisz nową nazwę trasy."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConnectingNetwork"
+msgid "Connecting to the teleporter network…"
+msgstr "Łączenie z siecią teleporterów…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectoryNeedsPower"
+msgid "Power this hub to view its endpoint directory. Transport continues without power."
+msgstr "Podłącz ten hub do zasilania, aby zobaczyć spis punktów końcowych. Transport działa także bez zasilania."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectorySelect"
+msgid "Select a route to see its endpoints and coordinates."
+msgstr "Wybierz trasę, aby zobaczyć jej punkty końcowe i współrzędne."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectionIn"
+msgid "IN"
+msgstr "WEJ."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectionOut"
+msgid "OUT"
+msgstr "WYJ."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TypeFluid"
+msgid "Fluid"
+msgstr "Płyn"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TypeItems"
+msgid "Items"
+msgstr "Przedmioty"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,StateDisabled"
+msgid "Disabled"
+msgstr "Wyłączony"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeldFluid"
+msgid "{0} m³"
+msgstr "{0} m³"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeldItems"
+msgid "{0} items"
+msgstr "{0} szt."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectoryEmpty"
+msgid "No endpoints are attached to this route."
+msgstr "Z tą trasą nie są połączone żadne punkty końcowe."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectoryNoMatch"
+msgid "No endpoints on this page match your filter."
+msgstr "Żaden punkt końcowy na tej stronie nie pasuje do filtra."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RateItems"
+msgid "{0} items/min"
+msgstr "{0} szt./min"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RateFluid"
+msgid "{0} m³/min"
+msgstr "{0} m³/min"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,KeyEsc"
+msgid "Esc"
+msgstr "Esc"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ChannelUnavailable"
+msgid "Unavailable channel"
+msgstr "Kanał niedostępny"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,Connecting"
+msgid "Connecting…"
+msgstr "Łączenie…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadChannel"
+msgid "CHANNEL"
+msgstr "KANAŁ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadRoutes"
+msgid "ROUTES"
+msgstr "TRASY"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,SearchRoutes"
+msgid "Search routes…"
+msgstr "Szukaj tras…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadThroughput"
+msgid "THROUGHPUT"
+msgstr "PRZEPUSTOWOŚĆ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadState"
+msgid "STATE"
+msgstr "STAN"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NewRoute"
+msgid "New route"
+msgstr "Nowa trasa"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteStateActive"
+msgid "Active"
+msgstr "Aktywna"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteStatePaused"
+msgid "Paused"
+msgstr "Wstrzymana"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadLabel"
+msgid "ENDPOINT LABEL"
+msgstr "NAZWA PUNKTU KOŃCOWEGO"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadRouteName"
+msgid "ROUTE NAME"
+msgstr "NAZWA TRASY"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteHint"
+msgid "Choose a route or enter a new name"
+msgstr "Wybierz trasę lub wpisz nową nazwę"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteTip"
+msgid "Select an existing route above, or enter a new name. Apply changes to save."
+msgstr "Wybierz powyżej istniejącą trasę lub wpisz nową nazwę. Zastosuj zmiany, aby zapisać."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadReceive"
+msgid "RECEIVE FROM NETWORK"
+msgstr "ODBIÓR Z SIECI"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadSend"
+msgid "SEND TO NETWORK"
+msgstr "WYSYŁANIE DO SIECI"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ChooseRoute"
+msgid "Choose a route"
+msgstr "Wybierz trasę"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MergeNote"
+msgid "Inputs merge; outputs share deliveries."
+msgstr "Wejścia się łączą; wyjścia dzielą się dostawami."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadBuffer"
+msgid "LOCAL BUFFER"
+msgstr "BUFOR LOKALNY"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,WaitingServer"
+msgid "Waiting for server…"
+msgstr "Oczekiwanie na serwer…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,BufferFluid"
+msgid "{0} / {1} m³"
+msgstr "{0} / {1} m³"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,BufferItems"
+msgid "{0} / {1} items"
+msgstr "{0} / {1} szt."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DrainNote"
+msgid "Drain this buffer before changing routes."
+msgstr "Opróżnij ten bufor przed zmianą trasy."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,StateEnabled"
+msgid "Enabled"
+msgstr "Włączony"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,StateStandby"
+msgid "Standby"
+msgstr "Czuwanie"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ToggleButton"
+msgid "Enable / standby"
+msgstr "Włącz / czuwanie"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ToggleTip"
+msgid "Contents are retained while disabled."
+msgstr "Po wyłączeniu zawartość zostaje."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NothingBuffered"
+msgid "Nothing buffered"
+msgstr "Bufor jest pusty"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DisableToFlush"
+msgid "Disable to flush"
+msgstr "Wyłącz, aby opróżnić"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DiscardsFluid"
+msgid "Discards the fluid"
+msgstr "Usuwa płyn"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MovesItems"
+msgid "Moves items to you"
+msgstr "Przenosi przedmioty do ciebie"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,FlushButton"
+msgid "Flush local buffer"
+msgstr "Opróżnij bufor lokalny"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,FlushTip"
+msgid "Disable the endpoint first. The fluid is destroyed."
+msgstr "Najpierw wyłącz punkt końcowy. Płyn zostanie zniszczony."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TakeButton"
+msgid "Take buffered items"
+msgstr "Zabierz przedmioty z bufora"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TakeTip"
+msgid "Moves the buffer into your inventory. Whatever does not fit stays here."
+msgstr "Przenosi zawartość bufora do twojego ekwipunku. To, co się nie zmieści, zostaje tutaj."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadDirectory"
+msgid "ENDPOINT DIRECTORY"
+msgstr "SPIS PUNKTÓW KOŃCOWYCH"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,FilterHint"
+msgid "Filter endpoints on this page…"
+msgstr "Filtruj punkty końcowe na tej stronie…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadEndpoint"
+msgid "ENDPOINT"
+msgstr "PUNKT KOŃCOWY"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadType"
+msgid "TYPE"
+msgstr "TYP"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadBufferColumn"
+msgid "BUFFER"
+msgstr "BUFOR"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadPosition"
+msgid "POSITION (m)"
+msgstr "POZYCJA (m)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,EndpointPage"
+msgid "Page {0} / {1} · {2} endpoints"
+msgstr "Strona {0} / {1} · punkty końcowe: {2}"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PreviousShort"
+msgid "Prev"
+msgstr "Wstecz"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadHubName"
+msgid "HUB / CHANNEL NAME"
+msgstr "NAZWA HUBA / KANAŁU"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteSummary"
+msgid "{0} · {1} · {2} IN / {3} OUT · {4}"
+msgstr "{0} · {1} · {2} WEJ. / {3} WYJ. · {4}"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,SelectToManage"
+msgid "Select a route to manage it."
+msgstr "Wybierz trasę, aby nią zarządzać."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteNameHint"
+msgid "Route name"
+msgstr "Nazwa trasy"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RenameButton"
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PauseButton"
+msgid "Pause / resume"
+msgstr "Wstrzymaj / wznów"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ResetButton"
+msgid "Reset empty fluid route"
+msgstr "Zresetuj pustą trasę płynu"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DeleteButton"
+msgid "Delete unused route"
+msgstr "Usuń nieużywaną trasę"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleFluid"
+msgid "Fluid Teleporter"
+msgstr "Teleporter płynów"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleItem"
+msgid "Item Teleporter"
+msgstr "Teleporter przedmiotów"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleFluidInput"
+msgid "Fluid Teleporter (Input)"
+msgstr "Teleporter płynów (wejście)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleFluidOutput"
+msgid "Fluid Teleporter (Output)"
+msgstr "Teleporter płynów (wyjście)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleItemInput"
+msgid "Item Teleporter (Input)"
+msgstr "Teleporter przedmiotów (wejście)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleItemOutput"
+msgid "Item Teleporter (Output)"
+msgstr "Teleporter przedmiotów (wyjście)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,CapsConnecting"
+msgid "CONNECTING"
+msgstr "ŁĄCZENIE"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,CapsPowered"
+msgid "POWERED"
+msgstr "ZASILANY"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,CapsUnpowered"
+msgid "UNPOWERED"
+msgstr "BRAK ZASILANIA"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,CapsDisabled"
+msgid "DISABLED"
+msgstr "WYŁĄCZONY"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,CapsEnabled"
+msgid "ENABLED"
+msgstr "WŁĄCZONY"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HubUnpowered"
+msgid "Hub unpowered. Connect power to manage routes; transport continues."
+msgstr "Hub bez zasilania. Podłącz je, aby zarządzać trasami; transport nadal działa."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ApplyChanges"
+msgid "Apply changes"
+msgstr "Zastosuj zmiany"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ApplyHub"
+msgid "Apply hub name"
+msgstr "Zastosuj nazwę huba"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConnectingServer"
+msgid "Connecting to server…"
+msgstr "Łączenie z serwerem…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,Validating"
+msgid "Validating with server…"
+msgstr "Sprawdzanie przez serwer…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NameTooLong"
+msgid "Names can contain up to 64 characters."
+msgstr "Nazwa może mieć najwyżej 64 znaki."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,Unsaved"
+msgid "Unsaved changes · Apply to save"
+msgstr "Niezapisane zmiany · zastosuj, aby zapisać"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoUnsaved"
+msgid "No unsaved changes"
+msgstr "Brak niezapisanych zmian"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RefreshButton"
+msgid "Refresh"
+msgstr "Odśwież"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConnectingTeleporter"
+msgid "Connecting to Teleporter…"
+msgstr "Łączenie z teleporterem…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,WaitingConfirm"
+msgid "Waiting for server confirmation…"
+msgstr "Oczekiwanie na potwierdzenie serwera…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmFlush"
+msgid "Flush local fluid buffer?"
+msgstr "Opróżnić lokalny bufor płynu?"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmDelete"
+msgid "Delete unused route?"
+msgstr "Usunąć nieużywaną trasę?"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmReset"
+msgid "Reset fluid type?"
+msgstr "Zresetować rodzaj płynu?"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmFlushText"
+msgid "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled."
+msgstr "Płyn w tym punkcie końcowym zostanie trwale usunięty. Podłączone rurociągi pozostaną bez zmian. Punkt końcowy musi być wyłączony."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmDeleteText"
+msgid "The selected route will be removed. No endpoints may still be attached."
+msgstr "Wybrana trasa zostanie usunięta. Nie mogą być z nią połączone żadne punkty końcowe."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmResetText"
+msgid "Every endpoint must be disabled and empty. Connected pipes must be empty or contain the new fluid."
+msgstr "Wszystkie punkty końcowe muszą być wyłączone i puste. Podłączone rurociągi muszą być puste lub zawierać nowy płyn."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,Cancel"
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,Confirm"
+msgid "Confirm"
+msgstr "Potwierdź"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoConfirm"
+msgid "No server confirmation received. Refresh and try again."
+msgstr "Brak potwierdzenia z serwera. Odśwież i spróbuj ponownie."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,WaitingConnection"
+msgid "Waiting for the teleporter connection…"
+msgstr "Oczekiwanie na połączenie z teleporterem…"
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferBusy"
+msgid "The endpoint is transferring. Try again."
+msgstr "Punkt końcowy przesyła zawartość. Spróbuj ponownie."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferEmpty"
+msgid "This endpoint is empty."
+msgstr "Ten punkt końcowy jest pusty."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferCollected"
+msgid "Buffered items moved to your inventory."
+msgstr "Przeniesiono przedmioty z bufora do twojego ekwipunku."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferPartlyCollected"
+msgid "Your inventory filled up. Some items are still buffered."
+msgstr "Twój ekwipunek jest pełny. Część przedmiotów została w buforze."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferNotItems"
+msgid "Only item endpoints can be emptied by hand."
+msgstr "Ręcznie można opróżniać tylko punkty końcowe przedmiotów."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,FlushedFluid"
+msgid "Local fluid buffer flushed. Attached pipes are unchanged."
+msgstr "Opróżniono lokalny bufor płynu. Podłączone rurociągi bez zmian."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,FlushBlockedFluid"
+msgid "Disable the fluid endpoint before flushing its local buffer."
+msgstr "Wyłącz punkt końcowy płynu przed opróżnieniem jego lokalnego bufora."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,EndpointSaved"
+msgid "Endpoint saved."
+msgstr "Zapisano punkt końcowy."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,HubRenamed"
+msgid "Hub renamed. Connections are unchanged."
+msgstr "Zmieniono nazwę huba. Połączenia bez zmian."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RoutePaused"
+msgid "Route paused; output buffers can drain."
+msgstr "Trasa wstrzymana; bufory wyjściowe mogą się opróżnić."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteResumed"
+msgid "Route resumed."
+msgstr "Trasa wznowiona."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteRenamed"
+msgid "Route renamed without disconnecting endpoints."
+msgstr "Zmieniono nazwę trasy bez odłączania punktów końcowych."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,FluidReset"
+msgid "Fluid type reset. Connected pipes must also contain the new fluid or be empty."
+msgstr "Zresetowano rodzaj płynu. Podłączone rurociągi też muszą zawierać nowy płyn lub być puste."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteRemoved"
+msgid "Unused route removed."
+msgstr "Usunięto nieużywaną trasę."
+

@@ -105,7 +105,7 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         Snapshot.Capacity = 50000;
         Snapshot.Buffered = 18500;
         Snapshot.ContextLabel = Hub ? TEXT("North West Farm") : TEXT("Copper Feed A");
-        Snapshot.Message = TEXT("Network online · 3 channels · 4 routes");
+        Snapshot.Message = INVTEXT("Network online · 3 channels · 4 routes");
         FTeleportLogisticsChannel Default;
         Default.Name = TEXT("Default");
         Snapshot.Channels.Add(Default);
@@ -199,7 +199,7 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         ++Snapshot.RequestId;
         ++Snapshot.MutationRevision;
         Snapshot.MutationSucceeded = false;
-        Snapshot.MutationMessage = TEXT("Drain the local buffer before changing its route.");
+        Snapshot.MutationMessage = INVTEXT("Drain the local buffer before changing its route.");
         Widget->Receive(Snapshot);
         TestFalse(TEXT("Server rejection ends pending state"), Widget->Pending);
         TestTrue(TEXT("Server rejection is visible"), Widget->LastActionFailed);
@@ -209,7 +209,7 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         ++Snapshot.RequestId;
         ++Snapshot.MutationRevision;
         Snapshot.MutationSucceeded = true;
-        Snapshot.MutationMessage = TEXT("Endpoint saved.");
+        Snapshot.MutationMessage = INVTEXT("Endpoint saved.");
         Widget->Receive(Snapshot);
         TestFalse(TEXT("Accepted mutation ends pending state"), Widget->Pending);
         TestFalse(TEXT("Accepted mutation clears the failure flag"), Widget->LastActionFailed);
@@ -301,7 +301,7 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
             Snapshot.RequestId = Latest + 1;
             Snapshot.HubPowered = true;
             Snapshot.ContextLabel = Hub ? TEXT("North West Farm") : TEXT("Coal Generator Feed");
-            Snapshot.Message = TEXT("Network online · 3 channels · 4 routes");
+            Snapshot.Message = INVTEXT("Network online · 3 channels · 4 routes");
             Widget->Dirty = false;
             Widget->InitializedSelection = false;
             Widget->LastActionFailed = false;

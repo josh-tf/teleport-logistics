@@ -39,7 +39,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsRemoteCall : public UFGRemoteCallO
     uint32 AllocateSnapshotRequest() { return ++SnapshotSequence; }
 
   private:
-    FString ContextError(ATeleportLogisticsBuilding *Context) const;
+    FText ContextError(ATeleportLogisticsBuilding *Context) const;
     bool ValidateContext(ATeleportLogisticsBuilding *Context) const { return ContextError(Context).IsEmpty(); }
     uint32 SnapshotSequence = 0;
     bool RateLimit(bool Mutation);
@@ -47,9 +47,9 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsRemoteCall : public UFGRemoteCallO
     bool WriteAllowed(ATeleportLogisticsBuilding *Context);
     double LastRead = -100;
     double LastWrite = -100;
-    FString LastMessage;
+    FText LastMessage;
     FGuid MessageContext;
     uint32 MutationRevision = 0;
     bool MutationSucceeded = false;
-    void Result(ATeleportLogisticsBuilding *Context, const FString &Message, bool Succeeded);
+    void Result(ATeleportLogisticsBuilding *Context, const FText &Message, bool Succeeded);
 };

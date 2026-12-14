@@ -24,6 +24,8 @@
 #include "Engine/Texture2D.h"
 #include "Widgets/Images/SImage.h"
 
+#define LOCTEXT_NAMESPACE "TeleportLogistics"
+
 namespace
 {
 FSlateFontInfo TravelFont(int32 Size)
@@ -33,10 +35,10 @@ FSlateFontInfo TravelFont(int32 Size)
     return Family.IsValid() ? FSlateFontInfo(Family.Get(), Size * .9f, TEXT("Regular"))
                             : FCoreStyle::GetDefaultFontStyle("Regular", Size * .9f);
 }
-TSharedRef<STextBlock> Caption(const FString &S, int32 Size = 14)
+TSharedRef<STextBlock> Caption(const FText &S, int32 Size = 14)
 {
     return SNew(STextBlock)
-        .Text(FText::FromString(S))
+        .Text(S)
         .Font(TravelFont(Size))
         .ColorAndOpacity(FLinearColor(.85, .85, .85))
         .AutoWrapText(false)
@@ -124,10 +126,10 @@ TSharedRef<SWidget> UTeleportLogisticsTravelWidget::RebuildWidget()
     PlateBrush.Margin = FMargin(.1f);
     auto Layout = SNew(SVerticalBox);
     auto Header = SNew(SHorizontalBox);
-    Header->AddSlot().FillWidth(1)[Caption(TEXT("Personnel Teleporter"), 19)];
+    Header->AddSlot().FillWidth(1)[Caption(LOCTEXT("TravelTitle", "Personnel Teleporter"), 19)];
     Header->AddSlot().AutoWidth()[SNew(SButton).ButtonStyle(&TravelButton()).OnClicked_Lambda([this] {
         return Close();
-    })[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Caption(TEXT("Close"))] +
+    })[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Caption(LOCTEXT("Close", "Close"))] +
        SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[TeleportLogisticsCloseKeys(this, 12)]]];
     Layout->AddSlot().AutoHeight()[Back(Header, FLinearColor(.08, .08, .08))];
     auto Rename = SNew(SHorizontalBox);
@@ -136,29 +138,29 @@ TSharedRef<SWidget> UTeleportLogisticsTravelWidget::RebuildWidget()
                          .Style(&TravelInput())
                          .Font(TravelFont(14))
                          .Text(FText::FromString(Source ? Source->HubName : TEXT("")))
-                         .HintText(FText::FromString(TEXT("Name this teleporter")))];
+                         .HintText(LOCTEXT("TravelNameHint", "Name this teleporter"))];
     Rename->AddSlot().AutoWidth()[SNew(SButton)
                                       .ButtonStyle(&TravelButton())
                                       .IsEnabled_Lambda([this] { return Remote && !Pending; })
                                       .OnClicked_Lambda([this] {
                                           Remote->ServerRename(Source, Name->GetText().ToString().Left(64));
                                           return FReply::Handled();
-                                      })[Caption(TEXT("Save name"))]];
+                                      })[Caption(LOCTEXT("TravelSaveName", "Save name"))]];
     Rename->AddSlot().AutoWidth().Padding(8, 0, 0, 0)[SNew(SButton)
                                                           .ButtonStyle(&TravelButton())
                                                           .IsEnabled_Lambda([this] { return !Pending; })
                                                           .OnClicked_Lambda([this] {
                                                               ToggleIcons();
                                                               return FReply::Handled();
-                                                          })[Caption(TEXT("Choose icon"))]];
+                                                          })[Caption(LOCTEXT("TravelChooseIcon", "Choose icon"))]];
     Layout->AddSlot().AutoHeight().Padding(0, 10)[Rename];
     Layout->AddSlot().AutoHeight().Padding(
-        0, 0, 0, 8)[Caption(TEXT("DESTINATIONS   ·   Coordinates in metres   ·   50 MW at each end"), 12)];
+        0, 0, 0, 8)[Caption(LOCTEXT("TravelDestinations", "DESTINATIONS   ·   Coordinates in metres   ·   50 MW at each end"), 12)];
     Layout->AddSlot().AutoHeight().Padding(
         0, 0, 0, 10)[SAssignNew(Search, SEditableTextBox)
                          .Style(&TravelInput())
                          .Font(TravelFont(14))
-                         .HintText(FText::FromString(TEXT("Search destination names…")))
+                         .HintText(LOCTEXT("TravelSearch", "Search destination names…"))
                          .OnTextChanged_Lambda([this](const FText &) {
                              if (PickingIcons)
                              {
@@ -190,19 +192,17 @@ TSharedRef<SWidget> UTeleportLogisticsTravelWidget::RebuildWidget()
                                           Selected.Invalidate();
                                           LastList.Empty();
                                           return FReply::Handled();
-                                      })[Caption(TEXT("Previous"))]];
+                                      })[Caption(LOCTEXT("Previous", "Previous"))]];
     Footer->AddSlot()
         .FillWidth(1)
         .HAlign(HAlign_Center)
         .VAlign(VAlign_Center)[SNew(STextBlock).Font(TravelFont(13)).Text_Lambda([this] {
             if (PickingIcons)
-                return FText::FromString(
-                    IconTotal > 400
-                        ? FString::Printf(TEXT("First 400 of %d icons · search to narrow"), IconTotal)
-                        : FString::Printf(TEXT("%d icon%s"), IconTotal, IconTotal == 1 ? TEXT("") : TEXT("s")));
-            return FText::FromString(FString::Printf(
-                TEXT("Page %d / %d · %d destinations"), Page + 1,
-                FMath::Max(1, FMath::DivideAndRoundUp(Data.Total, 32)), Data.Total));
+                return FText::Format(IconTotal > 400 ? LOCTEXT("IconsFirst", "First 400 of {0} icons · search to narrow")
+                                                     : LOCTEXT("IconCount", "{0} {0}|plural(one=icon,other=icons)"),
+                                     IconTotal);
+            return FText::Format(LOCTEXT("DestinationPage", "Page {0} / {1} · {2} destinations"), Page + 1,
+                                 FMath::Max(1, FMath::DivideAndRoundUp(Data.Total, 32)), Data.Total);
         })];
     Footer->AddSlot().AutoWidth()[SNew(SButton)
                                       .ButtonStyle(&TravelButton())
@@ -216,12 +216,12 @@ TSharedRef<SWidget> UTeleportLogisticsTravelWidget::RebuildWidget()
                                           Selected.Invalidate();
                                           LastList.Empty();
                                           return FReply::Handled();
-                                      })[Caption(TEXT("Next"))]];
+                                      })[Caption(LOCTEXT("Next", "Next"))]];
     Layout->AddSlot().AutoHeight().Padding(0, 12)[Footer];
     Layout->AddSlot().AutoHeight()[SAssignNew(Status, STextBlock)
                                        .Font(TravelFont(13))
                                        .AutoWrapText(true)
-                                       .Text(FText::FromString(TEXT("Connecting to teleporter directory…")))];
+                                       .Text(LOCTEXT("TravelConnecting", "Connecting to teleporter directory…"))];
     SAssignNew(Root, SBox);
     Root->SetContent(
         SNew(SOverlay) + SOverlay::Slot()[Back(SNullWidget::NullWidget, FLinearColor(0, 0, 0, .5))] +
@@ -258,7 +258,7 @@ void UTeleportLogisticsTravelWidget::Poll()
     {
         Pending = false;
         FeedbackUntil = FPlatformTime::Seconds() + 6;
-        Status->SetText(FText::FromString(TEXT("Travel request timed out. Try again.")));
+        Status->SetText(LOCTEXT("TravelTimedOut", "Travel request timed out. Try again."));
     }
     if (Remote && !Pending && !PickingIcons)
     {
@@ -292,7 +292,7 @@ void UTeleportLogisticsTravelWidget::Receive(const FTeleportLogisticsTravelDirec
     Data = D;
     Page = D.Page;
     if (!Pending && FPlatformTime::Seconds() >= FeedbackUntil)
-        Status->SetText(FText::FromString(D.Message));
+        Status->SetText(D.Message);
     FString Key = FString::FromInt(Page) + Search->GetText().ToString();
     for (const auto &Row : D.Destinations)
         Key += Row.Id.ToString() + Row.Name + FString::FromInt(Row.IconId) + FString::FromInt(Row.Available) +
@@ -304,18 +304,18 @@ void UTeleportLogisticsTravelWidget::Receive(const FTeleportLogisticsTravelDirec
     if (D.Destinations.IsEmpty())
         Rows->AddSlot().AutoHeight().Padding(20)[Caption(
             Search->GetText().IsEmpty()
-                ? TEXT("No other destinations. Build another Personnel Teleporter and connect it to power.")
-                : TEXT("No matching destinations. Clear the search to see every destination."))];
+                ? LOCTEXT("TravelNoOthers", "No other destinations. Build another Personnel Teleporter and connect it to power.")
+                : LOCTEXT("TravelNoMatch", "No matching destinations. Clear the search to see every destination."))];
     for (const auto &Row : D.Destinations)
     {
         auto Lines = SNew(SVerticalBox);
-        Lines->AddSlot().AutoHeight()[Caption(Row.Name, 16)];
+        Lines->AddSlot().AutoHeight()[Caption(FText::FromString(Row.Name), 16)];
         Lines->AddSlot().AutoHeight().Padding(
-            0, 4)[Caption(FString::Printf(TEXT("X %.0f   Y %.0f   Z %.0f  ·  %s"), Row.Location.X / 100,
-                                          Row.Location.Y / 100, Row.Location.Z / 100,
-                                          !Row.Powered    ? TEXT("Unpowered")
-                                          : Row.Available ? TEXT("Ready · click to travel")
-                                                          : TEXT("Cooldown")),
+            0, 4)[Caption(FText::Format(INVTEXT("X {0}   Y {1}   Z {2}  ·  {3}"), TeleportLogisticsNumber(Row.Location.X / 100),
+                                        TeleportLogisticsNumber(Row.Location.Y / 100), TeleportLogisticsNumber(Row.Location.Z / 100),
+                                        !Row.Powered    ? LOCTEXT("DestinationUnpowered", "Unpowered")
+                                        : Row.Available ? LOCTEXT("DestinationReady", "Ready · click to travel")
+                                                        : LOCTEXT("DestinationCooldown", "Cooldown")),
                           12)];
         auto RowBody = SNew(SHorizontalBox);
         RowBody->AddSlot()
@@ -341,13 +341,13 @@ void UTeleportLogisticsTravelWidget::Receive(const FTeleportLogisticsTravelDirec
                                 Selected = Id;
                                 Pending = true;
                                 PendingSince = FPlatformTime::Seconds();
-                                Status->SetText(FText::FromString(TEXT("Checking destination…")));
+                                Status->SetText(LOCTEXT("TravelChecking", "Checking destination…"));
                                 Remote->ServerTravel(Source, Id);
                                 return FReply::Handled();
                             })[RowBody]];
     }
 }
-void UTeleportLogisticsTravelWidget::Result(ATeleportLogisticsTravelHub *ResultSource, bool Success, const FString &Message)
+void UTeleportLogisticsTravelWidget::Result(ATeleportLogisticsTravelHub *ResultSource, bool Success, const FText &Message)
 {
     if (Closing || ResultSource != Source)
         return;
@@ -359,7 +359,7 @@ void UTeleportLogisticsTravelWidget::Result(ATeleportLogisticsTravelHub *ResultS
     }
     FeedbackUntil = FPlatformTime::Seconds() + 6;
     if (Status)
-        Status->SetText(FText::FromString(Message));
+        Status->SetText(Message);
 }
 FReply UTeleportLogisticsTravelWidget::Close()
 {
@@ -445,7 +445,7 @@ void UTeleportLogisticsTravelWidget::ToggleIcons()
     Selected.Invalidate();
     Search->SetText(FText::GetEmpty());
     Search->SetHintText(
-        FText::FromString(PickingIcons ? TEXT("Search sign icons…") : TEXT("Search destination names…")));
+        PickingIcons ? LOCTEXT("IconSearch", "Search sign icons…") : LOCTEXT("TravelSearch", "Search destination names…"));
     Rows->ClearChildren();
     if (PickingIcons)
         ShowIcons();
@@ -465,12 +465,12 @@ void UTeleportLogisticsTravelWidget::ShowIcons()
         0, 0, 0, 10)[SNew(SButton).ButtonStyle(&TravelButton()).OnClicked_Lambda([this] {
         ToggleIcons();
         return FReply::Handled();
-    })[Caption(TEXT("Back to destinations"))]];
+    })[Caption(LOCTEXT("IconBack", "Back to destinations"))]];
     auto *DB = AFGIconDatabaseSubsystem::Get(GetWorld());
     if (!DB || !DB->IsInitialized())
     {
         Rows->AddSlot()
-            .AutoHeight()[Caption(TEXT("Sign icons are still loading. Reopen the picker shortly."))];
+            .AutoHeight()[Caption(LOCTEXT("IconsLoading", "Sign icons are still loading. Reopen the picker shortly."))];
         return;
     }
     // Ordered once when the picker opens. The filter below preserves relative order, so
@@ -516,7 +516,7 @@ void UTeleportLogisticsTravelWidget::ShowIcons()
                                                     Remote->ServerSetIcon(Source, INDEX_NONE);
                                                     ToggleIcons();
                                                     return FReply::Handled();
-                                                })[Caption(TEXT("Use default Personnel Teleporter icon"))]];
+                                                })[Caption(LOCTEXT("IconDefault", "Use default Personnel Teleporter icon"))]];
     TSharedPtr<SHorizontalBox> Line;
     for (int32 N = 0; N < Shown; ++N)
     {
@@ -544,5 +544,7 @@ void UTeleportLogisticsTravelWidget::ShowIcons()
                               [this, Id = I.ID] { return IconBrush(Id); })]]]];
     }
     if (Icons.IsEmpty())
-        Rows->AddSlot().AutoHeight()[Caption(TEXT("No matching icons."))];
+        Rows->AddSlot().AutoHeight()[Caption(LOCTEXT("IconNoMatch", "No matching icons."))];
 }
+
+#undef LOCTEXT_NAMESPACE

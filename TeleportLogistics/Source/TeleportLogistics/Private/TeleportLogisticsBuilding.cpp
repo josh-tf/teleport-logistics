@@ -25,6 +25,8 @@
 #include "Misc/ScopeLock.h"
 #include "Net/UnrealNetwork.h"
 
+#define LOCTEXT_NAMESPACE "TeleportLogistics"
+
 ATeleportLogisticsBuilding::ATeleportLogisticsBuilding()
 {
     bReplicates = true;
@@ -214,11 +216,13 @@ void ATeleportLogisticsBuilding::OnUse_Implementation(AFGCharacterPlayer *Player
            *GetNameSafe(GetInteractWidgetClass()));
     Super::OnUse_Implementation(Player, State);
 }
-FString ATeleportLogisticsBuilding::LookAtDetail() const
+FText ATeleportLogisticsBuilding::LookAtDetail() const
 {
     // BeginPlay seeds Label from mDisplayName, which the panel header already
     // shows. Only a name the player actually chose is worth a line of its own.
-    return Label == mDisplayName.ToString() ? FString() : Label;
+    // A dedicated server seeds it in English, whatever this player's language.
+    const FString *Source = FTextInspector::GetSourceString(mDisplayName);
+    return Label == mDisplayName.ToString() || (Source && Label == *Source) ? FText() : FText::FromString(Label);
 }
 FText ATeleportLogisticsBuilding::GetLookAtDecription_Implementation(AFGCharacterPlayer *Player,
                                                          const FUseState &State) const
@@ -227,10 +231,10 @@ FText ATeleportLogisticsBuilding::GetLookAtDecription_Implementation(AFGCharacte
     // inline widget. That run only lays out correctly at the start of the block, so
     // our own lines follow it rather than precede it.
     const FText Prompt = Super::GetLookAtDecription_Implementation(Player, State);
-    const FString Detail = LookAtDetail();
+    const FText Detail = LookAtDetail();
     if (Detail.IsEmpty())
         return Prompt;
-    return FText::FromString(Prompt.ToString() + TEXT("\n") + Detail);
+    return FText::Format(INVTEXT("{0}\n{1}"), Prompt, Detail);
 }
 
 ATeleportLogisticsEndpoint::ATeleportLogisticsEndpoint()
@@ -454,17 +458,14 @@ void ATeleportLogisticsEndpoint::Serialize(FArchive &Ar)
     if (Ar.IsLoading())
         CargoCount = CountCargo();
 }
-FString ATeleportLogisticsEndpoint::LookAtDetail() const
+FText ATeleportLogisticsEndpoint::LookAtDetail() const
 {
-    FString Detail = Super::LookAtDetail();
+    const FText Name = Super::LookAtDetail();
     if (!UTeleportLogisticsConfig::ShowRouteInLookAt(this))
-        return Detail;
-    if (!Detail.IsEmpty())
-        Detail += TEXT("\n");
-    Detail += TEXT("Route: ") + (RoutePath.IsEmpty() ? FString(TEXT("unassigned")) : RoutePath);
-    if (!Enabled)
-        Detail += TEXT(" (disabled)");
-    return Detail;
+        return Name;
+    const FText Path = RoutePath.IsEmpty() ? LOCTEXT("LookAtUnassigned", "unassigned") : RoutePath;
+    const FText Route = FText::Format(Enabled ? LOCTEXT("LookAtRoute", "Route: {0}") : LOCTEXT("LookAtRouteDisabled", "Route: {0} (disabled)"), Path);
+    return Name.IsEmpty() ? Route : FText::Format(INVTEXT("{0}\n{1}"), Name, Route);
 }
 void ATeleportLogisticsEndpoint::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
 {
@@ -504,19 +505,19 @@ void ATeleportLogisticsEndpoint::LogStats(float Dt)
         if (Medium == ETeleportLogisticsMedium::Fluid)
         {
             UE_LOG(LogTeleportLogistics, Log, TEXT("Throughput %s [%s] fluid %s: %.0f m3/min at %.0f fps, buffer %.1f m3"),
-                   *Label, *RoutePath, Input ? TEXT("in") : TEXT("out"), Stats.Moved / 1000.f * PerMin, Fps,
+                   *Label, *RoutePath.ToString(), Input ? TEXT("in") : TEXT("out"), Stats.Moved / 1000.f * PerMin, Fps,
                    Held / 1000.f);
         }
         else if (Input)
         {
             UE_LOG(LogTeleportLogistics, Log,
                    TEXT("Throughput %s [%s] item in: %.0f/min at %.0f fps, buffer %d/%d"),
-                   *Label, *RoutePath, Stats.Moved * PerMin, Fps, Held, Capacity());
+                   *Label, *RoutePath.ToString(), Stats.Moved * PerMin, Fps, Held, Capacity());
         }
         else
         {
             UE_LOG(LogTeleportLogistics, Log, TEXT("Throughput %s [%s] item out: %.0f/min at %.0f fps, buffer %d/%d"),
-                   *Label, *RoutePath, Grabs * PerMin, Fps, Held, Capacity());
+                   *Label, *RoutePath.ToString(), Grabs * PerMin, Fps, Held, Capacity());
         }
     }
     Stats = {};
@@ -995,3 +996,5 @@ void ATeleportLogisticsBuilding::Dismantle_Implementation()
     if(HasAuthority())if(auto* Network=ATeleportLogisticsSubsystem::Get(GetWorld()))Network->Unregister(this,true);
     RemoveAsRepresentation();Super::Dismantle_Implementation();
 }
+
+#undef LOCTEXT_NAMESPACE

@@ -7,25 +7,27 @@
 #include "Net/UnrealNetwork.h"
 #include "Misc/ScopeLock.h"
 
+#define LOCTEXT_NAMESPACE "TeleportLogistics"
+
 void UTeleportLogisticsRemoteCall::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(UTeleportLogisticsRemoteCall, Registered);
 }
-FString UTeleportLogisticsRemoteCall::ContextError(ATeleportLogisticsBuilding *Context) const
+FText UTeleportLogisticsRemoteCall::ContextError(ATeleportLogisticsBuilding *Context) const
 {
     if (!IsValid(Context))
-        return TEXT("Waiting for the placed teleporter to reach the server…");
+        return LOCTEXT("WaitPlaced", "Waiting for the placed teleporter to reach the server…");
     const auto *Controller = GetOwnerPlayerController();
     const auto *Player = GetOwnerPlayerCharacter();
     if (!Player && Controller)
         Player = Cast<AFGCharacterPlayer>(Controller->GetPawn());
     if (!Player)
-        return TEXT("Waiting for the player connection…");
+        return LOCTEXT("WaitPlayer", "Waiting for the player connection…");
     if (!Context->HasAuthority() || Context->GetWorld() != Player->GetWorld())
-        return TEXT("Waiting for the server's teleporter instance…");
+        return LOCTEXT("WaitInstance", "Waiting for the server's teleporter instance…");
     if (Context->IsAboutToBeDismantled() || Context->GetIsDismantled())
-        return TEXT("This teleporter is being dismantled. Close this window.");
+        return LOCTEXT("DismantledClose", "This teleporter is being dismantled. Close this window.");
     // Match reach to the visible building, not its placement pivot. Creative
     // camera/extended native use distance must not be mistaken for a bad RCO.
     const FBox Bounds = Context->GetComponentsBoundingBox(true);
@@ -34,8 +36,8 @@ FString UTeleportLogisticsRemoteCall::ContextError(ATeleportLogisticsBuilding *C
         : FVector::DistSquared(Position, Context->GetActorLocation());
     const double Reach = FMath::Max(1500.0, double(Player->GetUseDistance()) + 300.0);
     if (Position.ContainsNaN() || !FMath::IsFinite(DistanceSquared) || DistanceSquared > FMath::Square(Reach))
-        return TEXT("Outside interaction range. Move closer to the teleporter building.");
-    return FString();
+        return LOCTEXT("OutOfRange", "Outside interaction range. Move closer to the teleporter building.");
+    return FText();
 }
 bool UTeleportLogisticsRemoteCall::RateLimit(bool Mutation)
 {
@@ -54,7 +56,7 @@ bool UTeleportLogisticsRemoteCall::WriteAllowed(ATeleportLogisticsBuilding *Cont
         return true;
     // Dropped silently, the window waited out its 8 s confirmation timeout and then
     // reported an error for what was only a quick second click.
-    Result(Context, TEXT("Too many changes at once. Try again."), false);
+    Result(Context, LOCTEXT("TooManyChanges", "Too many changes at once. Try again."), false);
     return false;
 }
 bool UTeleportLogisticsRemoteCall::ServerSnapshot_Validate(ATeleportLogisticsBuilding *, FGuid, FGuid, int32 Page, uint32)
@@ -70,11 +72,11 @@ void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogist
     S.Context = IsValid(Context) ? Context->TeleporterId : FGuid();
     S.RequestId = RequestId;
     S.ContextActor = Context;
-    const FString Error = ContextError(Context);
+    const FText Error = ContextError(Context);
     if (!Error.IsEmpty())
     {
         S.Message = Error;
-        UE_LOG(LogTeleportLogistics, Verbose, TEXT("TeleportLogistics snapshot rejected for %s: %s"), *GetNameSafe(Context), *Error);
+        UE_LOG(LogTeleportLogistics, Verbose, TEXT("TeleportLogistics snapshot rejected for %s: %s"), *GetNameSafe(Context), *Error.ToString());
         ClientSnapshot(S);
         return;
     }
@@ -107,8 +109,8 @@ void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogist
             {
                 S.Endpoints.Reset();
                 S.TotalEndpoints = 0;
-                S.Message = TEXT("Connect power to unlock the directory and route controls. Transport "
-                                 "continues without hub power.");
+                S.Message = LOCTEXT("HubNeedsPower",
+                "Connect power to unlock the directory and route controls. Transport continues without hub power.");
             }
         }
         else
@@ -124,7 +126,7 @@ void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogist
         }
     }
     else
-        S.Message = TEXT("teleporter network is still loading.");
+        S.Message = LOCTEXT("NetworkLoading", "Teleporter network is still loading.");
     S.Context = IsValid(Context) ? Context->TeleporterId : FGuid();
     S.RequestId = RequestId;
     S.ContextActor = Context;
@@ -143,8 +145,8 @@ void UTeleportLogisticsRemoteCall::ServerConfigure_Implementation(ATeleportLogis
     if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        const FString Message = Network->Configure(E, Channel, Route, Label);
-        Result(E, Message, Message == TeleportLogisticsResult::EndpointSaved);
+        const FText Message = Network->Configure(E, Channel, Route, Label);
+        Result(E, Message, Message.EqualTo(TeleportLogisticsResult::EndpointSaved));
     }
 }
 bool UTeleportLogisticsRemoteCall::ServerToggle_Validate(ATeleportLogisticsEndpoint *)
@@ -161,7 +163,7 @@ void UTeleportLogisticsRemoteCall::ServerToggle_Implementation(ATeleportLogistic
     E->ForceNetUpdate();
     if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
         Network->InvalidateMap();
-    Result(E, E->Enabled ? TEXT("Endpoint enabled.") : TEXT("Endpoint disabled. Contents are retained."),
+    Result(E, E->Enabled ? LOCTEXT("EndpointEnabled", "Endpoint enabled.") : LOCTEXT("EndpointDisabled", "Endpoint disabled. Contents are retained."),
            true);
 }
 bool UTeleportLogisticsRemoteCall::ServerFlushFluid_Validate(ATeleportLogisticsEndpoint *)
@@ -243,8 +245,8 @@ void UTeleportLogisticsRemoteCall::ServerRenameHub_Implementation(ATeleportLogis
     if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        const FString Message = Network->RenameHub(Hub, Name);
-        Result(Hub, Message, Message == TeleportLogisticsResult::HubRenamed);
+        const FText Message = Network->RenameHub(Hub, Name);
+        Result(Hub, Message, Message.EqualTo(TeleportLogisticsResult::HubRenamed));
     }
 }
 bool UTeleportLogisticsRemoteCall::ServerControl_Validate(ATeleportLogisticsHub *, FGuid, const FString &Action, const FString &Name)
@@ -261,13 +263,12 @@ void UTeleportLogisticsRemoteCall::ServerControl_Implementation(ATeleportLogisti
     if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        const FString Message = Network->Control(Hub, Route, Action, Name);
+        const FText Message = Network->Control(Hub, Route, Action, Name);
         const bool Success =
-            Message == TeleportLogisticsResult::RoutePaused || Message == TeleportLogisticsResult::RouteResumed ||
-            Message == TeleportLogisticsResult::RouteRenamed ||
-            Message ==
-                TeleportLogisticsResult::FluidReset ||
-            Message == TeleportLogisticsResult::RouteRemoved;
+            Message.EqualTo(TeleportLogisticsResult::RoutePaused) || Message.EqualTo(TeleportLogisticsResult::RouteResumed) ||
+            Message.EqualTo(TeleportLogisticsResult::RouteRenamed) ||
+            Message.EqualTo(TeleportLogisticsResult::FluidReset) ||
+            Message.EqualTo(TeleportLogisticsResult::RouteRemoved);
         Result(Hub, Message, Success);
     }
 }
@@ -276,7 +277,7 @@ void UTeleportLogisticsRemoteCall::ClientSnapshot_Implementation(const FTeleport
     OnSnapshot.Broadcast(Snapshot);
 }
 
-void UTeleportLogisticsRemoteCall::Result(ATeleportLogisticsBuilding *Context, const FString &Message, bool Succeeded)
+void UTeleportLogisticsRemoteCall::Result(ATeleportLogisticsBuilding *Context, const FText &Message, bool Succeeded)
 {
     MessageContext = Context->TeleporterId;
     LastMessage = Message;
@@ -299,10 +300,12 @@ void UTeleportLogisticsRemoteCall::ServerPasteRoute_Implementation(ATeleportLogi
     const auto *Source = Network->Routes.FindByPredicate([Route](const FTeleportLogisticsRoute &R) { return R.Id == Route; });
     if (!Source || Source->Medium != Endpoint->Medium)
     {
-        Result(Endpoint, TEXT("Copied route is unavailable or uses a different transport type."), false);
+        Result(Endpoint, LOCTEXT("PasteUnavailable", "Copied route is unavailable or uses a different transport type."), false);
         return;
     }
-    const FString Error = Network->Configure(Endpoint, Source->Channel, Source->Name, Endpoint->Label);
-    Result(Endpoint, Error == TeleportLogisticsResult::EndpointSaved ? TEXT("Route settings pasted.") : Error,
-           Error == TeleportLogisticsResult::EndpointSaved);
+    const FText Error = Network->Configure(Endpoint, Source->Channel, Source->Name, Endpoint->Label);
+    Result(Endpoint, Error.EqualTo(TeleportLogisticsResult::EndpointSaved) ? LOCTEXT("RoutePasted", "Route settings pasted.") : Error,
+           Error.EqualTo(TeleportLogisticsResult::EndpointSaved));
 }
+
+#undef LOCTEXT_NAMESPACE

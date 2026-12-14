@@ -55,7 +55,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     virtual FText GetLookAtDecription_Implementation(AFGCharacterPlayer *Player,
                                                      const FUseState &State) const override;
     // Appended above the stock use prompt in the look-at panel.
-    virtual FString LookAtDetail() const;
+    virtual FText LookAtDetail() const;
     virtual bool AddAsRepresentation() override;
     virtual bool UpdateRepresentation() override;
     virtual bool RemoveAsRepresentation() override;
@@ -78,7 +78,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     }
     virtual FText GetActorRepresentationText() override
     {
-        return FText::FromString(MapLabel.IsEmpty() ? Label : MapLabel);
+        return MapLabel.IsEmpty() ? FText::FromString(Label) : MapLabel;
     }
     virtual FLinearColor GetActorRepresentationColor() override
     {
@@ -98,7 +98,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     }
     // Server cache; the representation manager replicates text independently of actor relevancy.
     UPROPERTY(Transient)
-    FString MapLabel;
+    FText MapLabel;
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> MapIcon;
     // Persistent asset references replicate with the native representation, even
@@ -184,7 +184,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     virtual void GetDismantleRefund_Implementation(TArray<FInventoryStack> &Refund,
                                                    bool NoBuildCost) const override;
     virtual bool CanDismantle_Implementation() const override;
-    virtual FString LookAtDetail() const override;
+    virtual FText LookAtDetail() const override;
     UPROPERTY(SaveGame, Replicated)
     FGuid RouteId;
     UPROPERTY(SaveGame, Replicated)
@@ -192,7 +192,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     // Channel and route names resolved server-side in RefreshMap. Replicated because the
     // look-at panel is built on the client and cannot wait for a snapshot round trip.
     UPROPERTY(Replicated)
-    FString RoutePath;
+    FText RoutePath;
     UPROPERTY(EditDefaultsOnly)
     ETeleportLogisticsMedium Medium = ETeleportLogisticsMedium::Items;
     UPROPERTY(EditDefaultsOnly)

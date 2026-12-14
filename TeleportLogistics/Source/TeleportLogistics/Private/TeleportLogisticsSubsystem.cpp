@@ -6,6 +6,8 @@
 #include "TeleportLogisticsLog.h"
 #include "Buildables/FGBuildableBlueprintDesigner.h"
 
+#define LOCTEXT_NAMESPACE "TeleportLogistics"
+
 namespace
 {
 // The hubs that share a Blueprint Designer with Member. Designer contents are not in the
@@ -40,6 +42,19 @@ FTeleportLogisticsRoute *DesignRoute(const ATeleportLogisticsBuilding *Member, F
             return Route;
         }
     return nullptr;
+}
+// Names are the players' own; only the words around them are translated.
+FText ChannelText(const FTeleportLogisticsChannel *Channel)
+{
+    return Channel ? FText::FromString(Channel->Name) : LOCTEXT("DefaultChannel", "Default");
+}
+FText RoutePathText(const FText &Channel, const FString &Route)
+{
+    return FText::Format(INVTEXT("{0} / {1}"), Channel, FText::FromString(Route));
+}
+bool SameText(const FText &A, const FText &B)
+{
+    return A.ToString().Equals(B.ToString(), ESearchCase::CaseSensitive);
 }
 FString DesignChannelName(const ATeleportLogisticsHub *Hub)
 {
@@ -204,17 +219,17 @@ void ATeleportLogisticsSubsystem::RefreshDesignPaths(const ATeleportLogisticsBui
     const auto *Network = Member ? Get(Member->GetWorld()) : nullptr;
     for (auto *E : DesignEndpoints(Member))
     {
-        FString Path;
+        FText Path;
         ATeleportLogisticsHub *Owner = nullptr;
         if (const auto *Route = DesignRoute(Member, E->RouteId, &Owner))
-            Path = DesignChannelName(Owner) + TEXT(" / ") + Route->Name;
+            Path = RoutePathText(FText::FromString(DesignChannelName(Owner)), Route->Name);
         else if (const auto *Live = Network ? Network->Routes.FindByPredicate([E](const auto &R) { return R.Id == E->RouteId; })
                                             : nullptr)
         {
             const auto *Channel = Network->Channels.FindByPredicate([Live](const auto &C) { return C.Id == Live->Channel; });
-            Path = (Channel ? Channel->Name : FString(TEXT("Default"))) + TEXT(" / ") + Live->Name;
+            Path = RoutePathText(ChannelText(Channel), Live->Name);
         }
-        if (E->RoutePath != Path)
+        if (!SameText(E->RoutePath, Path))
         {
             E->RoutePath = Path;
             E->ForceNetUpdate();
@@ -328,41 +343,43 @@ void ATeleportLogisticsSubsystem::RefreshMap()
                 Hub->ChannelInUse = !Hub->ChannelInUse;
                 Hub->ForceNetUpdate();
             }
-            FString Path = TEXT("Teleporter Hub");
+            FText Text;
             if (auto *Endpoint = Cast<ATeleportLogisticsEndpoint>(Building))
             {
-                Path = TEXT("Unassigned");
-                FString RoutePath;
+                FText RoutePath;
                 if (const int32 *RouteIndex = RouteIndices.Find(Endpoint->RouteId))
                 {
                     const auto &Route = Routes[*RouteIndex];
                     const int32 *ChannelIndex = ChannelIndices.Find(Route.Channel);
-                    Path = (ChannelIndex ? Channels[*ChannelIndex].Name : TEXT("Default")) + TEXT(" / ") +
-                           Route.Name;
-                    if (Route.Paused)
-                        Path += TEXT(" [PAUSED]");
-                    // The look-at panel shows this without the medium and direction suffixes,
+                    // The look-at panel shows this without the medium and direction,
                     // which the building's own name already carries.
-                    RoutePath = Path;
+                    RoutePath = RoutePathText(ChannelText(ChannelIndex ? &Channels[*ChannelIndex] : nullptr), Route.Name);
+                    if (Route.Paused)
+                        RoutePath = FText::Format(LOCTEXT("PathPaused", "{0} [PAUSED]"), RoutePath);
                 }
+                const bool Items = Endpoint->Medium == ETeleportLogisticsMedium::Items;
+                const FText Kind = Items ? (Endpoint->Input ? LOCTEXT("MapItemsInput", "Items Input") : LOCTEXT("MapItemsOutput", "Items Output"))
+                                         : (Endpoint->Input ? LOCTEXT("MapFluidInput", "Fluid Input") : LOCTEXT("MapFluidOutput", "Fluid Output"));
+                Text = FText::Format(Endpoint->Enabled ? INVTEXT("{0} / {1} / {2}") : LOCTEXT("MapDisabled", "{0} / {1} [DISABLED] / {2}"),
+                                     RoutePath.IsEmpty() ? LOCTEXT("Unassigned", "Unassigned") : RoutePath, Kind,
+                                     FText::FromString(Building->Label));
                 // Replicated, and a rename or pause reaches here without anything else waking the endpoint.
-                if (RoutePath != Endpoint->RoutePath)
+                if (!SameText(RoutePath, Endpoint->RoutePath))
                 {
                     Endpoint->FlushNetDormancy();
                     Endpoint->RoutePath = MoveTemp(RoutePath);
                     Endpoint->ForceNetUpdate();
                 }
-                Path += Endpoint->Medium == ETeleportLogisticsMedium::Items ? TEXT(" / Items") : TEXT(" / Fluid");
-                Path += Endpoint->Input ? TEXT(" Input") : TEXT(" Output");
             }
-            else if (const int32 *ChannelIndex = ChannelIndices.Find(Building->TeleporterId))
-                Path += TEXT(" / ") + Channels[*ChannelIndex].Name;
-            if (const auto *Endpoint = Cast<ATeleportLogisticsEndpoint>(Building); Endpoint && !Endpoint->Enabled)
-                Path += TEXT(" [DISABLED]");
-            FString Text = Cast<ATeleportLogisticsEndpoint>(Building) ? Path + TEXT(" / ") + Building->Label : Path;
+            else
+            {
+                Text = LOCTEXT("TitleHub", "Teleporter Hub");
+                if (const int32 *ChannelIndex = ChannelIndices.Find(Building->TeleporterId))
+                    Text = RoutePathText(Text, Channels[*ChannelIndex].Name);
+            }
             // Only markers whose text changed. Every placement, toggle and rename marks
             // the map, and updating every marker for each one cost a pass over the network.
-            if (Text == Building->MapLabel && Building->HasRepresentation())
+            if (SameText(Text, Building->MapLabel) && Building->HasRepresentation())
                 continue;
             Building->MapLabel = MoveTemp(Text);
             Pending.Add(Building);
@@ -374,7 +391,7 @@ void ATeleportLogisticsSubsystem::RefreshMap()
             if (!Building->UpdateRepresentation())
             {
                 // Cleared so the next pass retries this marker.
-                Building->MapLabel.Reset();
+                Building->MapLabel = FText::GetEmpty();
                 MapDirty = true;
                 MapRetryAt = GetWorld()->GetTimeSeconds() + 1.0;
             }
@@ -499,23 +516,23 @@ bool ATeleportLogisticsSubsystem::ChannelEmpty(FGuid Channel) const
                 return false;
     return true;
 }
-FString ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FGuid Channel, const FString &Name,
+FText ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FGuid Channel, const FString &Name,
                                    const FString &Label)
 {
     if (!E || !ValidName(Name) || !ValidName(Label))
-        return TEXT("Use names of 1–64 characters without leading/trailing spaces.");
+        return LOCTEXT("BadName", "Use names of 1–64 characters without leading/trailing spaces.");
     if (E->IoInFlight)
-        return TEXT("Endpoint is transferring. Disable it, then change its route.");
+        return LOCTEXT("EndpointTransferring", "Endpoint is transferring. Disable it, then change its route.");
     // A hub in the same designer keeps its routes on itself until the blueprint is placed.
     if (auto *Hub = E->IsBuildableInsideBlueprintDesigner() ? DesignHub(E, Channel) : nullptr)
     {
         auto *Route = Hub->DesignRoutes.FindByPredicate([&](const auto &R) { return R.Name.Equals(Name, ESearchCase::IgnoreCase); });
         if (Route && Route->Medium != E->Medium)
-            return TEXT("That name belongs to a different transport type. Choose another route.");
+            return LOCTEXT("NameOtherType", "That name belongs to a different transport type. Choose another route.");
         if (!Route)
         {
             if (Hub->DesignRoutes.Num() >= 256)
-                return TEXT("Up to 256 routes are supported. Remove unused routes at a hub.");
+                return LOCTEXT("RouteLimit", "Up to 256 routes are supported. Remove unused routes at a hub.");
             FTeleportLogisticsRoute New;
             New.Id = FGuid::NewGuid();
             New.Channel = Hub->TeleporterId;
@@ -531,17 +548,17 @@ FString ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FG
         return TeleportLogisticsResult::EndpointSaved;
     }
     if (Channel.IsValid() && !Channels.ContainsByPredicate([&](const auto &C) { return C.Id == Channel; }))
-        return TEXT("Channel no longer exists.");
+        return LOCTEXT("ChannelGone", "Channel no longer exists.");
     FTeleportLogisticsRoute *Route = Routes.FindByPredicate(
         [&](const auto &R) { return R.Channel == Channel && R.Name.Equals(Name, ESearchCase::IgnoreCase); });
     if (Route && Route->Medium != E->Medium)
-        return TEXT("That name belongs to a different transport type. Choose another route.");
+        return LOCTEXT("NameOtherType", "That name belongs to a different transport type. Choose another route.");
     if ((!Route || Route->Id != E->RouteId) && !E->Cargo.IsEmpty())
-        return TEXT("Drain the endpoint before changing its route.");
+        return LOCTEXT("DrainFirst", "Drain the endpoint before changing its route.");
     if (!Route)
     {
         if (Routes.Num() >= 256)
-            return TEXT("Up to 256 routes are supported. Remove unused routes at a hub.");
+            return LOCTEXT("RouteLimit", "Up to 256 routes are supported. Remove unused routes at a hub.");
         FTeleportLogisticsRoute New;
         New.Id = FGuid::NewGuid();
         New.Channel = Channel;
@@ -562,17 +579,17 @@ FString ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FG
     MapDirty = true;
     return TeleportLogisticsResult::EndpointSaved;
 }
-FString ATeleportLogisticsSubsystem::RenameHub(ATeleportLogisticsHub *Hub, const FString &Name)
+FText ATeleportLogisticsSubsystem::RenameHub(ATeleportLogisticsHub *Hub, const FString &Name)
 {
     // Designers have no power, and the name only matters once the blueprint is placed,
     // where a clash is resolved with a number.
     if (Hub && Hub->IsBuildableInsideBlueprintDesigner())
     {
         if (!ValidName(Name) || Name.Equals(TEXT("Default"), ESearchCase::IgnoreCase))
-            return TEXT("Choose a unique hub name (1–64 characters).");
+            return LOCTEXT("BadHubName", "Choose a unique hub name (1–64 characters).");
         if (DesignHubs(Hub).ContainsByPredicate(
                 [&](const auto *Other) { return Other != Hub && Other->DesignChannel.Equals(Name, ESearchCase::IgnoreCase); }))
-            return TEXT("That hub name is already used.");
+            return LOCTEXT("HubNameUsed", "That hub name is already used.");
         Hub->FlushNetDormancy();
         Hub->DesignChannel = Name;
         Hub->Label = Name;
@@ -581,16 +598,16 @@ FString ATeleportLogisticsSubsystem::RenameHub(ATeleportLogisticsHub *Hub, const
         return TeleportLogisticsResult::HubRenamed;
     }
     if (!Hub || !Hub->ControlPowered())
-        return TEXT("Power the hub to use its management controls.");
+        return LOCTEXT("PowerHubControls", "Power the hub to use its management controls.");
     if (!ValidName(Name) || Name.Equals(TEXT("Default"), ESearchCase::IgnoreCase))
-        return TEXT("Choose a unique hub name (1–64 characters).");
+        return LOCTEXT("BadHubName", "Choose a unique hub name (1–64 characters).");
     if (Channels.ContainsByPredicate([&](const auto &C) {
             return C.Id != Hub->TeleporterId && C.Name.Equals(Name, ESearchCase::IgnoreCase);
         }))
-        return TEXT("That hub name is already used.");
+        return LOCTEXT("HubNameUsed", "That hub name is already used.");
     auto *Channel = Channels.FindByPredicate([&](const auto &C) { return C.Id == Hub->TeleporterId; });
     if (!Channel)
-        return TEXT("Hub is still registering. Try again.");
+        return LOCTEXT("HubRegistering", "Hub is still registering. Try again.");
     Channel->Name = Name;
     MapDirty = true;
     Hub->FlushNetDormancy();
@@ -598,13 +615,13 @@ FString ATeleportLogisticsSubsystem::RenameHub(ATeleportLogisticsHub *Hub, const
     Hub->ForceNetUpdate();
     return TeleportLogisticsResult::HubRenamed;
 }
-FString ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid Id, const FString &Action, const FString &Name)
+FText ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid Id, const FString &Action, const FString &Name)
 {
     if (Hub && Hub->IsBuildableInsideBlueprintDesigner())
     {
         auto *R = Hub->DesignRoutes.FindByPredicate([&](const auto &Route) { return Route.Id == Id; });
         if (!R)
-            return TEXT("Default routes are managed from a hub in the world, not in a blueprint.");
+            return LOCTEXT("DefaultRoutesInWorld", "Default routes are managed from a hub in the world, not in a blueprint.");
         if (Action == TEXT("pause"))
         {
             Hub->FlushNetDormancy(); // Not replicated, but the snapshot reads it.
@@ -614,10 +631,10 @@ FString ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid I
         if (Action == TEXT("rename"))
         {
             if (!ValidName(Name))
-                return TEXT("Enter a valid route name.");
+                return LOCTEXT("BadRouteName", "Enter a valid route name.");
             if (Hub->DesignRoutes.ContainsByPredicate(
                     [&](const auto &Other) { return Other.Id != R->Id && Other.Name.Equals(Name, ESearchCase::IgnoreCase); }))
-                return TEXT("Route name is already used.");
+                return LOCTEXT("RouteNameUsed", "Route name is already used.");
             R->Name = Name;
             RefreshDesignPaths(Hub);
             return TeleportLogisticsResult::RouteRenamed;
@@ -630,34 +647,34 @@ FString ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid I
         if (Action == TEXT("delete"))
         {
             if (DesignEndpoints(Hub).ContainsByPredicate([Id](const auto *E) { return E->RouteId == Id; }))
-                return TEXT("Move or dismantle attached endpoints before deleting a route.");
+                return LOCTEXT("RouteHasEndpoints", "Move or dismantle attached endpoints before deleting a route.");
             Hub->DesignRoutes.RemoveAll([Id](const auto &Other) { return Other.Id == Id; });
             return TeleportLogisticsResult::RouteRemoved;
         }
-        return TEXT("Unknown action.");
+        return LOCTEXT("UnknownAction", "Unknown action.");
     }
     if (!Hub || !Hub->ControlPowered())
-        return TEXT("Power the hub to manage routes.");
+        return LOCTEXT("PowerHubRoutes", "Power the hub to manage routes.");
     auto *R = Routes.FindByPredicate([&](const auto &Route) {
         return Route.Id == Id && (Route.Channel == Hub->TeleporterId || !Route.Channel.IsValid());
     });
     if (!R)
-        return TEXT("Select a route belonging to this hub or Default.");
+        return LOCTEXT("SelectOwnRoute", "Select a route belonging to this hub or Default.");
     if (Action == TEXT("pause"))
     {
         R->Paused = !R->Paused;
         MapDirty = true;
-        return R->Paused ? TEXT("Route paused; output buffers can drain.") : TEXT("Route resumed.");
+        return R->Paused ? TeleportLogisticsResult::RoutePaused : TeleportLogisticsResult::RouteResumed;
     }
     if (Action == TEXT("rename"))
     {
         if (!ValidName(Name))
-            return TEXT("Enter a valid route name.");
+            return LOCTEXT("BadRouteName", "Enter a valid route name.");
         if (Routes.ContainsByPredicate([&](const auto &Other) {
                 return Other.Id != R->Id && Other.Channel == R->Channel &&
                        Other.Name.Equals(Name, ESearchCase::IgnoreCase);
             }))
-            return TEXT("Route name is already used.");
+            return LOCTEXT("RouteNameUsed", "Route name is already used.");
         R->Name = Name;
         MapDirty = true;
         return TeleportLogisticsResult::RouteRenamed;
@@ -665,11 +682,11 @@ FString ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid I
     if (Action == TEXT("reset-fluid"))
     {
         if (R->Medium != ETeleportLogisticsMedium::Fluid)
-            return TEXT("Only fluid routes can reset their fluid type.");
+            return LOCTEXT("OnlyFluidReset", "Only fluid routes can reset their fluid type.");
         for (const auto &P : Buildings)
             if (auto *E = Cast<ATeleportLogisticsEndpoint>(P.Value.Get()))
                 if (E->RouteId == Id && (E->Enabled || !E->Cargo.IsEmpty() || E->IoInFlight))
-                    return TEXT("Disable and drain every endpoint before resetting the fluid type.");
+                    return LOCTEXT("DrainBeforeReset", "Disable and drain every endpoint before resetting the fluid type.");
         R->Fluid = nullptr;
         return TeleportLogisticsResult::FluidReset;
     }
@@ -678,13 +695,13 @@ FString ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid I
         for (const auto &P : Buildings)
             if (auto *E = Cast<ATeleportLogisticsEndpoint>(P.Value.Get()))
                 if (E->RouteId == Id)
-                    return TEXT("Move or dismantle attached endpoints before deleting a route.");
+                    return LOCTEXT("RouteHasEndpoints", "Move or dismantle attached endpoints before deleting a route.");
         Routes.RemoveAll([&](const auto &Other) { return Other.Id == Id; });
         Dirty = true;
         MapDirty = true;
         return TeleportLogisticsResult::RouteRemoved;
     }
-    return TEXT("Unknown action.");
+    return LOCTEXT("UnknownAction", "Unknown action.");
 }
 FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::Snapshot(const ATeleportLogisticsBuilding *Context, FGuid Channel,
                                                                   FGuid Route, int32 Page) const
@@ -756,8 +773,8 @@ FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::Snapshot(const ATeleport
     for (int32 I = S.Page * 64; I < FMath::Min(All.Num(), (S.Page + 1) * 64); ++I)
         S.Endpoints.Add(All[I]);
     // Default is synthetic, so the count reports the hubs that exist.
-    S.Message = FString::Printf(TEXT("Network online · %d channels · %d routes"), S.Channels.Num() - 1,
-                                Routes.Num());
+    S.Message = FText::Format(LOCTEXT("NetworkOnline", "Network online · {0} channels · {1} routes"), S.Channels.Num() - 1,
+                              Routes.Num());
     return Context && Context->IsBuildableInsideBlueprintDesigner() ? DesignSnapshot(Context, Channel, Route, MoveTemp(S)) : S;
 }
 FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::DesignSnapshot(const ATeleportLogisticsBuilding *Context, FGuid Channel,
@@ -812,7 +829,9 @@ FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::DesignSnapshot(const ATe
         S.TotalEndpoints = S.Endpoints.Num();
         S.Page = 0;
     }
-    S.Message = TEXT("Blueprint design. Hub names and routes set here are copied with the blueprint, and each "
-                     "placed copy gets a channel of its own.");
+    S.Message = LOCTEXT("BlueprintDesign",
+                "Blueprint design. Hub names and routes set here are copied with the blueprint, and each placed copy gets a channel of its own.");
     return S;
 }
+
+#undef LOCTEXT_NAMESPACE

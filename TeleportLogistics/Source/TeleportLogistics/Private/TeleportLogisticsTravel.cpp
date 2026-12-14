@@ -23,6 +23,8 @@
 #include "EngineUtils.h"
 #include "Net/UnrealNetwork.h"
 
+#define LOCTEXT_NAMESPACE "TeleportLogistics"
+
 TMap<FGuid, TWeakObjectPtr<ATeleportLogisticsTravelHub>> &ATeleportLogisticsTravelHub::Live()
 {
     // Function-local so there is no static initialisation order to reason about.
@@ -253,15 +255,15 @@ void UTeleportLogisticsTravelRemote::GetLifetimeReplicatedProps(TArray<FLifetime
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(UTeleportLogisticsTravelRemote, Registered);
 }
-FString UTeleportLogisticsTravelRemote::CheckSource(ATeleportLogisticsTravelHub *Source) const
+FText UTeleportLogisticsTravelRemote::CheckSource(ATeleportLogisticsTravelHub *Source) const
 {
     auto *Player = GetOwnerPlayerCharacter();
     if (!IsValid(Source) || !Player || !Source->HasAuthority() || Source->GetWorld() != Player->GetWorld())
-        return TEXT("Waiting for the teleporter and player to reach the server.");
+        return LOCTEXT("TravelWait", "Waiting for the teleporter and player to reach the server.");
     if (Player->GetHealthComponent() && Player->GetHealthComponent()->IsDead())
-        return TEXT("Cannot travel while dead.");
+        return LOCTEXT("TravelDead", "Cannot travel while dead.");
     if (Source->GetIsDismantled() || Source->IsAboutToBeDismantled())
-        return TEXT("This teleporter is being dismantled.");
+        return LOCTEXT("TravelDismantled", "This teleporter is being dismantled.");
     // Same reach as the logistics windows. The old 5 m check against the raw
     // bounds refused renames and directory reads while standing at the teleporter.
     const FBox Bounds = Source->GetComponentsBoundingBox(true);
@@ -270,7 +272,7 @@ FString UTeleportLogisticsTravelRemote::CheckSource(ATeleportLogisticsTravelHub 
         : FVector::DistSquared(Position, Source->GetActorLocation());
     if (Position.ContainsNaN() || !FMath::IsFinite(DistanceSquared) ||
         DistanceSquared > FMath::Square(FMath::Max(1500.0, double(Player->GetUseDistance()) + 300.0)))
-        return TEXT("Move closer to the Personnel Teleporter.");
+        return LOCTEXT("TravelOutOfRange", "Move closer to the Personnel Teleporter.");
     return {};
 }
 bool UTeleportLogisticsTravelRemote::ServerDirectory_Validate(ATeleportLogisticsTravelHub *, const FString &Search, int32 Page,
@@ -323,8 +325,8 @@ void UTeleportLogisticsTravelRemote::ServerDirectory_Implementation(ATeleportLog
     D.Page = FMath::Min(Page, FMath::Max(0, (D.Total - 1) / 32));
     for (int32 I = D.Page * 32; I < FMath::Min(D.Total, (D.Page + 1) * 32); ++I)
         D.Destinations.Add(All[I]);
-    D.Message = D.Powered ? TEXT("Click a ready destination to travel. Both teleporters require 50 MW.")
-                          : TEXT("Connect power to this teleporter to travel.");
+    D.Message = D.Powered ? LOCTEXT("TravelPick", "Click a ready destination to travel. Both teleporters require 50 MW.")
+                          : LOCTEXT("TravelNeedsPower", "Connect power to this teleporter to travel.");
     ClientDirectory(D);
 }
 bool UTeleportLogisticsTravelRemote::ServerRename_Validate(ATeleportLogisticsTravelHub *, const FString &Name)
@@ -333,23 +335,23 @@ bool UTeleportLogisticsTravelRemote::ServerRename_Validate(ATeleportLogisticsTra
 }
 void UTeleportLogisticsTravelRemote::ServerRename_Implementation(ATeleportLogisticsTravelHub *Source, const FString &Name)
 {
-    FString Error = CheckSource(Source);
+    FText Error = CheckSource(Source);
     const FString Trimmed = Name.TrimStartAndEnd();
     if (!Error.IsEmpty() || Trimmed.IsEmpty())
     {
-        ClientResult(Source, false, Error.IsEmpty() ? TEXT("Enter a teleporter name.") : Error);
+        ClientResult(Source, false, Error.IsEmpty() ? LOCTEXT("TravelEnterName", "Enter a teleporter name.") : Error);
         return;
     }
     const double Now = FPlatformTime::Seconds();
     if (Now - LastWrite < .4)
     {
-        ClientResult(Source, false, TEXT("Please wait before renaming again."));
+        ClientResult(Source, false, LOCTEXT("TravelRenameWait", "Please wait before renaming again."));
         return;
     }
     LastWrite = Now;
     if (Trimmed.Contains(TEXT("\n")) || Trimmed.Contains(TEXT("\r")))
     {
-        ClientResult(Source, false, TEXT("Use a single-line name."));
+        ClientResult(Source, false, LOCTEXT("TravelSingleLine", "Use a single-line name."));
         return;
     }
     Source->HubName = Trimmed;
@@ -357,7 +359,7 @@ void UTeleportLogisticsTravelRemote::ServerRename_Implementation(ATeleportLogist
     Source->FlushNetDormancy();
     Source->ForceNetUpdate();
     Source->UpdateRepresentation();
-    ClientResult(Source, false, TEXT("Teleporter name saved."));
+    ClientResult(Source, false, LOCTEXT("TravelNameSaved", "Teleporter name saved."));
 }
 bool UTeleportLogisticsTravelRemote::ServerTravel_Validate(ATeleportLogisticsTravelHub *, FGuid Id)
 {
@@ -368,11 +370,11 @@ void UTeleportLogisticsTravelRemote::ServerTravel_Implementation(ATeleportLogist
     const double Now = FPlatformTime::Seconds();
     if (Now - LastWrite < .4)
     {
-        ClientResult(Source, false, TEXT("Please wait before trying again."));
+        ClientResult(Source, false, LOCTEXT("TravelTryWait", "Please wait before trying again."));
         return;
     }
     LastWrite = Now;
-    FString Error = CheckSource(Source);
+    FText Error = CheckSource(Source);
     if (!Error.IsEmpty())
     {
         ClientResult(Source, false, Error);
@@ -385,12 +387,12 @@ void UTeleportLogisticsTravelRemote::ServerTravel_Implementation(ATeleportLogist
             Destination = Hub;
     if (!Destination || Destination == Source || !Source->Available() || !Destination->Available())
     {
-        ClientResult(Source, false, TEXT("Both teleporters must be powered, idle and intact."));
+        ClientResult(Source, false, LOCTEXT("TravelBothReady", "Both teleporters must be powered, idle and intact."));
         return;
     }
     if (Player->IsDrivingVehicle() || Player->IsInPortal())
     {
-        ClientResult(Source, false, TEXT("Leave your vehicle or finish the current journey first."));
+        ClientResult(Source, false, LOCTEXT("TravelVehicle", "Leave your vehicle or finish the current journey first."));
         return;
     }
     const auto *Capsule = Player->GetCapsuleComponent();
@@ -406,14 +408,14 @@ void UTeleportLogisticsTravelRemote::ServerTravel_Implementation(ATeleportLogist
         if (Source->GetWorld()->OverlapBlockingTestByChannel(Exit, Destination->GetActorQuat(), ECC_Pawn,
                                                              Shape, Query))
         {
-            ClientResult(Source, false, TEXT("Destination landing area is blocked."));
+            ClientResult(Source, false, LOCTEXT("TravelLandingBlocked", "Destination landing area is blocked."));
             return;
         }
     }
     const FTransform Before = Player->GetActorTransform();
     if (!Player->TeleportTo(Entry, Source->GetActorRotation(), false, false))
     {
-        ClientResult(Source, false, TEXT("The departure platform is blocked."));
+        ClientResult(Source, false, LOCTEXT("TravelDepartureBlocked", "The departure platform is blocked."));
         return;
     }
     Player->GetCharacterMovement()->StopMovementImmediately();
@@ -429,7 +431,7 @@ void UTeleportLogisticsTravelRemote::ServerTravel_Implementation(ATeleportLogist
                 "TeleportLogistics Personnel: native portal state did not start; returning to departure position."));
         Source->BusyUntil = Destination->BusyUntil = 0;
         Player->TeleportTo(Before.GetLocation(), Before.Rotator(), false, false);
-        ClientResult(Source, false, TEXT("Native portal travel did not start. Please report this message."));
+        ClientResult(Source, false, LOCTEXT("TravelNoPortal", "Native portal travel did not start. Please report this message."));
         return;
     }
     // A floor under the portal's own minimum, on the same scale as the curve: 1.5s
@@ -447,14 +449,14 @@ void UTeleportLogisticsTravelRemote::ServerTravel_Implementation(ATeleportLogist
         Player->mPortalData.MinPortalTime = Hold;
         Player->ForceNetUpdate();
     }
-    ClientResult(Source, true, TEXT("Travelling…"));
+    ClientResult(Source, true, LOCTEXT("Travelling", "Travelling…"));
 }
 void UTeleportLogisticsTravelRemote::ClientDirectory_Implementation(const FTeleportLogisticsTravelDirectory &D)
 {
     OnDirectory.Broadcast(D);
 }
 void UTeleportLogisticsTravelRemote::ClientResult_Implementation(ATeleportLogisticsTravelHub *Source, bool Success,
-                                                     const FString &Message)
+                                                     const FText &Message)
 {
     OnResult.Broadcast(Source, Success, Message);
 }
@@ -465,7 +467,7 @@ bool UTeleportLogisticsTravelRemote::ServerSetIcon_Validate(ATeleportLogisticsTr
 }
 void UTeleportLogisticsTravelRemote::ServerSetIcon_Implementation(ATeleportLogisticsTravelHub *Source, int32 IconId)
 {
-    const FString Error = CheckSource(Source);
+    const FText Error = CheckSource(Source);
     if (!Error.IsEmpty())
     {
         ClientResult(Source, false, Error);
@@ -474,7 +476,7 @@ void UTeleportLogisticsTravelRemote::ServerSetIcon_Implementation(ATeleportLogis
     const double Now = FPlatformTime::Seconds();
     if (Now - LastWrite < .4)
     {
-        ClientResult(Source, false, TEXT("Please wait before changing the icon again."));
+        ClientResult(Source, false, LOCTEXT("TravelIconWait", "Please wait before changing the icon again."));
         return;
     }
     LastWrite = Now;
@@ -486,7 +488,7 @@ void UTeleportLogisticsTravelRemote::ServerSetIcon_Implementation(ATeleportLogis
         if (!DB || !DB->IsInitialized() || !DB->GetIconDataForIconID(IconId, Icon) || Icon.Hidden ||
             Icon.Animated || Icon.Texture.IsNull())
         {
-            ClientResult(Source, false, TEXT("This icon is unavailable. Choose another sign icon."));
+            ClientResult(Source, false, LOCTEXT("TravelIconGone", "This icon is unavailable. Choose another sign icon."));
             return;
         }
         Persistent = DB->ResolveLocalIconId(IconId);
@@ -494,7 +496,7 @@ void UTeleportLogisticsTravelRemote::ServerSetIcon_Implementation(ATeleportLogis
     Source->HubIcon = Persistent;
     Source->FlushNetDormancy();
     Source->ForceNetUpdate();
-    ClientResult(Source, false, TEXT("Destination icon saved."));
+    ClientResult(Source, false, LOCTEXT("TravelIconSaved", "Destination icon saved."));
 }
 
 void ATeleportLogisticsTravelHub::Dismantle_Implementation()
@@ -525,3 +527,5 @@ void ATeleportLogisticsTravelHub::OnPlayerTeleportComplete_Implementation(AFGCha
             }
     });
 }
+
+#undef LOCTEXT_NAMESPACE

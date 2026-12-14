@@ -166,10 +166,10 @@ struct FTeleportLogisticsTravelDirectory
     UPROPERTY()
     bool Powered = false;
     UPROPERTY()
-    FString Message;
+    FText Message;
 };
 DECLARE_MULTICAST_DELEGATE_OneParam(FTeleportLogisticsTravelDirectoryEvent, const FTeleportLogisticsTravelDirectory &);
-DECLARE_MULTICAST_DELEGATE_ThreeParams(FTeleportLogisticsTravelResultEvent, ATeleportLogisticsTravelHub *, bool, const FString &);
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FTeleportLogisticsTravelResultEvent, ATeleportLogisticsTravelHub *, bool, const FText &);
 UCLASS()
 class TELEPORTLOGISTICS_API UTeleportLogisticsTravelRemote : public UFGRemoteCallObject
 {
@@ -189,7 +189,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsTravelRemote : public UFGRemoteCal
     UFUNCTION(Client, Reliable)
     void ClientDirectory(const FTeleportLogisticsTravelDirectory &Data);
     UFUNCTION(Client, Reliable)
-    void ClientResult(ATeleportLogisticsTravelHub *Source, bool Success, const FString &Message);
+    void ClientResult(ATeleportLogisticsTravelHub *Source, bool Success, const FText &Message);
     FTeleportLogisticsTravelDirectoryEvent OnDirectory;
     FTeleportLogisticsTravelResultEvent OnResult;
     uint32 NextSequence()
@@ -198,7 +198,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsTravelRemote : public UFGRemoteCal
     }
 
   private:
-    FString CheckSource(ATeleportLogisticsTravelHub *Source) const;
+    FText CheckSource(ATeleportLogisticsTravelHub *Source) const;
     double LastRead = -100, LastWrite = -100;
     uint32 SequenceCounter = 0;
 };
@@ -260,7 +260,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsTravelWidget : public UFGInteractW
     void Start();
     void Poll();
     void Receive(const FTeleportLogisticsTravelDirectory &);
-    void Result(ATeleportLogisticsTravelHub *ResultSource, bool Success, const FString &Message);
+    void Result(ATeleportLogisticsTravelHub *ResultSource, bool Success, const FText &Message);
     FReply Close();
 };
 

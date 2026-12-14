@@ -22,6 +22,9 @@
       "LoadingPhase": "PostDefault"
     }
   ],
+  "LocalizationTargets": [
+    { "Name": "TeleportLogistics", "LoadingPolicy": "Always", "ConfigGenerationPolicy": "Never" }
+  ],
   "Plugins": [
     {
       "Name": "SML",
