@@ -30,6 +30,15 @@ Endpoints have no rate limit of their own; they move whatever the belt or pipe c
 
 Use the same mod version on host and clients, and keep a backup of saves you test with.
 
+## Help translate
+
+Versions after 0.5.20 follow your game's language. Teleport Logistics comes in English, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese.
+
+The translations are AI-made, so some lines may sound wrong. Fixes and new languages are welcome:
+
+- **On GitHub:** edit your language's file in [translations](https://github.com/josh-tf/teleport-logistics/tree/main/translations) and open a pull request. For a new language, copy `en.po` and fill in each `msgstr`.
+- **By email:** send the English line and your better version to `satisfactory (at) josh.tf`.
+
 ## See also
 
 - **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): six tiers of belt and lift plus the Flux, up to 240,000 items a minute. One Teleport Logistics input takes it at full speed: its 256-item buffer carries a full Flux even on a 30 Hz dedicated server.
