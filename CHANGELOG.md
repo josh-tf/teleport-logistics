@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.21
+
+- The mod now follows your game's language. Added German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese.
+- The translations are AI-made, so some lines may sound wrong. Fixes and new languages are welcome: see [Help translate](https://github.com/josh-tf/teleport-logistics#help-translate).
+- The message in an empty Personnel Teleporter list wraps onto a second line instead of being cut off.
+
 ## 0.5.20
 
 - New icons for every teleporter, at the same angle, size and lighting as the game's own building icons.

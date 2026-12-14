@@ -1,8 +1,8 @@
 {
   "FileVersion": 3,
   "Version": 0,
-  "VersionName": "0.5.20",
-  "SemVersion": "0.5.20",
+  "VersionName": "0.5.21",
+  "SemVersion": "0.5.21",
   "FriendlyName": "Teleport Logistics",
   "Description": "Teleport items, fluids and Pioneers through named networks.",
   "CreatedBy": "josh-tf",
