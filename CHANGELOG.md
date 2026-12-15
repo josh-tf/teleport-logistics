@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New setting, "Show in the Logistics build menu tab": moves the teleporters from their own Teleporter tab to the end of the Logistics tab. Off by default. (Mods > Teleport Logistics in the pause menu.)
+
 ## 0.5.21
 
 - The mod now follows your game's language. Added German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese.

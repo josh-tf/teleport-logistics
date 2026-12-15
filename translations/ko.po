@@ -306,6 +306,16 @@ msgid "Press E to close a teleporter window, as well as Esc. E still types norma
 msgstr "Esc와 함께 E로도 텔레포터 창을 닫습니다. 텍스트 입력란이 선택되어 있으면 E가 평소처럼 입력됩니다."
 
 #: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigLogisticsTabName"
+msgid "Show in the Logistics build menu tab"
+msgstr "건설 메뉴의 물류 탭에 표시"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigLogisticsTab"
+msgid "Off: the teleporters have their own Teleporter tab in the build menu.\n\nOn: they move to the end of the Logistics tab, after the vanilla conveyors and pipes."
+msgstr "꺼짐: 텔레포터가 건설 메뉴의 전용 텔레포터 탭에 표시됩니다.\n\n켜짐: 물류 탭 맨 끝, 바닐라 컨베이어와 파이프라인 뒤로 이동합니다."
+
+#: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigName"
 msgid "Teleport Logistics"
 msgstr "Teleport Logistics"

@@ -30,6 +30,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsDescriptor : public UFGBuildingDes
     GENERATED_BODY()
   public:
     UTeleportLogisticsDescriptor();
+    void SetCategory(TSubclassOf<UFGCategory> Category) { mCategory = Category; }
 
   protected:
     void Icon(const TCHAR *SmallPath, const TCHAR *BigPath);
@@ -133,6 +134,8 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsGameInstanceModule : public UGameI
     UTeleportLogisticsGameInstanceModule();
     UFUNCTION(BlueprintCallable) static void PrepareRewardPresentation();
     virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
+    /** Moves every teleporter between its own tab and Logistics, per the setting. */
+    UFUNCTION() void PlaceInMenu();
 };
 UCLASS()
 class TELEPORTLOGISTICS_API UTeleportLogisticsWorldModule : public UGameWorldModule

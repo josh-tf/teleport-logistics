@@ -32,4 +32,6 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsConfig : public UModConfiguration
     /** Whether "Close windows with E" is on. */
     static bool CloseWithE(const UObject *Context);
     static bool IsCloseKey(const UObject *Context, const struct FKeyEvent &Key);
+    /** The "Show in the Logistics build menu tab" setting, or null before SML has loaded it. */
+    static class UConfigPropertyBool *LogisticsTabSetting(const class UGameInstance *Instance);
 };

@@ -306,6 +306,16 @@ msgid "Press E to close a teleporter window, as well as Esc. E still types norma
 msgstr "除Esc键外，也可按E键关闭传送器窗口。选中文本框时，E键仍可正常输入。"
 
 #: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigLogisticsTabName"
+msgid "Show in the Logistics build menu tab"
+msgstr "显示在建造菜单的“物流”标签页中"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigLogisticsTab"
+msgid "Off: the teleporters have their own Teleporter tab in the build menu.\n\nOn: they move to the end of the Logistics tab, after the vanilla conveyors and pipes."
+msgstr "关闭：传送器在建造菜单中有单独的“传送器”标签页。\n\n开启：它们会移至“物流”标签页末尾，排在原版传送带和管道之后。"
+
+#: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigName"
 msgid "Teleport Logistics"
 msgstr "Teleport Logistics"

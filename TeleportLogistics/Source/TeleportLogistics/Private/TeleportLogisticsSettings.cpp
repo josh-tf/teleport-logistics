@@ -20,18 +20,23 @@ const TCHAR *RouteKey = TEXT("ShowRouteInLookAt");
 const TCHAR *ConfirmKey = TEXT("ConfirmFluidFlush");
 const TCHAR *ThroughputKey = TEXT("LogThroughput");
 const TCHAR *CloseWithEKey = TEXT("CloseWithE");
+const TCHAR *LogisticsTabKey = TEXT("LogisticsTab");
 
 FConfigId ConfigId()
 {
     return FConfigId{TEXT("TeleportLogistics"), FString()};
 }
 
+UConfigPropertySection *RootSectionFor(const UGameInstance *Instance)
+{
+    auto *Manager = Instance ? Instance->GetSubsystem<UConfigManager>() : nullptr;
+    return Manager ? Manager->GetConfigurationRootSection(ConfigId()) : nullptr;
+}
+
 UConfigPropertySection *RootSectionFor(const UObject *Context)
 {
     const UWorld *World = Context ? Context->GetWorld() : nullptr;
-    const UGameInstance *Instance = World ? World->GetGameInstance() : nullptr;
-    auto *Manager = Instance ? Instance->GetSubsystem<UConfigManager>() : nullptr;
-    return Manager ? Manager->GetConfigurationRootSection(ConfigId()) : nullptr;
+    return RootSectionFor(World ? World->GetGameInstance() : nullptr);
 }
 
 template <typename PropertyType> PropertyType *Property(const UObject *Context, const TCHAR *Key)
@@ -145,6 +150,16 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     CloseWithE->Value = CloseWithE->DefaultValue;
     Section->SectionProperties.Add(CloseWithEKey, CloseWithE);
 
+    auto *LogisticsTab = Cast<UConfigPropertyBool>(
+        Make(TEXT("LogisticsTab"), BoolClass));
+    LogisticsTab->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigLogisticsTabName", "Show in the Logistics build menu tab");
+    LogisticsTab->Tooltip = NSLOCTEXT("TeleportLogistics", "ConfigLogisticsTab",
+                                      "Off: the teleporters have their own Teleporter tab in the build menu.\n\nOn: they "
+                                      "move to the end of the Logistics tab, after the vanilla conveyors and pipes.");
+    LogisticsTab->DefaultValue = false;
+    LogisticsTab->Value = LogisticsTab->DefaultValue;
+    Section->SectionProperties.Add(LogisticsTabKey, LogisticsTab);
+
     RootSection = Section;
 }
 
@@ -189,4 +204,11 @@ bool UTeleportLogisticsConfig::CloseWithE(const UObject *Context)
 {
     const auto *Found = Property<UConfigPropertyBool>(Context, CloseWithEKey);
     return !Found || Found->Value;
+}
+
+UConfigPropertyBool *UTeleportLogisticsConfig::LogisticsTabSetting(const UGameInstance *Instance)
+{
+    auto *Section = RootSectionFor(Instance);
+    auto *Found = Section ? Section->SectionProperties.Find(LogisticsTabKey) : nullptr;
+    return Found ? Cast<UConfigPropertyBool>(*Found) : nullptr;
 }

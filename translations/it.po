@@ -306,6 +306,16 @@ msgid "Press E to close a teleporter window, as well as Esc. E still types norma
 msgstr "Premi E per chiudere la finestra di un teletrasportatore, oltre a Esc. E scrive normalmente quando è selezionato un campo di testo."
 
 #: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigLogisticsTabName"
+msgid "Show in the Logistics build menu tab"
+msgstr "Mostra nella scheda Logistica del menu di costruzione"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigLogisticsTab"
+msgid "Off: the teleporters have their own Teleporter tab in the build menu.\n\nOn: they move to the end of the Logistics tab, after the vanilla conveyors and pipes."
+msgstr "Disattivato: i teletrasportatori hanno una propria scheda Teletrasportatore nel menu di costruzione.\n\nAttivato: passano in fondo alla scheda Logistica, dopo i nastri trasportatori e le condutture del gioco base."
+
+#: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigName"
 msgid "Teleport Logistics"
 msgstr "Teleport Logistics"

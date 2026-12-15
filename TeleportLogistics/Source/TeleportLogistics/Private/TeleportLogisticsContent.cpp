@@ -6,6 +6,7 @@
 #include "TeleportLogisticsSubsystem.h"
 #include "TeleportLogisticsRemoteCall.h"
 #include "Brushes/SlateImageBrush.h"
+#include "Configuration/Properties/ConfigPropertyBool.h"
 #include "UObject/UnrealType.h"
 #include "UObject/StrongObjectPtr.h"
 
@@ -29,7 +30,8 @@ UTeleportLogisticsCategory::UTeleportLogisticsCategory()
 UTeleportLogisticsSubCategory::UTeleportLogisticsSubCategory()
 {
     mDisplayName = NSLOCTEXT("TeleportLogistics", "SubCategory", "Teleporter Network");
-    mMenuPriority = 0;
+    // Alone in its own tab, so this only matters in Logistics: after every vanilla section.
+    mMenuPriority = 100;
 }
 UTeleportLogisticsDescriptor::UTeleportLogisticsDescriptor()
 {
@@ -248,6 +250,26 @@ void UTeleportLogisticsGameInstanceModule::DispatchLifecycleEvent(ELifecyclePhas
     Super::DispatchLifecycleEvent(Phase);
     if (Phase == ELifecyclePhase::INITIALIZATION)
         UTeleportLogisticsMapHooks::Register(GetGameInstance());
+    if (Phase == ELifecyclePhase::POST_INITIALIZATION)
+    {
+        if (auto *Setting = UTeleportLogisticsConfig::LogisticsTabSetting(GetGameInstance()))
+            Setting->OnPropertyValueChanged.AddUniqueDynamic(this, &UTeleportLogisticsGameInstanceModule::PlaceInMenu);
+        PlaceInMenu();
+    }
+}
+
+void UTeleportLogisticsGameInstanceModule::PlaceInMenu()
+{
+    const UConfigPropertyBool *Setting = UTeleportLogisticsConfig::LogisticsTabSetting(GetGameInstance());
+    const bool InLogistics = Setting && Setting->Value;
+    static UClass *const Logistics = LoadClass<UFGCategory>(
+        nullptr, TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/BC_Logistics.BC_Logistics_C"));
+    UClass *const Category = InLogistics && Logistics ? Logistics : UTeleportLogisticsCategory::StaticClass();
+    // An empty tab drops out of the build menu by itself.
+    for (TObjectIterator<UClass> It; It; ++It)
+        if (It->IsChildOf<UTeleportLogisticsDescriptor>() && !It->HasAnyClassFlags(CLASS_Abstract))
+            It->GetDefaultObject<UTeleportLogisticsDescriptor>()->SetCategory(Category);
+    UE_LOG(LogTeleportLogistics, Display, TEXT("TeleportLogistics: build menu tab %s"), *GetNameSafe(Category));
 }
 
 void UTeleportLogisticsGameInstanceModule::PrepareRewardPresentation()
