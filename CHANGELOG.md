@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.22
 
+- Fluid teleporters keep up with pipes up to 60,000 m³/min. On fast modded pipes they used to stop well short of their old 6,000 limit (about 1,500 m³/min on a Hyperpipe Mk.6). Tested at the full 60,000 on Hyperpipe Mk.6, and at 600 on the game's Mk.2 pipe as before.
 - New setting, "Show in the Logistics build menu tab": moves the teleporters from their own Teleporter tab to the end of the Logistics tab. Off by default. (Mods > Teleport Logistics in the pause menu.)
 
 ## 0.5.21
