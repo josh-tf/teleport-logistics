@@ -259,6 +259,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     UFUNCTION()
     void OnRep_PortConnected();
     void RefreshConnectionVisual();
+    // Sizes the pipe port's fluid box for the pipe it is joined to.
+    void SizePortVolume();
     FTimerHandle ConnectionVisualTimer;
     void ItemPort(bool IsInput);
     void FluidPort(bool IsInput);

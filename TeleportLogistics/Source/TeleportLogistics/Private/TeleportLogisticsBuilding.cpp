@@ -391,12 +391,19 @@ ATeleportLogisticsFluidOutput::ATeleportLogisticsFluidOutput()
 }
 namespace
 {
-// m³/s: 6,000 m³/min, above any pipe, so the pipe sets the pace.
-constexpr float PortFlowLimit = 100.f;
+// m³/s: 60,000 m³/min, the fastest Hyperpipes tier, so the pipe sets the pace.
+constexpr float PortFlowLimit = 1000.f;
 // Factory_PullPipeInput and Factory_PushPipeOutput move at most
 // FFluidBox::DEFAULT_FLOW_LIMIT × dt whatever the port's FlowLimit (measured: exactly
 // 600 m³/min at every fps), so stretch dt to match the port limit.
 constexpr float PipeDtScale = PortFlowLimit / FFluidBox::DEFAULT_FLOW_LIMIT;
+// A fluid box passes only so much of its own volume per tick, so the port's vanilla 5 m³
+// held a route on Hyperpipe Mk.6 to about 1,500 m³/min. A fixed 400 m³ port ran Mk.6 at
+// the full 60,000 but slowed a Mk.2 route from 600 to 533 (30 Hz server, both ends on the
+// same pipe), so the port follows what it is joined to: 0.4 s of that pipe's limit, as
+// Hyperpipes sizes its own pipes, and never below vanilla.
+constexpr float PortVolumePerLimit = 0.4f;
+constexpr float VanillaPortVolume = 5.f;
 } // namespace
 
 void ATeleportLogisticsEndpoint::BeginPlay()
@@ -433,6 +440,7 @@ void ATeleportLogisticsEndpoint::RefreshConnectionVisual()
 {
     if (!IsInGameThread() || !HasAuthority())
         return;
+    SizePortVolume();
     const bool Connected = Medium == ETeleportLogisticsMedium::Items
         ? Belt && Belt->IsConnected() : Pipe && Pipe->IsConnected();
     if (PortConnected == Connected)
@@ -442,6 +450,21 @@ void ATeleportLogisticsEndpoint::RefreshConnectionVisual()
     ForceNetUpdate();
     // A listen server's host gets no OnRep for its own change. A dedicated server returns at once.
     ApplyPowerVisual(PortConnected);
+}
+void ATeleportLogisticsEndpoint::SizePortVolume()
+{
+    FFluidBox *Box = Pipe ? Pipe->GetFluidBox() : nullptr;
+    if (!Box)
+        return;
+    // Only the server runs the pipe simulation. Checked with the connection visual, so a
+    // pipe swapped for another tier, or a Flux run given a new limit, is followed within
+    // a fifth of a second.
+    float Limit = 0.f;
+    if (auto *Other = Cast<UFGPipeConnectionComponent>(Pipe->GetConnection()))
+        if (IFGFluidIntegrantInterface *Integrant = Other->GetFluidIntegrant())
+            if (FFluidBox *OtherBox = Integrant->GetFluidBox())
+                Limit = OtherBox->FlowLimit;
+    Box->MaxContent = FMath::Max(VanillaPortVolume, FMath::Min(Limit, PortFlowLimit) * PortVolumePerLimit);
 }
 int32 ATeleportLogisticsEndpoint::CountCargo() const
 {
