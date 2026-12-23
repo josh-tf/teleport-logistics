@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.23
+
+- Fixed copies of a hub blueprint losing routes on large networks. The limit of 256 routes covered the whole network, so once it was reached a newly placed copy was missing some or all of its routes, and the endpoints on them moved nothing. Nothing in the game said so.
+- The limit is now 256 routes per channel. Each placed copy has a channel of its own, so it always gets all its routes. Default and every hub channel can hold 256 each.
+- Copies that already lost routes are not repaired. Set the route again on any endpoint that shows as Unassigned, or place the blueprint again.
+
 ## 0.5.22
 
 - Fluid teleporters keep up with pipes up to 60,000 m³/min. On fast modded pipes they used to stop well short of their old 6,000 limit (about 1,500 m³/min on a Hyperpipe Mk.6). Tested at the full 60,000 on Hyperpipe Mk.6, and at 600 on the game's Mk.2 pipe as before.
