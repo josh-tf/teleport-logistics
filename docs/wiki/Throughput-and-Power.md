@@ -40,7 +40,7 @@ There is no priority system and no filtering. If you need one output to win, giv
 
 ## Scaling up
 
-The network supports up to **256 routes**. Past that, consolidate: one route carrying mixed cargo to a sorting area is usually better than many thin routes, because items keep their order and state through a route.
+Each channel supports up to **256 routes**. Past that, add a hub for another channel, or consolidate: one route carrying mixed cargo to a sorting area is usually better than many thin routes, because items keep their order and state through a route.
 
 For a large network, a [hub](Hubs) pays for its 5 MW in search time alone.
 

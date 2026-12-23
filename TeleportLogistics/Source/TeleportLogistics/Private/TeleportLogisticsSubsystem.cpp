@@ -1,6 +1,7 @@
 #include "TeleportLogisticsSubsystem.h"
 #include "TeleportLogisticsBuilding.h"
 #include "TeleportLogisticsSettings.h"
+#include "Algo/Count.h"
 #include "Subsystem/SubsystemActorManager.h"
 #include "Misc/ScopeLock.h"
 #include "TeleportLogisticsLog.h"
@@ -10,6 +11,9 @@
 
 namespace
 {
+// Per channel, not for the network: a snapshot carries one channel's routes, and 256 of them
+// with long names come close to the 64 KB one RPC can carry. The RouteLimit text names it.
+constexpr int32 MaxChannelRoutes = 256;
 // The hubs that share a Blueprint Designer with Member. Designer contents are not in the
 // network's directory, so the designer's own list is the only index of them.
 TArray<ATeleportLogisticsHub *> DesignHubs(const ATeleportLogisticsBuilding *Member)
@@ -148,14 +152,10 @@ void ATeleportLogisticsSubsystem::Register(ATeleportLogisticsBuilding *Building)
             }
             Channels.Add(Channel);
         }
+        // No limit check: Configure held these to one channel's limit in the designer, and the
+        // endpoints placed with the hub already use their ids, so none may be left out.
         for (FTeleportLogisticsRoute Route : Hub->DesignRoutes)
         {
-            if (Routes.Num() >= 256)
-            {
-                UE_LOG(LogTeleportLogistics, Warning, TEXT("TeleportLogistics: route limit reached; blueprint route %s not created"),
-                       *Route.Name);
-                break;
-            }
             // Only if AdoptBlueprint never ran: the endpoints cannot follow, but two hubs
             // must never share a route.
             if (Routes.ContainsByPredicate([&](const auto &R) { return R.Id == Route.Id; }))
@@ -531,8 +531,8 @@ FText ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FGui
             return LOCTEXT("NameOtherType", "That name belongs to a different transport type. Choose another route.");
         if (!Route)
         {
-            if (Hub->DesignRoutes.Num() >= 256)
-                return LOCTEXT("RouteLimit", "Up to 256 routes are supported. Remove unused routes at a hub.");
+            if (Hub->DesignRoutes.Num() >= MaxChannelRoutes)
+                return LOCTEXT("RouteLimit", "Up to 256 routes are supported per channel. Remove unused routes at a hub.");
             FTeleportLogisticsRoute New;
             New.Id = FGuid::NewGuid();
             New.Channel = Hub->TeleporterId;
@@ -557,8 +557,8 @@ FText ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FGui
         return LOCTEXT("DrainFirst", "Drain the endpoint before changing its route.");
     if (!Route)
     {
-        if (Routes.Num() >= 256)
-            return LOCTEXT("RouteLimit", "Up to 256 routes are supported. Remove unused routes at a hub.");
+        if (int32(Algo::CountIf(Routes, [&](const auto &R) { return R.Channel == Channel; })) >= MaxChannelRoutes)
+            return LOCTEXT("RouteLimit", "Up to 256 routes are supported per channel. Remove unused routes at a hub.");
         FTeleportLogisticsRoute New;
         New.Id = FGuid::NewGuid();
         New.Channel = Channel;
@@ -710,20 +710,26 @@ FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::Snapshot(const ATeleport
     S.Channels = Channels;
     S.Channels.RemoveAll([this](const auto& C){const auto* B=Buildings.Find(C.Id);return !B || !B->IsValid() || !B->Get()->DirectoryActive();});
     // Only the routes the window can show: the chosen channel's, the context's own
-    // channel's and the selected route. Every route went on every poll, and 256 of them
-    // with long names came close to the 64 KB one RPC can carry.
-    FGuid Home = Channel;
+    // channel's, its assigned route and the selected route.
+    FGuid Home = Channel, AssignedId;
     if (const auto *E = Cast<ATeleportLogisticsEndpoint>(Context))
     {
         if (const auto *Assigned = Routes.FindByPredicate([E](const FTeleportLogisticsRoute &R) { return R.Id == E->RouteId; }))
+        {
             Home = Assigned->Channel;
+            AssignedId = Assigned->Id;
+        }
     }
     else if (Context)
         Home = Context->TeleporterId;
+    // The window's own channel is sent unasked only to save it a second request, so leave
+    // it out where two channels' routes together could pass what one RPC can carry.
+    if (int32(Algo::CountIf(Routes, [&](const auto &R) { return R.Channel == Channel || R.Channel == Home; })) > MaxChannelRoutes)
+        Home = Channel;
     S.Channel = Channel;
     TMap<FGuid, int32> RouteIndices;
     for (const auto &Source : Routes)
-        if (Source.Channel == Channel || Source.Channel == Home || Source.Id == Route)
+        if (Source.Channel == Channel || Source.Channel == Home || Source.Id == Route || Source.Id == AssignedId)
         {
             RouteIndices.Add(Source.Id, S.Routes.Num());
             auto &R = S.Routes.Add_GetRef(Source);

@@ -10,405 +10,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,ItemInput"
-msgid "Item (In)"
-msgstr "Предметы (вход)"
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,ItemInputDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "Принимает любые предметы с конвейера на именованный маршрут телепорта."
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,ItemOutput"
-msgid "Item (Out)"
-msgstr "Предметы (выход)"
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,ItemOutputDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "Выдаёт предметы, полученные всеми входами того же маршрута."
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,FluidInput"
-msgid "Fluid (In)"
-msgstr "Жидкость (вход)"
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,FluidInputDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "Принимает жидкость из трубы на маршрут, рассчитанный на один тип жидкости."
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,FluidOutput"
-msgid "Fluid (Out)"
-msgstr "Жидкость (выход)"
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,FluidOutputDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "Выдаёт жидкость, полученную всеми входами того же маршрута."
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,LookAtUnassigned"
-msgid "unassigned"
-msgstr "не назначен"
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,LookAtRoute"
-msgid "Route: {0}"
-msgstr "Маршрут: {0}"
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,LookAtRouteDisabled"
-msgid "Route: {0} (disabled)"
-msgstr "Маршрут: {0} (терминал отключён)"
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,Hub"
-msgid "Teleporter Hub"
-msgstr "Узел телепортов"
-
-#: TeleportLogisticsBuilding.cpp
-msgctxt "TeleportLogistics,HubDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "Создаёт именованный канал и позволяет управлять сетью при подключённом питании."
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,Milestone"
-msgid "Teleport Logistics"
-msgstr "Teleport Logistics"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,MilestoneDescription"
-msgid "Connect distant factories with mixed-item and fluid routes. Add powered hubs to organise and monitor your network."
-msgstr "Свяжите удалённые заводы маршрутами для любых предметов и жидкостей. Добавьте узлы с питанием, чтобы упорядочить сеть и следить за ней."
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,TravelDescriptor"
-msgid "Personnel Teleporter"
-msgstr "Телепорт для персонала"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,TravelShort"
-msgid "Personnel"
-msgstr "Персонал"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,TravelDescriptorInfo"
-msgid "Select any powered Personnel Teleporter as a destination. Requires 50 MW at both ends. Choose a destination from the directory to travel."
-msgstr "Пунктом назначения может быть любой подключённый к питанию телепорт для персонала. Требует по 50 МВт с обеих сторон. Чтобы переместиться, выберите пункт назначения в каталоге."
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,Category"
-msgid "Teleporter"
-msgstr "Телепорты"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,TravelMilestone"
-msgid "Teleport Personnel Transport"
-msgstr "Телепортация персонала"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,TravelMilestoneInfo"
-msgid "Unlock a network of powered Personnel Teleporters for long-distance Pioneer travel."
-msgstr "Открывает сеть телепортов для персонала, которые переносят первопроходцев на большие расстояния. Требуется питание."
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,SubCategory"
-msgid "Teleporter Network"
-msgstr "Сеть телепортов"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,ItemInputDescriptor"
-msgid "Item (In)"
-msgstr "Предметы (вход)"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,ItemInputShort"
-msgid "Item (In)"
-msgstr "Предметы (вход)"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,ItemInputDescriptorDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "Принимает любые предметы с конвейера на именованный маршрут телепорта."
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,ItemOutputDescriptor"
-msgid "Item (Out)"
-msgstr "Предметы (выход)"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,ItemOutputShort"
-msgid "Item (Out)"
-msgstr "Предметы (выход)"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,ItemOutputDescriptorDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "Выдаёт предметы, полученные всеми входами того же маршрута."
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,FluidInputDescriptor"
-msgid "Fluid (In)"
-msgstr "Жидкость (вход)"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,FluidInputShort"
-msgid "Fluid (In)"
-msgstr "Жидкость (вход)"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,FluidInputDescriptorDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "Принимает жидкость из трубы на маршрут, рассчитанный на один тип жидкости."
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,FluidOutputDescriptor"
-msgid "Fluid (Out)"
-msgstr "Жидкость (выход)"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,FluidOutputShort"
-msgid "Fluid (Out)"
-msgstr "Жидкость (выход)"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,FluidOutputDescriptorDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "Выдаёт жидкость, полученную всеми входами того же маршрута."
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,HubDescriptor"
-msgid "Teleporter Hub"
-msgstr "Узел телепортов"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,HubShort"
-msgid "Hub"
-msgstr "Узел"
-
-#: TeleportLogisticsContent.cpp
-msgctxt "TeleportLogistics,HubDescriptorDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "Создаёт именованный канал и позволяет управлять сетью при подключённом питании."
-
-#: TeleportLogisticsMap.cpp
-msgctxt "TeleportLogistics,MapLogistics"
-msgid "Teleport Logistics"
-msgstr "Teleport Logistics"
-
-#: TeleportLogisticsMap.cpp
-msgctxt "TeleportLogistics,MapPersonnel"
-msgid "Teleport Personnel"
-msgstr "Телепорты для персонала"
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,HubNeedsPower"
-msgid "Connect power to unlock the directory and route controls. Transport continues without hub power."
-msgstr "Подключите питание, чтобы открыть каталог и управление маршрутами. Перемещение работает и без питания узла."
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,NetworkLoading"
-msgid "Teleporter network is still loading."
-msgstr "Сеть телепортов ещё загружается."
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,EndpointDisabled"
-msgid "Endpoint disabled. Contents are retained."
-msgstr "Терминал отключён. Содержимое сохранено."
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,EndpointEnabled"
-msgid "Endpoint enabled."
-msgstr "Терминал включён."
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,WaitPlaced"
-msgid "Waiting for the placed teleporter to reach the server…"
-msgstr "Ожидание передачи построенного телепорта на сервер…"
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,WaitPlayer"
-msgid "Waiting for the player connection…"
-msgstr "Ожидание подключения игрока…"
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,WaitInstance"
-msgid "Waiting for the server's teleporter instance…"
-msgstr "Ожидание данных телепорта с сервера…"
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,DismantledClose"
-msgid "This teleporter is being dismantled. Close this window."
-msgstr "Этот телепорт сносят. Закройте это окно."
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,PasteUnavailable"
-msgid "Copied route is unavailable or uses a different transport type."
-msgstr "Скопированный маршрут недоступен или предназначен для другого типа груза."
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,RoutePasted"
-msgid "Route settings pasted."
-msgstr "Настройки маршрута вставлены."
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,OutOfRange"
-msgid "Outside interaction range. Move closer to the teleporter building."
-msgstr "Слишком далеко. Подойдите ближе к телепорту."
-
-#: TeleportLogisticsRemoteCall.cpp
-msgctxt "TeleportLogistics,TooManyChanges"
-msgid "Too many changes at once. Try again."
-msgstr "Слишком много изменений сразу. Попробуйте ещё раз."
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigRouteName"
-msgid "Show route when looking at a building"
-msgstr "Показывать маршрут при взгляде на строение"
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigRoute"
-msgid "Name the channel and route in the look-at panel."
-msgstr "Указывать канал и маршрут в подсказке при взгляде на строение."
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigConfirmName"
-msgid "Confirm before flushing fluid"
-msgstr "Подтверждать слив жидкости"
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigConfirm"
-msgid "Ask before discarding a fluid endpoint's buffer. Taking items back is never destructive, so it is never confirmed."
-msgstr "Спрашивать перед удалением жидкости из буфера терминала. Изъятие предметов ничего не уничтожает, поэтому подтверждения не требует."
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigThroughputName"
-msgid "Log endpoint throughput"
-msgstr "Записывать поток терминалов в журнал"
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigThroughput"
-msgid "Write each endpoint's items or fluid per minute to FactoryGame.log once a second, for troubleshooting. In multiplayer only the host's setting counts."
-msgstr "Раз в секунду записывать в FactoryGame.log, сколько предметов или жидкости в минуту проходит через каждый терминал. Для поиска неполадок. В сетевой игре учитывается только настройка хоста."
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigCloseWithEName"
-msgid "Close windows with E"
-msgstr "Закрывать окна клавишей E"
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigCloseWithE"
-msgid "Press E to close a teleporter window, as well as Esc. E still types normally while a text field is selected."
-msgstr "Закрывать окно телепорта клавишей E, а не только Esc. Если выбрано текстовое поле, E вводится как обычно."
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigLogisticsTabName"
-msgid "Show in the Logistics build menu tab"
-msgstr "Показывать на вкладке «Логистика» меню строительства"
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigLogisticsTab"
-msgid "Off: the teleporters have their own Teleporter tab in the build menu.\n\nOn: they move to the end of the Logistics tab, after the vanilla conveyors and pipes."
-msgstr "Выкл.: у телепортов своя вкладка «Телепорты» в меню строительства.\n\nВкл.: они переносятся в конец вкладки «Логистика», после стандартных конвейеров и трубопроводов."
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigName"
-msgid "Teleport Logistics"
-msgstr "Teleport Logistics"
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigDescription"
-msgid "Interface preferences. These apply to your game only and never change transport, power draw or travel timings."
-msgstr "Настройки интерфейса. Действуют только в вашей игре и не влияют на перемещение, энергопотребление и время телепортации."
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigRefreshName"
-msgid "Window refresh interval"
-msgstr "Интервал обновления окна"
-
-#: TeleportLogisticsSettings.cpp
-msgctxt "TeleportLogistics,ConfigRefresh"
-msgid "Seconds between refreshes of an open window, from 0.5 to 2. Your own changes and page turns still show at once. Raise it on a large network if the interface costs you frames."
-msgstr "Сколько секунд проходит между обновлениями открытого окна, от 0,5 до 2. Ваши изменения и переход по страницам отображаются сразу. Увеличьте значение, если в большой сети интерфейс снижает частоту кадров."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,PathPaused"
-msgid "{0} [PAUSED]"
-msgstr "{0} [ПАУЗА]"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,MapItemsInput"
-msgid "Items Input"
-msgstr "Вход предметов"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,MapItemsOutput"
-msgid "Items Output"
-msgstr "Выход предметов"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,MapFluidInput"
-msgid "Fluid Input"
-msgstr "Вход жидкости"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,MapFluidOutput"
-msgid "Fluid Output"
-msgstr "Выход жидкости"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,MapDisabled"
-msgid "{0} / {1} [DISABLED] / {2}"
-msgstr "{0} / {1} [ОТКЛЮЧЁН] / {2}"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,Unassigned"
-msgid "Unassigned"
-msgstr "Не назначен"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,TitleHub"
-msgid "Teleporter Hub"
-msgstr "Узел телепортов"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,DefaultChannel"
-msgid "Default"
-msgstr "По умолчанию"
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,BadName"
-msgid "Use names of 1–64 characters without leading/trailing spaces."
-msgstr "Имя должно содержать от 1 до 64 символов без пробелов в начале и конце."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,EndpointTransferring"
-msgid "Endpoint is transferring. Disable it, then change its route."
-msgstr "Терминал передаёт груз. Отключите его, затем смените маршрут."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,NameOtherType"
-msgid "That name belongs to a different transport type. Choose another route."
-msgstr "Это имя занято маршрутом для другого типа груза. Выберите другой маршрут."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,RouteLimit"
-msgid "Up to 256 routes are supported. Remove unused routes at a hub."
-msgstr "Поддерживается до 256 маршрутов. Удалите неиспользуемые в узле."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,ChannelGone"
-msgid "Channel no longer exists."
-msgstr "Канал больше не существует."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,DrainFirst"
-msgid "Drain the endpoint before changing its route."
-msgstr "Опустошите терминал, прежде чем менять маршрут."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ApplyChanges"
+msgid "Apply changes"
+msgstr "Применить изменения"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ApplyHub"
+msgid "Apply hub name"
+msgstr "Применить имя узла"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,BadHubName"
@@ -416,24 +26,9 @@ msgid "Choose a unique hub name (1–64 characters)."
 msgstr "Выберите уникальное имя узла (от 1 до 64 символов)."
 
 #: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,HubNameUsed"
-msgid "That hub name is already used."
-msgstr "Это имя узла уже занято."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,PowerHubControls"
-msgid "Power the hub to use its management controls."
-msgstr "Подключите узел к питанию, чтобы управлять им."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,HubRegistering"
-msgid "Hub is still registering. Try again."
-msgstr "Узел ещё регистрируется. Попробуйте ещё раз."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,DefaultRoutesInWorld"
-msgid "Default routes are managed from a hub in the world, not in a blueprint."
-msgstr "Маршрутами по умолчанию управляют из узла в мире, а не в чертеже."
+msgctxt "TeleportLogistics,BadName"
+msgid "Use names of 1–64 characters without leading/trailing spaces."
+msgstr "Имя должно содержать от 1 до 64 символов без пробелов в начале и конце."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,BadRouteName"
@@ -441,489 +36,24 @@ msgid "Enter a valid route name."
 msgstr "Введите допустимое имя маршрута."
 
 #: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,RouteNameUsed"
-msgid "Route name is already used."
-msgstr "Имя маршрута уже занято."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,RouteHasEndpoints"
-msgid "Move or dismantle attached endpoints before deleting a route."
-msgstr "Прежде чем удалить маршрут, переназначьте или снесите его терминалы."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,UnknownAction"
-msgid "Unknown action."
-msgstr "Неизвестное действие."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,PowerHubRoutes"
-msgid "Power the hub to manage routes."
-msgstr "Подключите узел к питанию, чтобы управлять маршрутами."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,SelectOwnRoute"
-msgid "Select a route belonging to this hub or Default."
-msgstr "Выберите маршрут этого узла или канала «По умолчанию»."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,OnlyFluidReset"
-msgid "Only fluid routes can reset their fluid type."
-msgstr "Сбросить тип жидкости можно только у маршрутов жидкости."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,DrainBeforeReset"
-msgid "Disable and drain every endpoint before resetting the fluid type."
-msgstr "Отключите и опустошите все терминалы, прежде чем сбрасывать тип жидкости."
-
-#: TeleportLogisticsSubsystem.cpp
-msgctxt "TeleportLogistics,NetworkOnline"
-msgid "Network online · {0} channels · {1} routes"
-msgstr "Сеть работает · каналов: {0} · маршрутов: {1}"
-
-#: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,BlueprintDesign"
 msgid "Blueprint design. Hub names and routes set here are copied with the blueprint, and each placed copy gets a channel of its own."
 msgstr "Режим чертежа. Заданные здесь имена узлов и маршруты копируются вместе с чертежом, и каждая построенная копия получает собственный канал."
 
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelWait"
-msgid "Waiting for the teleporter and player to reach the server."
-msgstr "Ожидание передачи данных телепорта и игрока на сервер."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelDead"
-msgid "Cannot travel while dead."
-msgstr "Нельзя перемещаться, пока вы мертвы."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelDismantled"
-msgid "This teleporter is being dismantled."
-msgstr "Этот телепорт сносят."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelOutOfRange"
-msgid "Move closer to the Personnel Teleporter."
-msgstr "Подойдите ближе к телепорту для персонала."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelPick"
-msgid "Click a ready destination to travel. Both teleporters require 50 MW."
-msgstr "Нажмите на готовый пункт назначения, чтобы переместиться. Каждому телепорту требуется 50 МВт."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelNeedsPower"
-msgid "Connect power to this teleporter to travel."
-msgstr "Чтобы переместиться, подключите этот телепорт к питанию."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelEnterName"
-msgid "Enter a teleporter name."
-msgstr "Введите имя телепорта."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelRenameWait"
-msgid "Please wait before renaming again."
-msgstr "Подождите, прежде чем переименовывать снова."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelSingleLine"
-msgid "Use a single-line name."
-msgstr "Имя должно занимать одну строку."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelNameSaved"
-msgid "Teleporter name saved."
-msgstr "Имя телепорта сохранено."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelTryWait"
-msgid "Please wait before trying again."
-msgstr "Подождите, прежде чем пробовать снова."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelBothReady"
-msgid "Both teleporters must be powered, idle and intact."
-msgstr "Оба телепорта должны быть подключены к питанию, свободны и целы."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelVehicle"
-msgid "Leave your vehicle or finish the current journey first."
-msgstr "Сначала выйдите из транспорта или завершите текущее перемещение."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,PersonnelHub"
-msgid "Personnel Teleporter"
-msgstr "Телепорт для персонала"
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelLandingBlocked"
-msgid "Destination landing area is blocked."
-msgstr "Место прибытия в пункте назначения заблокировано."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelDepartureBlocked"
-msgid "The departure platform is blocked."
-msgstr "Платформа отправления заблокирована."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,PersonnelHubDesc"
-msgid "Travel between powered Personnel Teleporters. Open the destination directory with Use."
-msgstr "Позволяет перемещаться между подключёнными к питанию телепортами для персонала. Чтобы открыть каталог пунктов назначения, взаимодействуйте с телепортом."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelNoPortal"
-msgid "Native portal travel did not start. Please report this message."
-msgstr "Не удалось запустить перемещение через портал игры. Сообщите об этой ошибке."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,Travelling"
-msgid "Travelling…"
-msgstr "Перемещение…"
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelIconWait"
-msgid "Please wait before changing the icon again."
-msgstr "Подождите, прежде чем снова менять значок."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelIconGone"
-msgid "This icon is unavailable. Choose another sign icon."
-msgstr "Этот значок недоступен. Выберите другой значок таблички."
-
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelIconSaved"
-msgid "Destination icon saved."
-msgstr "Значок пункта назначения сохранён."
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelTitle"
-msgid "Personnel Teleporter"
-msgstr "Телепорт для персонала"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,Close"
-msgid "Close"
-msgstr "Закрыть"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelNameHint"
-msgid "Name this teleporter"
-msgstr "Назовите этот телепорт"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelSaveName"
-msgid "Save name"
-msgstr "Сохранить имя"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelChooseIcon"
-msgid "Choose icon"
-msgstr "Выбрать значок"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelDestinations"
-msgid "DESTINATIONS   ·   Coordinates in metres   ·   50 MW at each end"
-msgstr "ПУНКТЫ НАЗНАЧЕНИЯ   ·   Координаты в метрах   ·   По 50 МВт с каждой стороны"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelSearch"
-msgid "Search destination names…"
-msgstr "Поиск пунктов назначения…"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,Previous"
-msgid "Previous"
-msgstr "Назад"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,IconsFirst"
-msgid "First 400 of {0} icons · search to narrow"
-msgstr "Первые 400 значков из {0} · уточните поиск"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,IconCount"
-msgid "{0} {0}|plural(one=icon,other=icons)"
-msgstr "{0} {0}|plural(one=значок,few=значка,many=значков,other=значка)"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,DestinationPage"
-msgid "Page {0} / {1} · {2} destinations"
-msgstr "Стр. {0} / {1} · пунктов назначения: {2}"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,Next"
-msgid "Next"
-msgstr "Далее"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelConnecting"
-msgid "Connecting to teleporter directory…"
-msgstr "Подключение к каталогу телепортов…"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelTimedOut"
-msgid "Travel request timed out. Try again."
-msgstr "Время ожидания перемещения истекло. Попробуйте ещё раз."
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelNoOthers"
-msgid "No other destinations. Build another Personnel Teleporter and connect it to power."
-msgstr "Других пунктов назначения нет. Постройте ещё один телепорт для персонала и подключите его к питанию."
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelNoMatch"
-msgid "No matching destinations. Clear the search to see every destination."
-msgstr "Ничего не найдено. Очистите поиск, чтобы увидеть все пункты назначения."
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,DestinationUnpowered"
-msgid "Unpowered"
-msgstr "Нет питания"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,DestinationReady"
-msgid "Ready · click to travel"
-msgstr "Готов · нажмите для перемещения"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,DestinationCooldown"
-msgid "Cooldown"
-msgstr "Перезарядка"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelChecking"
-msgid "Checking destination…"
-msgstr "Проверка пункта назначения…"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,IconSearch"
-msgid "Search sign icons…"
-msgstr "Поиск значков…"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,IconBack"
-msgid "Back to destinations"
-msgstr "К пунктам назначения"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,IconsLoading"
-msgid "Sign icons are still loading. Reopen the picker shortly."
-msgstr "Значки табличек ещё загружаются. Откройте выбор значка чуть позже."
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,IconDefault"
-msgid "Use default Personnel Teleporter icon"
-msgstr "Использовать стандартный значок телепорта для персонала"
-
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,IconNoMatch"
-msgid "No matching icons."
-msgstr "Подходящих значков нет."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteRow"
-msgid "{0} in / {1} out · {2}"
-msgstr "{0} вх. / {1} вых. · {2}"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteRowPaused"
-msgid "{0} in / {1} out · {2} · Paused"
-msgstr "{0} вх. / {1} вых. · {2} · Пауза"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,LoadingRoutes"
-msgid "Loading routes…"
-msgstr "Загрузка маршрутов…"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,NoChannelRoutes"
-msgid "No routes in this channel. Assign an endpoint to create one."
-msgstr "В этом канале нет маршрутов. Назначьте терминал, чтобы создать маршрут."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,NoRoutes"
-msgid "No routes yet. Enter a route name below."
-msgstr "Маршрутов пока нет. Введите имя маршрута ниже."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,NoMatchingRoutes"
-msgid "No matching routes. Clear the search or enter a new route name."
-msgstr "Подходящих маршрутов нет. Очистите поиск или введите имя нового маршрута."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConnectingNetwork"
-msgid "Connecting to the teleporter network…"
-msgstr "Подключение к сети телепортов…"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectoryNeedsPower"
-msgid "Power this hub to view its endpoint directory. Transport continues without power."
-msgstr "Подключите узел к питанию, чтобы открыть каталог терминалов. Перемещение работает и без питания."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectorySelect"
-msgid "Select a route to see its endpoints and coordinates."
-msgstr "Выберите маршрут, чтобы увидеть его терминалы и координаты."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectionIn"
-msgid "IN"
-msgstr "ВХОД"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectionOut"
-msgid "OUT"
-msgstr "ВЫХОД"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TypeFluid"
-msgid "Fluid"
-msgstr "Жидкость"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TypeItems"
-msgid "Items"
-msgstr "Предметы"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,StateDisabled"
-msgid "Disabled"
-msgstr "Отключён"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeldFluid"
-msgid "{0} m³"
-msgstr "{0} м³"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeldItems"
-msgid "{0} items"
-msgstr "{0} шт."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectoryEmpty"
-msgid "No endpoints are attached to this route."
-msgstr "К этому маршруту не подключён ни один терминал."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectoryNoMatch"
-msgid "No endpoints on this page match your filter."
-msgstr "На этой странице нет терминалов, подходящих под фильтр."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RateItems"
-msgid "{0} items/min"
-msgstr "{0} шт./мин"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RateFluid"
-msgid "{0} m³/min"
-msgstr "{0} м³/мин"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,KeyEsc"
-msgid "Esc"
-msgstr "Esc"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ChannelUnavailable"
-msgid "Unavailable channel"
-msgstr "Канал недоступен"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,Connecting"
-msgid "Connecting…"
-msgstr "Подключение…"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadChannel"
-msgid "CHANNEL"
-msgstr "КАНАЛ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadRoutes"
-msgid "ROUTES"
-msgstr "МАРШРУТЫ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,SearchRoutes"
-msgid "Search routes…"
-msgstr "Поиск маршрутов…"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadThroughput"
-msgid "THROUGHPUT"
-msgstr "ПОТОК"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadState"
-msgid "STATE"
-msgstr "СОСТОЯНИЕ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,NewRoute"
-msgid "New route"
-msgstr "Новый маршрут"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteStateActive"
-msgid "Active"
-msgstr "Активен"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteStatePaused"
-msgid "Paused"
-msgstr "Пауза"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadLabel"
-msgid "ENDPOINT LABEL"
-msgstr "НАЗВАНИЕ ТЕРМИНАЛА"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadRouteName"
-msgid "ROUTE NAME"
-msgstr "ИМЯ МАРШРУТА"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteHint"
-msgid "Choose a route or enter a new name"
-msgstr "Выберите маршрут или введите новое имя"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteTip"
-msgid "Select an existing route above, or enter a new name. Apply changes to save."
-msgstr "Выберите маршрут выше или введите новое имя. Чтобы сохранить, примените изменения."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadReceive"
-msgid "RECEIVE FROM NETWORK"
-msgstr "ПОЛУЧЕНИЕ ИЗ СЕТИ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadSend"
-msgid "SEND TO NETWORK"
-msgstr "ОТПРАВКА В СЕТЬ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ChooseRoute"
-msgid "Choose a route"
-msgstr "Выберите маршрут"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,MergeNote"
-msgid "Inputs merge; outputs share deliveries."
-msgstr "Входы объединяются, выходы делят поставки."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadBuffer"
-msgid "LOCAL BUFFER"
-msgstr "ЛОКАЛЬНЫЙ БУФЕР"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,WaitingServer"
-msgid "Waiting for server…"
-msgstr "Ожидание сервера…"
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferBusy"
+msgid "The endpoint is transferring. Try again."
+msgstr "Терминал передаёт груз. Попробуйте ещё раз."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferCollected"
+msgid "Buffered items moved to your inventory."
+msgstr "Предметы из буфера перенесены в ваш инвентарь."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferEmpty"
+msgid "This endpoint is empty."
+msgstr "Этот терминал пуст."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,BufferFluid"
@@ -935,195 +65,25 @@ msgctxt "TeleportLogistics,BufferItems"
 msgid "{0} / {1} items"
 msgstr "{0} / {1} шт."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DrainNote"
-msgid "Drain this buffer before changing routes."
-msgstr "Опустошите буфер, прежде чем менять маршрут."
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferNotItems"
+msgid "Only item endpoints can be emptied by hand."
+msgstr "Вручную можно опустошать только терминалы предметов."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,BufferPartlyCollected"
+msgid "Your inventory filled up. Some items are still buffered."
+msgstr "Ваш инвентарь заполнен. Часть предметов осталась в буфере."
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,StateEnabled"
-msgid "Enabled"
-msgstr "Включён"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,StateStandby"
-msgid "Standby"
-msgstr "Ожидание"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ToggleButton"
-msgid "Enable / standby"
-msgstr "Вкл. / ожидание"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ToggleTip"
-msgid "Contents are retained while disabled."
-msgstr "При отключении содержимое сохраняется."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,NothingBuffered"
-msgid "Nothing buffered"
-msgstr "Буфер пуст"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DisableToFlush"
-msgid "Disable to flush"
-msgstr "Отключите для слива"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DiscardsFluid"
-msgid "Discards the fluid"
-msgstr "Жидкость будет удалена"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,MovesItems"
-msgid "Moves items to you"
-msgstr "Переносит предметы к вам"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,FlushButton"
-msgid "Flush local buffer"
-msgstr "Слить локальный буфер"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,FlushTip"
-msgid "Disable the endpoint first. The fluid is destroyed."
-msgstr "Сначала отключите терминал. Жидкость будет уничтожена."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TakeButton"
-msgid "Take buffered items"
-msgstr "Забрать предметы из буфера"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TakeTip"
-msgid "Moves the buffer into your inventory. Whatever does not fit stays here."
-msgstr "Переносит содержимое буфера в ваш инвентарь. Всё, что не поместится, останется здесь."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadDirectory"
-msgid "ENDPOINT DIRECTORY"
-msgstr "КАТАЛОГ ТЕРМИНАЛОВ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,FilterHint"
-msgid "Filter endpoints on this page…"
-msgstr "Фильтр терминалов на странице…"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadEndpoint"
-msgid "ENDPOINT"
-msgstr "ТЕРМИНАЛ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadType"
-msgid "TYPE"
-msgstr "ТИП"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadBufferColumn"
-msgid "BUFFER"
-msgstr "БУФЕР"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadPosition"
-msgid "POSITION (m)"
-msgstr "КООРДИНАТЫ (м)"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,EndpointPage"
-msgid "Page {0} / {1} · {2} endpoints"
-msgstr "Стр. {0} / {1} · терминалов: {2}"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,PreviousShort"
-msgid "Prev"
-msgstr "Назад"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadHubName"
-msgid "HUB / CHANNEL NAME"
-msgstr "ИМЯ УЗЛА / КАНАЛА"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteSummary"
-msgid "{0} · {1} · {2} IN / {3} OUT · {4}"
-msgstr "{0} · {1} · {2} ВХ. / {3} ВЫХ. · {4}"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,SelectToManage"
-msgid "Select a route to manage it."
-msgstr "Выберите маршрут для управления."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteNameHint"
-msgid "Route name"
-msgstr "Имя маршрута"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RenameButton"
-msgid "Rename"
-msgstr "Переименовать"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,PauseButton"
-msgid "Pause / resume"
-msgstr "Пауза / продолжить"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ResetButton"
-msgid "Reset empty fluid route"
-msgstr "Сбросить пустой маршрут жидкости"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DeleteButton"
-msgid "Delete unused route"
-msgstr "Удалить неиспользуемый маршрут"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TitleFluid"
-msgid "Fluid Teleporter"
-msgstr "Телепорт жидкости"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TitleItem"
-msgid "Item Teleporter"
-msgstr "Телепорт предметов"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TitleFluidInput"
-msgid "Fluid Teleporter (Input)"
-msgstr "Телепорт жидкости (вход)"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TitleFluidOutput"
-msgid "Fluid Teleporter (Output)"
-msgstr "Телепорт жидкости (выход)"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TitleItemInput"
-msgid "Item Teleporter (Input)"
-msgstr "Телепорт предметов (вход)"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,TitleItemOutput"
-msgid "Item Teleporter (Output)"
-msgstr "Телепорт предметов (выход)"
+msgctxt "TeleportLogistics,Cancel"
+msgid "Cancel"
+msgstr "Отмена"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,CapsConnecting"
 msgid "CONNECTING"
 msgstr "ПОДКЛЮЧЕНИЕ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsPowered"
-msgid "POWERED"
-msgstr "ПИТАНИЕ ЕСТЬ"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsUnpowered"
-msgid "UNPOWERED"
-msgstr "НЕТ ПИТАНИЯ"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,CapsDisabled"
@@ -1136,94 +96,109 @@ msgid "ENABLED"
 msgstr "ВКЛЮЧЁН"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HubUnpowered"
-msgid "Hub unpowered. Connect power to manage routes; transport continues."
-msgstr "Узел без питания. Подключите питание, чтобы управлять маршрутами; перемещение продолжается."
+msgctxt "TeleportLogistics,CapsPowered"
+msgid "POWERED"
+msgstr "ПИТАНИЕ ЕСТЬ"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ApplyChanges"
-msgid "Apply changes"
-msgstr "Применить изменения"
+msgctxt "TeleportLogistics,CapsUnpowered"
+msgid "UNPOWERED"
+msgstr "НЕТ ПИТАНИЯ"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,Category"
+msgid "Teleporter"
+msgstr "Телепорты"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,ChannelGone"
+msgid "Channel no longer exists."
+msgstr "Канал больше не существует."
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ApplyHub"
-msgid "Apply hub name"
-msgstr "Применить имя узла"
+msgctxt "TeleportLogistics,ChannelUnavailable"
+msgid "Unavailable channel"
+msgstr "Канал недоступен"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConnectingServer"
-msgid "Connecting to server…"
-msgstr "Подключение к серверу…"
+msgctxt "TeleportLogistics,ChooseRoute"
+msgid "Choose a route"
+msgstr "Выберите маршрут"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,Validating"
-msgid "Validating with server…"
-msgstr "Проверка на сервере…"
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,Close"
+msgid "Close"
+msgstr "Закрыть"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,NameTooLong"
-msgid "Names can contain up to 64 characters."
-msgstr "Имя может содержать до 64 символов."
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigCloseWithE"
+msgid "Press E to close a teleporter window, as well as Esc. E still types normally while a text field is selected."
+msgstr "Закрывать окно телепорта клавишей E, а не только Esc. Если выбрано текстовое поле, E вводится как обычно."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,Unsaved"
-msgid "Unsaved changes · Apply to save"
-msgstr "Есть несохранённые изменения · примените их"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigCloseWithEName"
+msgid "Close windows with E"
+msgstr "Закрывать окна клавишей E"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,NoUnsaved"
-msgid "No unsaved changes"
-msgstr "Нет несохранённых изменений"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigConfirm"
+msgid "Ask before discarding a fluid endpoint's buffer. Taking items back is never destructive, so it is never confirmed."
+msgstr "Спрашивать перед удалением жидкости из буфера терминала. Изъятие предметов ничего не уничтожает, поэтому подтверждения не требует."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RefreshButton"
-msgid "Refresh"
-msgstr "Обновить"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigConfirmName"
+msgid "Confirm before flushing fluid"
+msgstr "Подтверждать слив жидкости"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConnectingTeleporter"
-msgid "Connecting to Teleporter…"
-msgstr "Подключение к телепорту…"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigDescription"
+msgid "Interface preferences. These apply to your game only and never change transport, power draw or travel timings."
+msgstr "Настройки интерфейса. Действуют только в вашей игре и не влияют на перемещение, энергопотребление и время телепортации."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,WaitingConfirm"
-msgid "Waiting for server confirmation…"
-msgstr "Ожидание подтверждения сервера…"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigLogisticsTab"
+msgid "Off: the teleporters have their own Teleporter tab in the build menu.\n\nOn: they move to the end of the Logistics tab, after the vanilla conveyors and pipes."
+msgstr "Выкл.: у телепортов своя вкладка «Телепорты» в меню строительства.\n\nВкл.: они переносятся в конец вкладки «Логистика», после стандартных конвейеров и трубопроводов."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConfirmFlush"
-msgid "Flush local fluid buffer?"
-msgstr "Слить локальный буфер жидкости?"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigLogisticsTabName"
+msgid "Show in the Logistics build menu tab"
+msgstr "Показывать на вкладке «Логистика» меню строительства"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConfirmDelete"
-msgid "Delete unused route?"
-msgstr "Удалить неиспользуемый маршрут?"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigName"
+msgid "Teleport Logistics"
+msgstr "Teleport Logistics"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConfirmReset"
-msgid "Reset fluid type?"
-msgstr "Сбросить тип жидкости?"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigRefresh"
+msgid "Seconds between refreshes of an open window, from 0.5 to 2. Your own changes and page turns still show at once. Raise it on a large network if the interface costs you frames."
+msgstr "Сколько секунд проходит между обновлениями открытого окна, от 0,5 до 2. Ваши изменения и переход по страницам отображаются сразу. Увеличьте значение, если в большой сети интерфейс снижает частоту кадров."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConfirmFlushText"
-msgid "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled."
-msgstr "Жидкость в этом терминале будет безвозвратно удалена. Подключённые трубы не затрагиваются. Терминал должен оставаться отключённым."
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigRefreshName"
+msgid "Window refresh interval"
+msgstr "Интервал обновления окна"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConfirmDeleteText"
-msgid "The selected route will be removed. No endpoints may still be attached."
-msgstr "Выбранный маршрут будет удалён. К нему не должны быть подключены терминалы."
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigRoute"
+msgid "Name the channel and route in the look-at panel."
+msgstr "Указывать канал и маршрут в подсказке при взгляде на строение."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ConfirmResetText"
-msgid "Every endpoint must be disabled and empty. Connected pipes must be empty or contain the new fluid."
-msgstr "Все терминалы должны быть отключены и пусты. Подключённые трубы должны быть пустыми или содержать новую жидкость."
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigRouteName"
+msgid "Show route when looking at a building"
+msgstr "Показывать маршрут при взгляде на строение"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,Cancel"
-msgid "Cancel"
-msgstr "Отмена"
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigThroughput"
+msgid "Write each endpoint's items or fluid per minute to FactoryGame.log once a second, for troubleshooting. In multiplayer only the host's setting counts."
+msgstr "Раз в секунду записывать в FactoryGame.log, сколько предметов или жидкости в минуту проходит через каждый терминал. Для поиска неполадок. В сетевой игре учитывается только настройка хоста."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigThroughputName"
+msgid "Log endpoint throughput"
+msgstr "Записывать поток терминалов в журнал"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,Confirm"
@@ -1231,74 +206,229 @@ msgid "Confirm"
 msgstr "Подтвердить"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,NoConfirm"
-msgid "No server confirmation received. Refresh and try again."
-msgstr "Сервер не подтвердил изменения. Обновите окно и попробуйте ещё раз."
+msgctxt "TeleportLogistics,ConfirmDelete"
+msgid "Delete unused route?"
+msgstr "Удалить неиспользуемый маршрут?"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,WaitingConnection"
-msgid "Waiting for the teleporter connection…"
-msgstr "Ожидание подключения к телепорту…"
+msgctxt "TeleportLogistics,ConfirmDeleteText"
+msgid "The selected route will be removed. No endpoints may still be attached."
+msgstr "Выбранный маршрут будет удалён. К нему не должны быть подключены терминалы."
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,BufferBusy"
-msgid "The endpoint is transferring. Try again."
-msgstr "Терминал передаёт груз. Попробуйте ещё раз."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmFlush"
+msgid "Flush local fluid buffer?"
+msgstr "Слить локальный буфер жидкости?"
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,BufferEmpty"
-msgid "This endpoint is empty."
-msgstr "Этот терминал пуст."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmFlushText"
+msgid "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled."
+msgstr "Жидкость в этом терминале будет безвозвратно удалена. Подключённые трубы не затрагиваются. Терминал должен оставаться отключённым."
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,BufferCollected"
-msgid "Buffered items moved to your inventory."
-msgstr "Предметы из буфера перенесены в ваш инвентарь."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmReset"
+msgid "Reset fluid type?"
+msgstr "Сбросить тип жидкости?"
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,BufferPartlyCollected"
-msgid "Your inventory filled up. Some items are still buffered."
-msgstr "Ваш инвентарь заполнен. Часть предметов осталась в буфере."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmResetText"
+msgid "Every endpoint must be disabled and empty. Connected pipes must be empty or contain the new fluid."
+msgstr "Все терминалы должны быть отключены и пусты. Подключённые трубы должны быть пустыми или содержать новую жидкость."
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,BufferNotItems"
-msgid "Only item endpoints can be emptied by hand."
-msgstr "Вручную можно опустошать только терминалы предметов."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,Connecting"
+msgid "Connecting…"
+msgstr "Подключение…"
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,FlushedFluid"
-msgid "Local fluid buffer flushed. Attached pipes are unchanged."
-msgstr "Локальный буфер жидкости слит. Подключённые трубы не затронуты."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConnectingNetwork"
+msgid "Connecting to the teleporter network…"
+msgstr "Подключение к сети телепортов…"
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,FlushBlockedFluid"
-msgid "Disable the fluid endpoint before flushing its local buffer."
-msgstr "Отключите терминал жидкости, прежде чем сливать его локальный буфер."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConnectingServer"
+msgid "Connecting to server…"
+msgstr "Подключение к серверу…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConnectingTeleporter"
+msgid "Connecting to Teleporter…"
+msgstr "Подключение к телепорту…"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,DefaultChannel"
+msgid "Default"
+msgstr "По умолчанию"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,DefaultRoutesInWorld"
+msgid "Default routes are managed from a hub in the world, not in a blueprint."
+msgstr "Маршрутами по умолчанию управляют из узла в мире, а не в чертеже."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DeleteButton"
+msgid "Delete unused route"
+msgstr "Удалить неиспользуемый маршрут"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,DestinationCooldown"
+msgid "Cooldown"
+msgstr "Перезарядка"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,DestinationPage"
+msgid "Page {0} / {1} · {2} destinations"
+msgstr "Стр. {0} / {1} · пунктов назначения: {2}"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,DestinationReady"
+msgid "Ready · click to travel"
+msgstr "Готов · нажмите для перемещения"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,DestinationUnpowered"
+msgid "Unpowered"
+msgstr "Нет питания"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectionIn"
+msgid "IN"
+msgstr "ВХОД"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectionOut"
+msgid "OUT"
+msgstr "ВЫХОД"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectoryEmpty"
+msgid "No endpoints are attached to this route."
+msgstr "К этому маршруту не подключён ни один терминал."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectoryNeedsPower"
+msgid "Power this hub to view its endpoint directory. Transport continues without power."
+msgstr "Подключите узел к питанию, чтобы открыть каталог терминалов. Перемещение работает и без питания."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectoryNoMatch"
+msgid "No endpoints on this page match your filter."
+msgstr "На этой странице нет терминалов, подходящих под фильтр."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DirectorySelect"
+msgid "Select a route to see its endpoints and coordinates."
+msgstr "Выберите маршрут, чтобы увидеть его терминалы и координаты."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DisableToFlush"
+msgid "Disable to flush"
+msgstr "Отключите для слива"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DiscardsFluid"
+msgid "Discards the fluid"
+msgstr "Жидкость будет удалена"
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,DismantledClose"
+msgid "This teleporter is being dismantled. Close this window."
+msgstr "Этот телепорт сносят. Закройте это окно."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,DrainBeforeReset"
+msgid "Disable and drain every endpoint before resetting the fluid type."
+msgstr "Отключите и опустошите все терминалы, прежде чем сбрасывать тип жидкости."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,DrainFirst"
+msgid "Drain the endpoint before changing its route."
+msgstr "Опустошите терминал, прежде чем менять маршрут."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,DrainNote"
+msgid "Drain this buffer before changing routes."
+msgstr "Опустошите буфер, прежде чем менять маршрут."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,EndpointDisabled"
+msgid "Endpoint disabled. Contents are retained."
+msgstr "Терминал отключён. Содержимое сохранено."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,EndpointEnabled"
+msgid "Endpoint enabled."
+msgstr "Терминал включён."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,EndpointPage"
+msgid "Page {0} / {1} · {2} endpoints"
+msgstr "Стр. {0} / {1} · терминалов: {2}"
 
 #: TeleportLogisticsSubsystem.h
 msgctxt "TeleportLogistics,EndpointSaved"
 msgid "Endpoint saved."
 msgstr "Терминал сохранён."
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,HubRenamed"
-msgid "Hub renamed. Connections are unchanged."
-msgstr "Узел переименован. Подключения не изменились."
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,EndpointTransferring"
+msgid "Endpoint is transferring. Disable it, then change its route."
+msgstr "Терминал передаёт груз. Отключите его, затем смените маршрут."
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,RoutePaused"
-msgid "Route paused; output buffers can drain."
-msgstr "Маршрут приостановлен; выходные буферы могут опустошаться."
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,FilterHint"
+msgid "Filter endpoints on this page…"
+msgstr "Фильтр терминалов на странице…"
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,RouteResumed"
-msgid "Route resumed."
-msgstr "Маршрут возобновлён."
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,FluidInput"
+msgid "Fluid (In)"
+msgstr "Жидкость (вход)"
 
-#: TeleportLogisticsSubsystem.h
-msgctxt "TeleportLogistics,RouteRenamed"
-msgid "Route renamed without disconnecting endpoints."
-msgstr "Маршрут переименован, терминалы остались подключены."
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,FluidInputDescription"
+msgid "Accepts pipe contents into a type-safe fluid route."
+msgstr "Принимает жидкость из трубы на маршрут, рассчитанный на один тип жидкости."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidInputDescriptor"
+msgid "Fluid (In)"
+msgstr "Жидкость (вход)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidInputDescriptorDescription"
+msgid "Accepts pipe contents into a type-safe fluid route."
+msgstr "Принимает жидкость из трубы на маршрут, рассчитанный на один тип жидкости."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidInputShort"
+msgid "Fluid (In)"
+msgstr "Жидкость (вход)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,FluidOutput"
+msgid "Fluid (Out)"
+msgstr "Жидкость (выход)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,FluidOutputDescription"
+msgid "Supplies fluid received by every input on the same route."
+msgstr "Выдаёт жидкость, полученную всеми входами того же маршрута."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidOutputDescriptor"
+msgid "Fluid (Out)"
+msgstr "Жидкость (выход)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidOutputDescriptorDescription"
+msgid "Supplies fluid received by every input on the same route."
+msgstr "Выдаёт жидкость, полученную всеми входами того же маршрута."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,FluidOutputShort"
+msgid "Fluid (Out)"
+msgstr "Жидкость (выход)"
 
 #: TeleportLogisticsSubsystem.h
 msgctxt "TeleportLogistics,FluidReset"
@@ -1306,7 +436,877 @@ msgid "Fluid type reset. Connected pipes must also contain the new fluid or be e
 msgstr "Тип жидкости сброшен. Подключённые трубы тоже должны содержать новую жидкость или быть пустыми."
 
 #: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,FlushBlockedFluid"
+msgid "Disable the fluid endpoint before flushing its local buffer."
+msgstr "Отключите терминал жидкости, прежде чем сливать его локальный буфер."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,FlushButton"
+msgid "Flush local buffer"
+msgstr "Слить локальный буфер"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,FlushTip"
+msgid "Disable the endpoint first. The fluid is destroyed."
+msgstr "Сначала отключите терминал. Жидкость будет уничтожена."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,FlushedFluid"
+msgid "Local fluid buffer flushed. Attached pipes are unchanged."
+msgstr "Локальный буфер жидкости слит. Подключённые трубы не затронуты."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadBuffer"
+msgid "LOCAL BUFFER"
+msgstr "ЛОКАЛЬНЫЙ БУФЕР"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadBufferColumn"
+msgid "BUFFER"
+msgstr "БУФЕР"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadChannel"
+msgid "CHANNEL"
+msgstr "КАНАЛ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadDirectory"
+msgid "ENDPOINT DIRECTORY"
+msgstr "КАТАЛОГ ТЕРМИНАЛОВ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadEndpoint"
+msgid "ENDPOINT"
+msgstr "ТЕРМИНАЛ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadHubName"
+msgid "HUB / CHANNEL NAME"
+msgstr "ИМЯ УЗЛА / КАНАЛА"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadLabel"
+msgid "ENDPOINT LABEL"
+msgstr "НАЗВАНИЕ ТЕРМИНАЛА"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadPosition"
+msgid "POSITION (m)"
+msgstr "КООРДИНАТЫ (м)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadReceive"
+msgid "RECEIVE FROM NETWORK"
+msgstr "ПОЛУЧЕНИЕ ИЗ СЕТИ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadRouteName"
+msgid "ROUTE NAME"
+msgstr "ИМЯ МАРШРУТА"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadRoutes"
+msgid "ROUTES"
+msgstr "МАРШРУТЫ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadSend"
+msgid "SEND TO NETWORK"
+msgstr "ОТПРАВКА В СЕТЬ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadState"
+msgid "STATE"
+msgstr "СОСТОЯНИЕ"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadThroughput"
+msgid "THROUGHPUT"
+msgstr "ПОТОК"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadType"
+msgid "TYPE"
+msgstr "ТИП"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeldFluid"
+msgid "{0} m³"
+msgstr "{0} м³"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeldItems"
+msgid "{0} items"
+msgstr "{0} шт."
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,Hub"
+msgid "Teleporter Hub"
+msgstr "Узел телепортов"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,HubDescription"
+msgid "Creates a named channel and provides powered network management."
+msgstr "Создаёт именованный канал и позволяет управлять сетью при подключённом питании."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,HubDescriptor"
+msgid "Teleporter Hub"
+msgstr "Узел телепортов"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,HubDescriptorDescription"
+msgid "Creates a named channel and provides powered network management."
+msgstr "Создаёт именованный канал и позволяет управлять сетью при подключённом питании."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,HubNameUsed"
+msgid "That hub name is already used."
+msgstr "Это имя узла уже занято."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,HubNeedsPower"
+msgid "Connect power to unlock the directory and route controls. Transport continues without hub power."
+msgstr "Подключите питание, чтобы открыть каталог и управление маршрутами. Перемещение работает и без питания узла."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,HubRegistering"
+msgid "Hub is still registering. Try again."
+msgstr "Узел ещё регистрируется. Попробуйте ещё раз."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,HubRenamed"
+msgid "Hub renamed. Connections are unchanged."
+msgstr "Узел переименован. Подключения не изменились."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,HubShort"
+msgid "Hub"
+msgstr "Узел"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HubUnpowered"
+msgid "Hub unpowered. Connect power to manage routes; transport continues."
+msgstr "Узел без питания. Подключите питание, чтобы управлять маршрутами; перемещение продолжается."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconBack"
+msgid "Back to destinations"
+msgstr "К пунктам назначения"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconCount"
+msgid "{0} {0}|plural(one=icon,other=icons)"
+msgstr "{0} {0}|plural(one=значок,few=значка,many=значков,other=значка)"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconDefault"
+msgid "Use default Personnel Teleporter icon"
+msgstr "Использовать стандартный значок телепорта для персонала"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconNoMatch"
+msgid "No matching icons."
+msgstr "Подходящих значков нет."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconSearch"
+msgid "Search sign icons…"
+msgstr "Поиск значков…"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconsFirst"
+msgid "First 400 of {0} icons · search to narrow"
+msgstr "Первые 400 значков из {0} · уточните поиск"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,IconsLoading"
+msgid "Sign icons are still loading. Reopen the picker shortly."
+msgstr "Значки табличек ещё загружаются. Откройте выбор значка чуть позже."
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,ItemInput"
+msgid "Item (In)"
+msgstr "Предметы (вход)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,ItemInputDescription"
+msgid "Accepts any conveyor item into a named teleporter route."
+msgstr "Принимает любые предметы с конвейера на именованный маршрут телепорта."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemInputDescriptor"
+msgid "Item (In)"
+msgstr "Предметы (вход)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemInputDescriptorDescription"
+msgid "Accepts any conveyor item into a named teleporter route."
+msgstr "Принимает любые предметы с конвейера на именованный маршрут телепорта."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemInputShort"
+msgid "Item (In)"
+msgstr "Предметы (вход)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,ItemOutput"
+msgid "Item (Out)"
+msgstr "Предметы (выход)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,ItemOutputDescription"
+msgid "Outputs items received by every input on the same route."
+msgstr "Выдаёт предметы, полученные всеми входами того же маршрута."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemOutputDescriptor"
+msgid "Item (Out)"
+msgstr "Предметы (выход)"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemOutputDescriptorDescription"
+msgid "Outputs items received by every input on the same route."
+msgstr "Выдаёт предметы, полученные всеми входами того же маршрута."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,ItemOutputShort"
+msgid "Item (Out)"
+msgstr "Предметы (выход)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,KeyEsc"
+msgid "Esc"
+msgstr "Esc"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,LoadingRoutes"
+msgid "Loading routes…"
+msgstr "Загрузка маршрутов…"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,LookAtRoute"
+msgid "Route: {0}"
+msgstr "Маршрут: {0}"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,LookAtRouteDisabled"
+msgid "Route: {0} (disabled)"
+msgstr "Маршрут: {0} (терминал отключён)"
+
+#: TeleportLogisticsBuilding.cpp
+msgctxt "TeleportLogistics,LookAtUnassigned"
+msgid "unassigned"
+msgstr "не назначен"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapDisabled"
+msgid "{0} / {1} [DISABLED] / {2}"
+msgstr "{0} / {1} [ОТКЛЮЧЁН] / {2}"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapFluidInput"
+msgid "Fluid Input"
+msgstr "Вход жидкости"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapFluidOutput"
+msgid "Fluid Output"
+msgstr "Выход жидкости"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapItemsInput"
+msgid "Items Input"
+msgstr "Вход предметов"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MapItemsOutput"
+msgid "Items Output"
+msgstr "Выход предметов"
+
+#: TeleportLogisticsMap.cpp
+msgctxt "TeleportLogistics,MapLogistics"
+msgid "Teleport Logistics"
+msgstr "Teleport Logistics"
+
+#: TeleportLogisticsMap.cpp
+msgctxt "TeleportLogistics,MapPersonnel"
+msgid "Teleport Personnel"
+msgstr "Телепорты для персонала"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MergeNote"
+msgid "Inputs merge; outputs share deliveries."
+msgstr "Входы объединяются, выходы делят поставки."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,Milestone"
+msgid "Teleport Logistics"
+msgstr "Teleport Logistics"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,MilestoneDescription"
+msgid "Connect distant factories with mixed-item and fluid routes. Add powered hubs to organise and monitor your network."
+msgstr "Свяжите удалённые заводы маршрутами для любых предметов и жидкостей. Добавьте узлы с питанием, чтобы упорядочить сеть и следить за ней."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MovesItems"
+msgid "Moves items to you"
+msgstr "Переносит предметы к вам"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,NameOtherType"
+msgid "That name belongs to a different transport type. Choose another route."
+msgstr "Это имя занято маршрутом для другого типа груза. Выберите другой маршрут."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NameTooLong"
+msgid "Names can contain up to 64 characters."
+msgstr "Имя может содержать до 64 символов."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,NetworkLoading"
+msgid "Teleporter network is still loading."
+msgstr "Сеть телепортов ещё загружается."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,NetworkOnline"
+msgid "Network online · {0} channels · {1} routes"
+msgstr "Сеть работает · каналов: {0} · маршрутов: {1}"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NewRoute"
+msgid "New route"
+msgstr "Новый маршрут"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,Next"
+msgid "Next"
+msgstr "Далее"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoChannelRoutes"
+msgid "No routes in this channel. Assign an endpoint to create one."
+msgstr "В этом канале нет маршрутов. Назначьте терминал, чтобы создать маршрут."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoConfirm"
+msgid "No server confirmation received. Refresh and try again."
+msgstr "Сервер не подтвердил изменения. Обновите окно и попробуйте ещё раз."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoMatchingRoutes"
+msgid "No matching routes. Clear the search or enter a new route name."
+msgstr "Подходящих маршрутов нет. Очистите поиск или введите имя нового маршрута."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoRoutes"
+msgid "No routes yet. Enter a route name below."
+msgstr "Маршрутов пока нет. Введите имя маршрута ниже."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NoUnsaved"
+msgid "No unsaved changes"
+msgstr "Нет несохранённых изменений"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,NothingBuffered"
+msgid "Nothing buffered"
+msgstr "Буфер пуст"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,OnlyFluidReset"
+msgid "Only fluid routes can reset their fluid type."
+msgstr "Сбросить тип жидкости можно только у маршрутов жидкости."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,OutOfRange"
+msgid "Outside interaction range. Move closer to the teleporter building."
+msgstr "Слишком далеко. Подойдите ближе к телепорту."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,PasteUnavailable"
+msgid "Copied route is unavailable or uses a different transport type."
+msgstr "Скопированный маршрут недоступен или предназначен для другого типа груза."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PathPaused"
+msgid "{0} [PAUSED]"
+msgstr "{0} [ПАУЗА]"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PauseButton"
+msgid "Pause / resume"
+msgstr "Пауза / продолжить"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,PersonnelHub"
+msgid "Personnel Teleporter"
+msgstr "Телепорт для персонала"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,PersonnelHubDesc"
+msgid "Travel between powered Personnel Teleporters. Open the destination directory with Use."
+msgstr "Позволяет перемещаться между подключёнными к питанию телепортами для персонала. Чтобы открыть каталог пунктов назначения, взаимодействуйте с телепортом."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PowerHubControls"
+msgid "Power the hub to use its management controls."
+msgstr "Подключите узел к питанию, чтобы управлять им."
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PowerHubRoutes"
+msgid "Power the hub to manage routes."
+msgstr "Подключите узел к питанию, чтобы управлять маршрутами."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,Previous"
+msgid "Previous"
+msgstr "Назад"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PreviousShort"
+msgid "Prev"
+msgstr "Назад"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RateFluid"
+msgid "{0} m³/min"
+msgstr "{0} м³/мин"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RateItems"
+msgid "{0} items/min"
+msgstr "{0} шт./мин"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RefreshButton"
+msgid "Refresh"
+msgstr "Обновить"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RenameButton"
+msgid "Rename"
+msgstr "Переименовать"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ResetButton"
+msgid "Reset empty fluid route"
+msgstr "Сбросить пустой маршрут жидкости"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,RouteHasEndpoints"
+msgid "Move or dismantle attached endpoints before deleting a route."
+msgstr "Прежде чем удалить маршрут, переназначьте или снесите его терминалы."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteHint"
+msgid "Choose a route or enter a new name"
+msgstr "Выберите маршрут или введите новое имя"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,RouteLimit"
+msgid "Up to 256 routes are supported per channel. Remove unused routes at a hub."
+msgstr "Поддерживается до 256 маршрутов на канал. Удалите неиспользуемые в узле."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteNameHint"
+msgid "Route name"
+msgstr "Имя маршрута"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,RouteNameUsed"
+msgid "Route name is already used."
+msgstr "Имя маршрута уже занято."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,RoutePasted"
+msgid "Route settings pasted."
+msgstr "Настройки маршрута вставлены."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RoutePaused"
+msgid "Route paused; output buffers can drain."
+msgstr "Маршрут приостановлен; выходные буферы могут опустошаться."
+
+#: TeleportLogisticsSubsystem.h
 msgctxt "TeleportLogistics,RouteRemoved"
 msgid "Unused route removed."
 msgstr "Неиспользуемый маршрут удалён."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteRenamed"
+msgid "Route renamed without disconnecting endpoints."
+msgstr "Маршрут переименован, терминалы остались подключены."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteResumed"
+msgid "Route resumed."
+msgstr "Маршрут возобновлён."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteRow"
+msgid "{0} in / {1} out · {2}"
+msgstr "{0} вх. / {1} вых. · {2}"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteRowPaused"
+msgid "{0} in / {1} out · {2} · Paused"
+msgstr "{0} вх. / {1} вых. · {2} · Пауза"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteStateActive"
+msgid "Active"
+msgstr "Активен"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteStatePaused"
+msgid "Paused"
+msgstr "Пауза"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteSummary"
+msgid "{0} · {1} · {2} IN / {3} OUT · {4}"
+msgstr "{0} · {1} · {2} ВХ. / {3} ВЫХ. · {4}"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteTip"
+msgid "Select an existing route above, or enter a new name. Apply changes to save."
+msgstr "Выберите маршрут выше или введите новое имя. Чтобы сохранить, примените изменения."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,SearchRoutes"
+msgid "Search routes…"
+msgstr "Поиск маршрутов…"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,SelectOwnRoute"
+msgid "Select a route belonging to this hub or Default."
+msgstr "Выберите маршрут этого узла или канала «По умолчанию»."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,SelectToManage"
+msgid "Select a route to manage it."
+msgstr "Выберите маршрут для управления."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,StateDisabled"
+msgid "Disabled"
+msgstr "Отключён"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,StateEnabled"
+msgid "Enabled"
+msgstr "Включён"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,StateStandby"
+msgid "Standby"
+msgstr "Ожидание"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,SubCategory"
+msgid "Teleporter Network"
+msgstr "Сеть телепортов"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TakeButton"
+msgid "Take buffered items"
+msgstr "Забрать предметы из буфера"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TakeTip"
+msgid "Moves the buffer into your inventory. Whatever does not fit stays here."
+msgstr "Переносит содержимое буфера в ваш инвентарь. Всё, что не поместится, останется здесь."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleFluid"
+msgid "Fluid Teleporter"
+msgstr "Телепорт жидкости"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleFluidInput"
+msgid "Fluid Teleporter (Input)"
+msgstr "Телепорт жидкости (вход)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleFluidOutput"
+msgid "Fluid Teleporter (Output)"
+msgstr "Телепорт жидкости (выход)"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,TitleHub"
+msgid "Teleporter Hub"
+msgstr "Узел телепортов"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleItem"
+msgid "Item Teleporter"
+msgstr "Телепорт предметов"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleItemInput"
+msgid "Item Teleporter (Input)"
+msgstr "Телепорт предметов (вход)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TitleItemOutput"
+msgid "Item Teleporter (Output)"
+msgstr "Телепорт предметов (выход)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ToggleButton"
+msgid "Enable / standby"
+msgstr "Вкл. / ожидание"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ToggleTip"
+msgid "Contents are retained while disabled."
+msgstr "При отключении содержимое сохраняется."
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,TooManyChanges"
+msgid "Too many changes at once. Try again."
+msgstr "Слишком много изменений сразу. Попробуйте ещё раз."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelBothReady"
+msgid "Both teleporters must be powered, idle and intact."
+msgstr "Оба телепорта должны быть подключены к питанию, свободны и целы."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelChecking"
+msgid "Checking destination…"
+msgstr "Проверка пункта назначения…"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelChooseIcon"
+msgid "Choose icon"
+msgstr "Выбрать значок"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelConnecting"
+msgid "Connecting to teleporter directory…"
+msgstr "Подключение к каталогу телепортов…"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelDead"
+msgid "Cannot travel while dead."
+msgstr "Нельзя перемещаться, пока вы мертвы."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelDepartureBlocked"
+msgid "The departure platform is blocked."
+msgstr "Платформа отправления заблокирована."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelDescriptor"
+msgid "Personnel Teleporter"
+msgstr "Телепорт для персонала"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelDescriptorInfo"
+msgid "Select any powered Personnel Teleporter as a destination. Requires 50 MW at both ends. Choose a destination from the directory to travel."
+msgstr "Пунктом назначения может быть любой подключённый к питанию телепорт для персонала. Требует по 50 МВт с обеих сторон. Чтобы переместиться, выберите пункт назначения в каталоге."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelDestinations"
+msgid "DESTINATIONS   ·   Coordinates in metres   ·   50 MW at each end"
+msgstr "ПУНКТЫ НАЗНАЧЕНИЯ   ·   Координаты в метрах   ·   По 50 МВт с каждой стороны"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelDismantled"
+msgid "This teleporter is being dismantled."
+msgstr "Этот телепорт сносят."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelEnterName"
+msgid "Enter a teleporter name."
+msgstr "Введите имя телепорта."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelIconGone"
+msgid "This icon is unavailable. Choose another sign icon."
+msgstr "Этот значок недоступен. Выберите другой значок таблички."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelIconSaved"
+msgid "Destination icon saved."
+msgstr "Значок пункта назначения сохранён."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelIconWait"
+msgid "Please wait before changing the icon again."
+msgstr "Подождите, прежде чем снова менять значок."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelLandingBlocked"
+msgid "Destination landing area is blocked."
+msgstr "Место прибытия в пункте назначения заблокировано."
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelMilestone"
+msgid "Teleport Personnel Transport"
+msgstr "Телепортация персонала"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelMilestoneInfo"
+msgid "Unlock a network of powered Personnel Teleporters for long-distance Pioneer travel."
+msgstr "Открывает сеть телепортов для персонала, которые переносят первопроходцев на большие расстояния. Требуется питание."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelNameHint"
+msgid "Name this teleporter"
+msgstr "Назовите этот телепорт"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelNameSaved"
+msgid "Teleporter name saved."
+msgstr "Имя телепорта сохранено."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelNeedsPower"
+msgid "Connect power to this teleporter to travel."
+msgstr "Чтобы переместиться, подключите этот телепорт к питанию."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelNoMatch"
+msgid "No matching destinations. Clear the search to see every destination."
+msgstr "Ничего не найдено. Очистите поиск, чтобы увидеть все пункты назначения."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelNoOthers"
+msgid "No other destinations. Build another Personnel Teleporter and connect it to power."
+msgstr "Других пунктов назначения нет. Постройте ещё один телепорт для персонала и подключите его к питанию."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelNoPortal"
+msgid "Native portal travel did not start. Please report this message."
+msgstr "Не удалось запустить перемещение через портал игры. Сообщите об этой ошибке."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelOutOfRange"
+msgid "Move closer to the Personnel Teleporter."
+msgstr "Подойдите ближе к телепорту для персонала."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelPick"
+msgid "Click a ready destination to travel. Both teleporters require 50 MW."
+msgstr "Нажмите на готовый пункт назначения, чтобы переместиться. Каждому телепорту требуется 50 МВт."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelRenameWait"
+msgid "Please wait before renaming again."
+msgstr "Подождите, прежде чем переименовывать снова."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelSaveName"
+msgid "Save name"
+msgstr "Сохранить имя"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelSearch"
+msgid "Search destination names…"
+msgstr "Поиск пунктов назначения…"
+
+#: TeleportLogisticsContent.cpp
+msgctxt "TeleportLogistics,TravelShort"
+msgid "Personnel"
+msgstr "Персонал"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelSingleLine"
+msgid "Use a single-line name."
+msgstr "Имя должно занимать одну строку."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelTimedOut"
+msgid "Travel request timed out. Try again."
+msgstr "Время ожидания перемещения истекло. Попробуйте ещё раз."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelTitle"
+msgid "Personnel Teleporter"
+msgstr "Телепорт для персонала"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelTryWait"
+msgid "Please wait before trying again."
+msgstr "Подождите, прежде чем пробовать снова."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelVehicle"
+msgid "Leave your vehicle or finish the current journey first."
+msgstr "Сначала выйдите из транспорта или завершите текущее перемещение."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelWait"
+msgid "Waiting for the teleporter and player to reach the server."
+msgstr "Ожидание передачи данных телепорта и игрока на сервер."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,Travelling"
+msgid "Travelling…"
+msgstr "Перемещение…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TypeFluid"
+msgid "Fluid"
+msgstr "Жидкость"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,TypeItems"
+msgid "Items"
+msgstr "Предметы"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,Unassigned"
+msgid "Unassigned"
+msgstr "Не назначен"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,UnknownAction"
+msgid "Unknown action."
+msgstr "Неизвестное действие."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,Unsaved"
+msgid "Unsaved changes · Apply to save"
+msgstr "Есть несохранённые изменения · примените их"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,Validating"
+msgid "Validating with server…"
+msgstr "Проверка на сервере…"
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,WaitInstance"
+msgid "Waiting for the server's teleporter instance…"
+msgstr "Ожидание данных телепорта с сервера…"
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,WaitPlaced"
+msgid "Waiting for the placed teleporter to reach the server…"
+msgstr "Ожидание передачи построенного телепорта на сервер…"
+
+#: TeleportLogisticsRemoteCall.cpp
+msgctxt "TeleportLogistics,WaitPlayer"
+msgid "Waiting for the player connection…"
+msgstr "Ожидание подключения игрока…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,WaitingConfirm"
+msgid "Waiting for server confirmation…"
+msgstr "Ожидание подтверждения сервера…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,WaitingConnection"
+msgid "Waiting for the teleporter connection…"
+msgstr "Ожидание подключения к телепорту…"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,WaitingServer"
+msgid "Waiting for server…"
+msgstr "Ожидание сервера…"
 

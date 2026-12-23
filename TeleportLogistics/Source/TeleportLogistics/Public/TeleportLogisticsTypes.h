@@ -90,8 +90,8 @@ struct FTeleportLogisticsSnapshot
     UPROPERTY()
     TArray<FTeleportLogisticsChannel> Channels;
     // The channel these routes were asked for. Routes holds that channel's routes, the
-    // context's own channel's (a hub's, or an endpoint's assigned route's) and the
-    // selected route, not the whole network.
+    // context's own channel's (a hub's, or an endpoint's assigned route's) if both fit in one
+    // channel's limit, the assigned route and the selected route, not the whole network.
     UPROPERTY()
     FGuid Channel;
     UPROPERTY()

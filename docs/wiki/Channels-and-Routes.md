@@ -16,7 +16,7 @@ Press **E** on an endpoint, choose or create a route, and apply. The picker sear
 
 Route names are scoped to their channel, so `overflow` on Default and `overflow` on a hub channel are different routes. Pick names that say what the cargo is or where it goes. `plates-to-sink` beats `route 4` when you come back in a month.
 
-The network supports up to **256 routes**.
+Each channel supports up to **256 routes**.
 
 ## Reassigning an endpoint
 
@@ -40,7 +40,7 @@ Without a hub, assign the endpoints to a new route name instead. A route created
 
 A connected pipe still holding the old fluid re-pins the route the moment an endpoint is re-enabled, so drain or repurpose the pipes first.
 
-Route names persist once created, including after the last endpoint on them moves away or is dismantled while the world is being torn down. Dismantling the last endpoint of a route reclaims it. The 256-route limit counts stored routes, not only those currently carrying cargo, and a powered hub can delete any route that has no endpoints attached.
+Route names persist once created, including after the last endpoint on them moves away or is dismantled while the world is being torn down. Dismantling the last endpoint of a route reclaims it. The limit of 256 routes per channel counts stored routes, not only those currently carrying cargo, and a powered hub can delete any route that has no endpoints attached.
 
 ## Renaming and pausing
 
