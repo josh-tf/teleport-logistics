@@ -119,7 +119,6 @@ def main() -> None:
         "TeleportLogistics.uplugin",
         "Resources/SFUIKIT-NOTICE.md",
         "Resources/NAMEPLATE-NOTICE.md",
-        "Resources/MODELING-NOTICE.md",
         "Resources/ICONS-NOTICE.md",
     )
     def paks(platform: str) -> tuple[str, ...]:

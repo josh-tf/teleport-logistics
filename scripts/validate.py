@@ -112,14 +112,10 @@ print(f"PASS: native source structure, multiplayer RPC validation, use prompt, m
       f"and hub power visuals; {native_class_count} native classes")
 
 model_names = ("ItemInput", "ItemOutput", "FluidInput", "FluidOutput", "Hub", "TravelHub")
-expected_slots = {
-    "SM_TeleporterItemInput": {"decal_custom", "factory", "decal_color", "signal", "screen"},
-    "SM_TeleporterItemOutput": {"decal_custom", "factory", "decal_color", "signal", "screen"},
-    "SM_TeleporterFluidInput": {"decal_custom", "factory", "decal_color", "decal_normal", "signal", "screen"},
-    "SM_TeleporterFluidOutput": {"decal_custom", "factory", "decal_color", "decal_normal", "signal", "screen"},
-    "SM_TeleporterTravelHub": {"decal_custom", "factory", "signal", "screen"},
-    "SM_TeleporterHub": {"decal_custom", "factory", "signal", "screen"},
-}
+building_slots = {"factory", "signal", "screen", "decal", "panel"}
+expected_slots = {"SM_Teleporter" + name: building_slots - ({"panel"} if name.startswith("Fluid") else set())
+                  for name in model_names}
+collision = json.loads((root / "assets/models/collision.json").read_text())
 models = sorted((root / "assets/models").glob("*.obj"))
 assert {path.stem for path in models} == {"SM_Teleporter" + name for name in model_names}
 triangles = 0
@@ -156,11 +152,10 @@ for path in models:
     low = tuple(min(point[i] for point in vertices) for i in range(3))
     high = tuple(max(point[i] for point in vertices) for i in range(3))
     assert low[2] >= -0.01, path
-    if path.stem == "SM_TeleporterHub":
-        assert 290 < high[0] - low[0] < 310 and 599 < high[1] - low[1] < 601, path
-        assert 298 < high[2] - low[2] < 302, path
-    else:
-        assert high[0] - low[0] >= 350 and high[1] - low[1] >= 280, path
+    # The importer checks the same bounds, in Unreal's axes: the OBJ import negates Y.
+    want = collision[path.stem.removeprefix("SM_Teleporter")]["bounds"]
+    got = [[low[0], -high[1], low[2]], [high[0], -low[1], high[2]]]
+    assert all(abs(a - b) < 0.2 for x, y in zip(got, want) for a, b in zip(x, y)), (path, got, want)
     for face in faces:
         assert len(face) == 3 and all(0 <= index < len(vertices) for index in face), path
         a, b, c = (vertices[index] for index in face)
@@ -189,16 +184,19 @@ for path in icons:
     alpha = image.getchannel("A").getextrema()
     assert alpha == (0, 255), (path, alpha)
 textures = sorted((root / "assets/textures").glob("*.png"))
-assert [path.name for path in textures] == ["T_TeleporterDetails.png", "T_TeleporterScreen_Grid.png"]
-assert Image.open(textures[0]).size == (2048, 1024)
+assert [path.name for path in textures] == [
+    "T_TeleporterLightIn_BC.png", "T_TeleporterLightOut_BC.png", "T_TeleporterLight_AOMasks.png",
+    "T_TeleporterLight_N.png", "T_TeleporterLight_Refl.png", "T_TeleporterScreen_Grid.png"]
+assert Image.open(textures[-1]).size == (2048, 1024)
 print("PASS: twelve 3D descriptor captures, five transparent map markers, native-style "
-      "category/milestone art, and two atlas textures")
+      "category/milestone art, the lamp textures and the screen atlas")
 
 expected_packages = {
-    "Models": [f"SM_Teleporter{name}" for name in model_names] + ["M_TeleporterScreen", "M_TeleporterSignalOff", "M_TeleporterDetails", "MI_TeleporterFactory"],
+    "Models": [f"SM_Teleporter{name}" for name in model_names] + ["M_TeleporterScreen", "M_TeleporterSignalOff",
+               "MI_TeleporterFactory", "MI_TeleporterLightIn", "MI_TeleporterLightOut"],
     "Icons": [path.stem for path in icons] + [f"MI_TeleporterMap{name}" for name in model_names if name != "TravelHub"],
     "UI": [f"T_TeleporterUI_{name}" for name in ("Plate", "Well", "Meter")],
-    "Textures": ["T_TeleporterScreen_Grid", "T_TeleporterDetails"],
+    "Textures": [path.stem for path in textures],
 }
 for asset_type, names in expected_packages.items():
     directory = plugin / "Content" / asset_type

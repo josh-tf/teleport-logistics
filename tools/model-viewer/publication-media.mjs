@@ -14,7 +14,7 @@ for(const [name,label,tier] of models){
  const data=(await readFile(source)).toString('base64');
  cards.push(`<article${tier==='TIER 9'?' class="late"':''}><img alt="${label}" src="data:image/png;base64,${data}"><p>${label}</p><span>${tier}</span></article>`);
 }
-// Open Sans already ships with the mod for the in-world plates. Embedding it keeps
+// Embedding Open Sans keeps
 // the banner off whatever the headless browser would otherwise fall back to.
 const face=(await readFile(path.join(root,'assets/vendor/OpenSans/OpenSans-Bold.ttf'))).toString('base64');
 await copyFile(path.join(root,'assets/icons/T_TeleporterMilestone_512.png'),path.join(out,'icon-512.png'));

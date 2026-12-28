@@ -8,12 +8,6 @@ from pathlib import Path
 # newly imported DLC folders before asking EditorAssetLibrary to resolve them.
 unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/TeleportLogistics"], True)
 
-# 0.4.7's masked detail material produced a rejected DX12 depth pipeline.
-# Labels now blend their alpha into base colour on opaque printed plates.
-details = unreal.EditorAssetLibrary.load_asset("/TeleportLogistics/Models/M_TeleporterDetails")
-if details is None or details.get_editor_property("blend_mode") != unreal.BlendMode.BLEND_OPAQUE:
-    raise RuntimeError("TeleportLogistics detail plates must use the opaque material hotfix")
-
 
 def require(condition, message):
     if not condition:
@@ -80,21 +74,29 @@ require(no_power_signal is not None,
 FACTORY_MATERIAL = "/TeleportLogistics/Models/MI_TeleporterFactory.MI_TeleporterFactory"
 FACTORY_PARENT = "/Game/FactoryGame/-Shared/Material/MI_Factory_Base_01.MI_Factory_Base_01"
 material_paths = {
-    "decal_custom": "/TeleportLogistics/Models/M_TeleporterDetails.M_TeleporterDetails",
     "factory": FACTORY_MATERIAL,
-    "signal": FACTORY_MATERIAL,
     "screen": "/TeleportLogistics/Models/M_TeleporterScreen.M_TeleporterScreen",
-    "decal_color": ("/Game/FactoryGame/Buildable/-Shared/Material/"
-                    "DecalColor_Masked.DecalColor_Masked"),
-    "decal_normal": ("/Game/FactoryGame/Buildable/-Shared/Material/"
-                     "Decal_Normal.Decal_Normal"),
+    "decal": ("/Game/FactoryGame/Buildable/-Shared/Material/"
+              "DecalColor_Masked.DecalColor_Masked"),
+    "panel": ("/Game/FactoryGame/Buildable/-Shared/Material/"
+              "Decal_Normal.Decal_Normal"),
 }
+
+
+def material_path(model_name, slot):
+    if slot == "signal":
+        lamp = "Out" if model_name.endswith("Output") else "In"
+        return f"/TeleportLogistics/Models/MI_TeleporterLight{lamp}.MI_TeleporterLight{lamp}"
+    return material_paths[slot]
+
+
+logistics_slots = {"factory", "signal", "screen", "decal", "panel"}
 expected_slots = {
-    "ItemInput": {"decal_custom", "factory", "decal_color", "signal", "screen"},
-    "ItemOutput": {"decal_custom", "factory", "decal_color", "signal", "screen"},
-    "FluidInput": {"decal_custom", "factory", "decal_color", "decal_normal", "signal", "screen"},
-    "FluidOutput": {"decal_custom", "factory", "decal_color", "decal_normal", "signal", "screen"},
-    "Hub": {"decal_custom", "factory", "signal", "screen"},
+    "ItemInput": logistics_slots,
+    "ItemOutput": logistics_slots,
+    "FluidInput": logistics_slots - {"panel"},
+    "FluidOutput": logistics_slots - {"panel"},
+    "Hub": logistics_slots,
 }
 for model_name in models:
     mesh = unreal.EditorAssetLibrary.load_asset(f"/TeleportLogistics/Models/SM_Teleporter{model_name}")
@@ -103,7 +105,7 @@ for model_name in models:
             f"SM_Teleporter{model_name} should contain three authored LODs")
     collision_specs = json.loads((Path(__file__).resolve().parents[1] / "assets/models/collision.json").read_text())
     boxes = mesh.get_editor_property("body_setup").get_editor_property("agg_geom").get_editor_property("box_elems")
-    require(len(boxes) == len(collision_specs[model_name]), "Missing authored collision boxes: " + model_name)
+    require(len(boxes) == len(collision_specs[model_name]["boxes"]), "Missing authored collision boxes: " + model_name)
     slots = mesh.get_editor_property("static_materials")
     actual_slots = {str(item.get_editor_property("material_slot_name")) for item in slots}
     require(actual_slots == expected_slots[model_name],
@@ -112,8 +114,8 @@ for model_name in models:
         slot_name = str(item.get_editor_property("material_slot_name"))
         interface = item.get_editor_property("material_interface")
         actual_path = interface.get_path_name() if interface else "None"
-        require(actual_path == material_paths[slot_name],
-                f"SM_Teleporter{model_name} {slot_name}: expected {material_paths[slot_name]}, "
+        require(actual_path == material_path(model_name, slot_name),
+                f"SM_Teleporter{model_name} {slot_name}: expected {material_path(model_name, slot_name)}, "
                 f"got {actual_path}")
         if actual_path == FACTORY_MATERIAL:
             parent = interface.get_editor_property("parent")
@@ -123,6 +125,7 @@ for model_name in models:
     building_class = unreal.load_class(None, f"/Script/TeleportLogistics.TeleportLogistics{model_name}")
     require(building_class is not None, f"Missing building class TeleportLogistics{model_name}")
     building_default = unreal.get_default_object(building_class)
+    require(len(building_default.get_editor_property("mClearanceData")) == 1, f"{model_name} has no clearance box")
     require(building_default.get_interact_widget_class() ==
             unreal.load_class(None, "/Script/TeleportLogistics.TeleportLogisticsWidget"),
             f"TeleportLogistics{model_name} has no native TeleportLogistics interaction widget")
@@ -184,11 +187,11 @@ for size in (256, 512):
     require(unreal.EditorAssetLibrary.load_asset(f"/TeleportLogistics/Icons/T_TeleporterTravelHub_{size}") is not None, "Missing Personnel capture")
 mesh = unreal.EditorAssetLibrary.load_asset("/TeleportLogistics/Models/SM_TeleporterTravelHub")
 require(mesh is not None and mesh.get_num_lods() == 3, "Personnel model needs three LODs")
-require(len(mesh.get_editor_property("body_setup").get_editor_property("agg_geom").get_editor_property("box_elems")) == 7, "Personnel landing/sign collision missing")
+require(len(mesh.get_editor_property("body_setup").get_editor_property("agg_geom").get_editor_property("box_elems")) == len(collision_specs["TravelHub"]["boxes"]), "Personnel landing/sign collision missing")
 for slot in mesh.get_editor_property("static_materials"):
     key = str(slot.get_editor_property("material_slot_name"))
-    require(slot.get_editor_property("material_interface").get_path_name() == material_paths[key], "Wrong Personnel material: " + key)
-unreal.log("Personnel content valid: Tier 9, 200/100/50 unlock, 20/10/5 construction, three LODs, seven collision boxes and retained icons.")
+    require(slot.get_editor_property("material_interface").get_path_name() == material_path("TravelHub", key), "Wrong Personnel material: " + key)
+unreal.log("Personnel content valid: Tier 9, 200/100/50 unlock, 20/10/5 construction, three LODs, its collision boxes and retained icons.")
 
 travel_class = unreal.load_class(None, "/Script/TeleportLogistics.TeleportLogisticsTravelHub")
 travel_default = unreal.get_default_object(travel_class)

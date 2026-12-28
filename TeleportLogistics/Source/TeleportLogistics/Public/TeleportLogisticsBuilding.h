@@ -138,6 +138,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     bool VisualPowerInitialized = false;
     bool LastVisualPower = false;
     bool UseModel(const TCHAR *AssetPath);
+    // The room it takes: nothing else can be built inside this box.
+    void Occupy(const FVector &Low, const FVector &High);
     /** Make the rear pad a snap target for the game's own wall signs. */
     void AddSignMount(const FVector &At);
     void Part(const TCHAR *Name, const TCHAR *Mesh, FVector Position, FVector Scale,

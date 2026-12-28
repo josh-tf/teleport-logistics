@@ -3,9 +3,6 @@
 from pathlib import Path
 import sys
 import math
-import os
-import shutil
-import subprocess
 
 from PIL import Image, ImageDraw
 
@@ -25,8 +22,6 @@ for directory in (MODELS, ICONS, TEXTURES, RESOURCES):
 
 
 def screen_texture():
-    # generate-detail-atlas.py letters the identification plates and is run by hand,
-    # because relettering changes every plate on every placed building.
     import runpy
     runpy.run_path(str(ROOT / "scripts/generate-screen-atlas.py"))["generate"]()
 
@@ -113,14 +108,6 @@ for fluid in (False, True):
 map_icon("Hub", hub=True)
 category_icon()
 
-blender = os.environ.get("BLENDER") or shutil.which("blender")
-if blender and not os.environ.get("TELEPORTLOGISTICS_REUSE_CAPTURES"):
-    threads = os.environ.get("TELEPORTLOGISTICS_BLENDER_THREADS", "1")
-    subprocess.run([blender, "--background", "--threads", threads, "--factory-startup", "--python-exit-code", "1", "--python",
-                    str(ROOT / "scripts" / "generate-models-blender.py")], check=True)
-    subprocess.run([blender, "--background", "--threads", threads, "--factory-startup", "--python-exit-code", "1", "--python",
-                    str(ROOT / "scripts" / "render-icons-blender.py")], check=True)
-
 require_models()
 require_captures()
 for name in MODEL_NAMES:
@@ -139,5 +126,5 @@ actual = {path.name for path in ICONS.glob("*.png")}
 if actual != expected:
     raise RuntimeError(f"Icon family mismatch: extra={sorted(actual - expected)}, "
                        f"missing={sorted(expected - actual)}")
-print("Generated six stock-scale models, six model-capture icon pairs, five map markers, "
+print("Generated six 256 px model captures, five map markers, "
       "a native-style category glyph, a milestone symbol, and one screen texture.")

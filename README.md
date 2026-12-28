@@ -66,4 +66,4 @@ bash scripts/test.sh
 
 ## Credits
 
-SFUIKIT artwork by Deantendo and Treelo, adapted under CC BY-SA 4.0. Standard connector references from David "AngryBeaver" Gillen's Satisfactory Modeling Tools. Satisfactory and FICSIT belong to Coffee Stain. See [third-party credits](THIRD-PARTY-NOTICES.md).
+SFUIKIT artwork by Deantendo and Treelo, adapted under CC BY-SA 4.0. Satisfactory and FICSIT belong to Coffee Stain. See [third-party credits](THIRD-PARTY-NOTICES.md).

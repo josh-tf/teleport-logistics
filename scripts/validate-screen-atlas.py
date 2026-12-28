@@ -4,7 +4,7 @@ import math
 from PIL import Image
 root=Path(__file__).resolve().parents[1]
 assert Image.open(root/'assets/textures/T_TeleporterScreen_Grid.png').size==(2048,1024)
-for name,expected in (('ItemInput',{0}),('ItemOutput',{1}),('FluidInput',{2}),('FluidOutput',{3}),('Hub',{4,5}),('TravelHub',{4})):
+for name,expected in (('ItemInput',{0}),('ItemOutput',{1}),('FluidInput',{2}),('FluidOutput',{3}),('Hub',{0,2,4,5}),('TravelHub',{4,5})):
     uv=[]; material=None; used=set(); faces=0
     for line in (root/f'assets/models/SM_Teleporter{name}.obj').read_text().splitlines():
         if line.startswith('vt '): uv.append(tuple(map(float,line.split()[1:3])))

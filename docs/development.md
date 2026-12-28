@@ -38,29 +38,13 @@ Run `scripts/inspect-content.py` in an Unreal Python commandlet after editor com
 
 ## Assets
 
-The model generator and texture import scripts retain six meshes with three LODs and native material bindings. `generate-ui-symbols.py` touches only the two milestone symbol pairs. Individual building rewards must keep 3D captures. `import-ui-symbols.py` performs a texture-only refresh when no model/material change is needed.
+Six meshes with two simpler distant levels each, their collision boxes and the 512 px building captures are committed as exported (`assets/PROVENANCE.md`). `scripts/import-assets.py` binds the materials. `generate-ui-symbols.py` touches only the two milestone symbol pairs. Individual building rewards must keep 3D captures. `import-ui-symbols.py` performs a texture-only refresh when no model/material change is needed.
 
-Regenerate the models, the screen atlas and the descriptor icon family with:
+Regenerate the screen atlas, the map and category icons and the 256 px captures with:
 
 ```sh
 python3 scripts/generate-assets.py
 ```
-
-That script shells out to Blender twice, for `generate-models-blender.py` and `render-icons-blender.py`. Its environment knobs:
-
-| Variable | Effect |
-|---|---|
-| `BLENDER` | Blender executable to use. Defaults to the first `blender` on `PATH`. |
-| `TELEPORTLOGISTICS_REUSE_CAPTURES` | Skip both Blender passes. The committed model sources and 512 px captures must already be present. |
-| `TELEPORTLOGISTICS_BLENDER_THREADS` | Blender `--threads` value. Default 1. |
-| `TELEPORTLOGISTICS_MODEL_ONLY` | Build one mesh by full name, for example `SM_TeleporterHub`, instead of all six. |
-| `TELEPORTLOGISTICS_ICON_ONLY` | Render one descriptor capture by short name, for example `TravelHub`. |
-| `TELEPORTLOGISTICS_RENDER_CLAY`, `_RENDER_TARGET`, `_RENDER_SCALE`, `_RENDER_SIZE` | Review renders. Any of them redirects output to `reports/icon-debug/`, so a clay or zoomed frame cannot overwrite a shipped icon. |
-| `TELEPORTLOGISTICS_RENDER_SAMPLES` | Cycles sample count. Default 128. |
-| `TELEPORTLOGISTICS_RENDER_DIRECTION` | Camera direction vector, `x,y,z`. Default `1.55,-1.75,1.22`. |
-| `TELEPORTLOGISTICS_RENDER_OUTPUT` | Output directory override. |
-| `TELEPORTLOGISTICS_ICON_CPU` | Force CPU rendering when no GPU device is usable. |
-| `TELEPORTLOGISTICS_SECONDARY_PAINT` | Secondary paint colour, `r,g,b`. Defaults to the graphite baked into every shipped icon. |
 
 `TeleportLogisticsSettings.h` declares the SML mod configuration as a C++ `UModConfiguration` subclass, so it
 needs no editor-authored asset; `UTeleportLogisticsGameInstanceModule` registers it through
@@ -77,18 +61,7 @@ multiple of the target size and downsample. `generate-screen-atlas.py`, `generat
 and category icons in `generate-assets.py` all go through it, so the glyph language stays consistent from the
 build menu to the map to the screens on the models.
 
-Descriptor captures come from `render-icons-blender.py`, which follows Coffee Stain's documented icon setup:
-three-point lighting and a perspective camera standing in for their CineCameraActor, at 85 mm on a 36 mm
-sensor. The distance is solved by projecting the mesh's eight bounding-box corners and bisecting until they
-just fill the frame; a width-only solve clips the corners and a bounding-sphere solve wastes the frame. Depth
-of field is deliberately omitted, since at building scale the whole mesh sits inside the focal depth.
-
-`scripts/generate-detail-atlas.py` letters the six in-world identification plates. It is run by hand rather than
-from `generate-assets.py`, because relettering changes the plates on every placed building. It picks the largest
-type size whose widest label clears a 20 px margin inside each 512 px tile, so a longer label shrinks the
-lettering instead of bleeding into the neighbouring plate's UV rectangle.
-
-Preserve the opaque `M_TeleporterDetails` crash workaround and the explicit GC roots for research reward presentation. Runtime rendering belongs on the game thread. Keep custom destination icons strongly referenced while Slate uses their brushes.
+Preserve the explicit GC roots for research reward presentation. Runtime rendering belongs on the game thread. Keep custom destination icons strongly referenced while Slate uses their brushes.
 
 ## Packaging
 

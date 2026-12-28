@@ -7,7 +7,7 @@ const version=JSON.parse(await readFile(path.join(root,'TeleportLogistics/Telepo
 const models={};for(const name of ['ItemInput','ItemOutput','FluidInput','FluidOutput','Hub','TravelHub'])models[name]=await readFile(path.join(root,`assets/models/SM_Teleporter${name}.obj`),'utf8');
 const lods={};for(const name of Object.keys(models)){lods[name]=[];for(const level of [1,2])lods[name].push(await readFile(path.join(root,`assets/models/lods/SM_Teleporter${name}_LOD${level}.obj`),'utf8'));}
 async function image(p){return 'data:image/png;base64,'+(await readFile(path.join(root,p))).toString('base64');}
-const textures={details:await image('assets/textures/T_TeleporterDetails.png'),factory:await image('assets/vendor/Satisfactory_ModelingTools/Factory_Base_Plain.png'),screen:await image('assets/textures/T_TeleporterScreen_Grid.png')};
+const textures={factory:await image('assets/vendor/Satisfactory_ModelingTools/Factory_Base_Plain.png'),screen:await image('assets/textures/T_TeleporterScreen_Grid.png')};
 const js=await build({entryPoints:[path.join(here,'viewer.js')],bundle:true,write:false,minify:true,format:'iife',legalComments:'inline'});
 const data=JSON.stringify({models,lods,textures}).replaceAll('<','\\u003c');
 const license=await readFile(path.join(here,'node_modules/three/LICENSE'),'utf8');

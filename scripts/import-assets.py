@@ -44,27 +44,29 @@ for source in sorted((root / "models").glob("*.obj")):
     options.import_materials = False
     options.import_textures = False
     options.static_mesh_import_data.combine_meshes = True
-    options.static_mesh_import_data.auto_generate_collision = True
+    options.static_mesh_import_data.auto_generate_collision = False
+    options.static_mesh_import_data.generate_lightmap_u_vs = False
+    options.static_mesh_import_data.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
     options.static_mesh_import_data.import_mesh_lods = False
     item.options = options
     item.factory = unreal.FbxFactory()
     tasks.append(item)
 for source in sorted((root / "icons").glob("*.png")):
     tasks.append(import_task(source, "/TeleportLogistics/Icons"))
-tasks.append(import_task(root / "textures" / "T_TeleporterScreen_Grid.png", "/TeleportLogistics/Textures"))
-tasks.append(import_task(root / "textures" / "T_TeleporterDetails.png", "/TeleportLogistics/Textures"))
+for source in sorted((root / "textures").glob("*.png")):
+    tasks.append(import_task(source, "/TeleportLogistics/Textures"))
 
 expected_icons = 22
-if len(tasks) != 6 + expected_icons + 2:
+if len(tasks) != 6 + expected_icons + 6:
     raise RuntimeError(
-        f"Expected six meshes, {expected_icons} UI/map icons, and two textures; "
+        f"Expected six meshes, {expected_icons} UI/map icons, and six textures; "
         "run generate-assets.py first."
     )
 
-unreal.log("TeleportLogistics: importing six clean meshes, twenty-two icons, and two textures.")
+unreal.log("TeleportLogistics: importing six clean meshes, twenty-two icons, and six textures.")
 for source in sorted((root / "ui" / "generated").glob("*.png")):
     tasks.append(import_task(source, "/TeleportLogistics/UI"))
-if len(tasks) != 33:
+if len(tasks) != 37:
     raise RuntimeError("Expected three SFUIKIT panels; run prepare-ui-assets.py")
 tools.import_asset_tasks(tasks)
 for item in tasks:
@@ -88,10 +90,6 @@ for item in tasks:
 import runpy
 runpy.run_path(str(Path(__file__).with_name("build-map-materials.py")))
 runpy.run_path(str(Path(__file__).with_name("build-power-material.py")))
-
-# Shared printed plates avoid the masked depth/shadow permutation that failed on DX12.
-runpy.run_path(str(Path(__file__).with_name("build-detail-material.py")))
-detail_material = path_asset("/TeleportLogistics/Models/M_TeleporterDetails")
 
 screen_grid = path_asset("/TeleportLogistics/Textures/T_TeleporterScreen_Grid")
 
@@ -192,7 +190,47 @@ def build_factory_material():
     return instance
 
 
+def build_lamp_material(name, colour):
+    """The lamps: the game's Dimensional Depot material with flat textures and a colour of ours, as Hyperstorage's. Every
+    inherited parameter is set on the instance itself: the build gun's materialise effect copies only an instance's own."""
+    library = unreal.MaterialEditingLibrary
+    parent = path_asset("/Game/FactoryGame/Buildable/Factory/CentralStorage/Material/MI_CentralStorage_01")
+    material = tools.create_asset("MI_TeleporterLight" + name, "/TeleportLogistics/Models",
+                                  unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if material is None:
+        raise RuntimeError("Could not create the lamp material " + name)
+    library.set_material_instance_parent(material, parent)
+    for kind in ("texture", "scalar", "vector"):
+        get = getattr(library, f"get_material_instance_{kind}_parameter_value")
+        put = getattr(library, f"set_material_instance_{kind}_parameter_value")
+        for parameter in getattr(library, f"get_{kind}_parameter_names")(parent):
+            put(material, parameter, get(material, parameter))
+    for parameter, file, compression in (("Albedo", name + "_BC", None),
+                                         ("ReflectionMap", "_Refl", unreal.TextureCompressionSettings.TC_MASKS),
+                                         ("AOMasks", "_AOMasks", unreal.TextureCompressionSettings.TC_MASKS),
+                                         ("Normal", "_N", unreal.TextureCompressionSettings.TC_NORMALMAP)):
+        texture = path_asset("/TeleportLogistics/Textures/T_TeleporterLight" + file)
+        if compression:
+            texture.set_editor_property("srgb", False)
+            texture.set_editor_property("compression_settings", compression)
+            unreal.EditorAssetLibrary.save_loaded_asset(texture)
+        library.set_material_instance_texture_parameter_value(material, parameter, texture)
+        if library.get_material_instance_texture_parameter_value(material, parameter) != texture:
+            raise RuntimeError(f"The lamp material {name} did not take its {parameter}")
+    # At or below 1: brighter washes out.
+    glow = unreal.LinearColor(*[(channel / 255) ** 2.2 for channel in colour], 1.0)
+    library.set_material_instance_vector_parameter_value(material, "Emissive Color", glow)
+    kept = library.get_material_instance_vector_parameter_value(material, "Emissive Color")
+    if max(abs(kept.r - glow.r), abs(kept.g - glow.g), abs(kept.b - glow.b)) > .01:
+        raise RuntimeError(f"The lamp material {name} did not take its colour")
+    library.update_material_instance(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material)
+    return material
+
+
 screen_material = build_screen_material()
+lamp_in = build_lamp_material("In", (40, 215, 255))
+lamp_out = build_lamp_material("Out", (255, 170, 30))
 factory_material = build_factory_material()
 decal_color_material = path_asset(
     "/Game/FactoryGame/Buildable/-Shared/Material/DecalColor_Masked.DecalColor_Masked")
@@ -200,14 +238,14 @@ decal_normal_material = path_asset(
     "/Game/FactoryGame/Buildable/-Shared/Material/Decal_Normal.Decal_Normal")
 materials = {
     "factory": factory_material,
-    "signal": factory_material,
     "screen": screen_material,
-    "decal_color": decal_color_material,
-    "decal_custom": detail_material,
-    "decal_normal": decal_normal_material,
+    "decal": decal_color_material,
+    "panel": decal_normal_material,
 }
+collision = json.loads((root / "models" / "collision.json").read_text())
 
 for model_name in models:
+    materials["signal"] = lamp_out if model_name.endswith("Output") else lamp_in
     path = "/TeleportLogistics/Models/SM_Teleporter" + model_name
     mesh = unreal.EditorAssetLibrary.load_asset(path)
     if not isinstance(mesh, unreal.StaticMesh):
@@ -225,12 +263,17 @@ for model_name in models:
     editor.remove_collisions(mesh)
     body = mesh.get_editor_property("body_setup")
     aggregate = unreal.KAggregateGeom()
+    bounds = mesh.get_bounding_box()
+    for got, wanted in zip((bounds.min, bounds.max), collision[model_name]["bounds"]):
+        if max(abs(a - b) for a, b in zip((got.x, got.y, got.z), wanted)) > 2:
+            raise RuntimeError(f"{path} was imported with the wrong size or axes: {bounds}")
     boxes = []
-    for spec in json.loads((root / "models" / "collision.json").read_text())[model_name]:
+    for spec in collision[model_name]["boxes"]:
         box = unreal.KBoxElem()
         box.set_editor_property("center", unreal.Vector(*spec["center"]))
         for axis, size in zip(("x", "y", "z"), spec["size"]):
             box.set_editor_property(axis, size)
+        box.set_editor_property("rotation", unreal.Rotator(roll=0, pitch=-spec["turn"], yaw=spec["yaw"]))
         boxes.append(box)
     aggregate.set_editor_property("box_elems", boxes)
     body.set_editor_property("agg_geom", aggregate)
@@ -250,5 +293,5 @@ for model_name in models:
 unreal.EditorAssetLibrary.save_directory("/TeleportLogistics", only_if_is_dirty=False, recursive=True)
 unreal.log(
     "TeleportLogistics: six stock-scale three-LOD meshes, native factory/decal materials, "
-    "one power-aware screen material, and twenty-two native-style icons imported."
+    "two lamp materials, one power-aware screen material, and twenty-two native-style icons imported."
 )

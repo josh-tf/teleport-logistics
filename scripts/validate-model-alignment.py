@@ -1,192 +1,81 @@
-"""Validate TeleportLogistics scale, axis convention, and exact native connector placement."""
+"""Check that the models meet what the code snaps to them: belts, pipes, wires and signs."""
 
 from pathlib import Path
 import math
+import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "assets" / "models"
-VENDOR = ROOT / "assets" / "vendor" / "Satisfactory_ModelingTools"
-BUILDING_SOURCE = ROOT / "TeleportLogistics" / "Source" / "TeleportLogistics" / "Private" / "TeleportLogisticsBuilding.cpp"
+SOURCE = ROOT / "TeleportLogistics" / "Source" / "TeleportLogistics" / "Private"
 
 
-def vertices(path):
-    return [tuple(map(float, line.split()[1:4])) for line in path.read_text().splitlines()
-            if line.startswith("v ")]
+def triangles(name):
+    """In Unreal's axes: the OBJ import negates Y."""
+    points, faces = [], []
+    for line in (MODELS / f"SM_Teleporter{name}.obj").read_text().splitlines():
+        if line.startswith("v "):
+            x, y, z = map(float, line.split()[1:4])
+            points.append((x, -y, z))
+        elif line.startswith("f "):
+            faces.append([int(token.split("/")[0]) - 1 for token in line.split()[1:]])
+    return [[points[i] for i in face] for face in faces]
 
 
-def screen_vertices(path):
-    """Indices belonging to authored display quads, which are not panel detail."""
-    used, material = set(), None
-    for line in path.read_text().splitlines():
-        if line.startswith("usemtl "):
-            material = line.split(None, 1)[1].strip()
-        elif line.startswith("f ") and material == "screen":
-            used.update(int(token.split("/")[0]) - 1 for token in line.split()[1:])
-    return used
+def hits(faces, axis, first, second):
+    """Where a line along the axis (x, y or z: 0, 1, 2) crosses the model; first and second are its place on the other two."""
+    j, k = [i for i in range(3) if i != axis]
+    found = []
+    for a, b, c in faces:
+        area = (b[k]-c[k])*(a[j]-c[j]) + (c[j]-b[j])*(a[k]-c[k])
+        if abs(area) < 1e-8:
+            continue
+        u = ((b[k]-c[k])*(first-c[j]) + (c[j]-b[j])*(second-c[k]))/area
+        v = ((c[k]-a[k])*(first-c[j]) + (a[j]-c[j])*(second-c[k]))/area
+        if min(u, v, 1-u-v) >= -1e-6:
+            found.append(u*a[axis] + v*b[axis] + (1-u-v)*c[axis])
+    return found
 
 
-def key(point):
-    return tuple(round(value, 2) for value in point)
+building, travel = ((SOURCE / f"TeleportLogistics{name}.cpp").read_text() for name in ("Building", "Travel"))
 
 
-def require_closed_item_housing(model_name):
-    """Check the side gap from the reported camera angle, not just the far back."""
-    path = MODELS / f"SM_Teleporter{model_name}.obj"
-    points = vertices(path)
-    faces = [tuple(int(token.split('/')[0])-1 for token in line.split()[1:])
-             for line in path.read_text().splitlines() if line.startswith('f ')]
-    triangles = [tuple(points[i] for i in face) for face in faces]
-
-    def intersections(axis, first, second):
-        axes = [i for i in range(3) if i != axis]
-        j, k = axes
-        for a, b, c in triangles:
-            denominator = (b[k]-c[k])*(a[j]-c[j]) + (c[j]-b[j])*(a[k]-c[k])
-            if abs(denominator) < 1e-8:
-                continue
-            u = ((b[k]-c[k])*(first-c[j]) + (c[j]-b[j])*(second-c[k]))/denominator
-            v = ((c[k]-a[k])*(first-c[j]) + (a[j]-c[j])*(second-c[k]))/denominator
-            if min(u, v, 1-u-v) >= -1e-6:
-                yield u*a[axis] + v*b[axis] + (1-u-v)*c[axis]
-
-    for x in (-60, -30, 0, 30, 60, 90, 110):
-        for z in (60, 100, 150, 200, 250):
-            hits = list(intersections(1, x, z))
-            for side in (-1, 1):
-                assert any(96 < side*y < 110 for y in hits), (
-                    model_name, 'open connector side', side, x, z)
-    for y in (-80, -40, 0, 40, 80):
-        for z in (65, 125, 185, 245):
-            assert any(-83 < x < -66 for x in intersections(0, y, z)), (
-                model_name, 'open rear bulkhead', y, z)
-    # Preserve the field-facing mouth: no new wall ahead of its central disc.
-    for y in (-20, 0, 20):
-        assert not any(0 < x < 260 for x in intersections(0, y, 140)), (
-            model_name, 'belt mouth obstructed', y)
-    # Every raised vent vertex must hug the actual narrow orange panel.
-    # The display quad sits in this band too and is not vent geometry.
-    glass = screen_vertices(path)
-    details = [p for i, p in enumerate(points) if i not in glass
-               and -90 < p[0] < 0 and 124.6 < p[1] < 145 and 160 < p[2] < 190]
-    assert details, (model_name, 'vent geometry missing')
-    assert all(-57 < x < -11 and y < 125.4 for x, y, z in details), (
-        model_name, 'unsupported side vent details')
+def placed(source, pattern):
+    """A place the code gives, read from it."""
+    found = re.findall(pattern + r"FVector\(([-\d., ]+)\)", source)
+    assert found, pattern
+    return [tuple(map(float, each.split(","))) for each in found]
 
 
-def require_closed_pipe_rear(model_name):
-    """Cast axial rays through the former annular gap, behind the native rim."""
-    path = MODELS / f"SM_Teleporter{model_name}.obj"
-    points = vertices(path)
-    faces = [tuple(int(token.split('/')[0])-1 for token in line.split()[1:])
-             for line in path.read_text().splitlines() if line.startswith('f ')]
-    triangles = [tuple(points[i] for i in face) for face in faces
-                 if min(points[i][0] for i in face) < 107 and
-                 max(points[i][0] for i in face) > 45]
-
-    def hits(y, z):
-        for a, b, c in triangles:
-            denominator = (b[2]-c[2])*(a[1]-c[1]) + (c[1]-b[1])*(a[2]-c[2])
-            if abs(denominator) < 1e-8:
-                continue
-            u = ((b[2]-c[2])*(y-c[1]) + (c[1]-b[1])*(z-c[2]))/denominator
-            v = ((c[2]-a[2])*(y-c[1]) + (a[1]-c[1])*(z-c[2]))/denominator
-            x = u*a[0] + v*b[0] + (1-u-v)*c[0]
-            if min(u, v, 1-u-v) >= -1e-6 and 45 < x < 107:
-                return True
-        return False
-
-    for radius in (60, 80, 88):
-        for index in range(32):
-            angle = (index + 0.37)*math.tau/32
-            assert hits(radius*math.cos(angle), 175+radius*math.sin(angle)), (
-                model_name, 'open rear housing', radius, index)
-
-
-def require_vendor(model_name, vendor_name, location, yaw=0.0):
-    model = {key(point) for point in vertices(MODELS / f"SM_Teleporter{model_name}.obj")}
-    cosine, sine = math.cos(yaw), math.sin(yaw)
-    expected = []
-    for x, y, z in vertices(VENDOR / f"{vendor_name}.obj"):
-        transformed = (x * cosine - y * sine + location[0],
-                       x * sine + y * cosine + location[1],
-                       z + location[2])
-        expected.append(key(transformed))
-    present = sum(point in model for point in expected)
-    ratio = present / len(expected)
-    assert ratio > 0.92, (model_name, vendor_name, ratio)
-    return ratio
-
-
-ratios = []
-ratios.append(require_vendor("ItemInput", "FactoryBelt_In", (160, 0, 100)))
-ratios.append(require_vendor("ItemOutput", "FactoryBelt_Out", (160, 0, 100)))
-ratios.append(require_vendor("FluidInput", "FactoryPipe_In", (160, 0, 175)))
-ratios.append(require_vendor("FluidOutput", "FactoryPipe_Out", (160, 0, 175)))
-
-# The hub fits a crafting-bench envelope; circular mast hardware stays round.
-hub_vertices = vertices(MODELS / "SM_TeleporterHub.obj")
-cap_vertices = [p for p in hub_vertices
-                if 4.39 < math.hypot(p[0]+83.64, p[1]+52.5) < 5.84 and p[2] > 298]
-assert len(cap_vertices) >= 8, "Custom mast top cap is missing"
-assert abs(max(p[2] for p in cap_vertices) - 298.8) < 1
-sizes = [max(p[i] for p in hub_vertices)-min(p[i] for p in hub_vertices) for i in range(3)]
-assert 290 < sizes[0] < 310 and 599 < sizes[1] < 601 and 298 < sizes[2] < 302, sizes
+item_sign, fluid_sign, hub_sign = placed(building, r"AddSignMount\(")
+travel_sign, = placed(travel, r"Point->SetRelativeLocation\(")
+belt, = placed(building, r"Belt->SetRelativeLocation\(")
+pipe, = placed(building, r"Pipe->SetRelativeLocation\(")
+hub_wire, = placed(building, r"Power->SetRelativeLocation\(")
+travel_wire, = placed(travel, r"Power->SetRelativeLocation\(")
+model = {name: triangles(name) for name in ("ItemInput", "ItemOutput", "FluidInput", "FluidOutput", "Hub", "TravelHub")}
 
 for name in ("ItemInput", "ItemOutput"):
-    require_closed_item_housing(name)
-    points = vertices(MODELS / f"SM_Teleporter{name}.obj")
-    low = tuple(min(point[i] for point in points) for i in range(3))
-    high = tuple(max(point[i] for point in points) for i in range(3))
-    # Standard belt assembly translated from its documented 1.00 m origin.
-    assert high[0] >= 252.9 and low[2] <= 0.01 and high[2] >= 298.5, (name, low, high)
+    for y in range(-81, 82, 27):
+        for z in range(115, 256, 20):  # above the belt, inside the opening
+            front = max(hits(model[name], 0, y, z), default=None)
+            assert front is not None and front <= belt[0] + .1, (name, "belt mouth blocked, or open right through", y, z, front)
 for name in ("FluidInput", "FluidOutput"):
-    require_closed_pipe_rear(name)
-    points = vertices(MODELS / f"SM_Teleporter{name}.obj")
-    low = tuple(min(point[i] for point in points) for i in range(3))
-    high = tuple(max(point[i] for point in points) for i in range(3))
-    # The final vessel envelope is 3.186 m tall; pipe hardware still reaches
-    # the documented snap face at +X and the base remains floor-aligned.
-    assert high[0] >= 244.0 and low[2] <= 0.01 and high[2] >= 318.5, (name, low, high)
-
-source = BUILDING_SOURCE.read_text()
-for token in (
-    "Belt->SetRelativeLocation(FVector(160, 0, 100));",
-    "Belt->SetRelativeRotation(FRotator::ZeroRotator);",
-    "Pipe->SetRelativeLocation(FVector(160, 0, 175));",
-    "Pipe->SetRelativeRotation(FRotator::ZeroRotator);",
-    "Power->SetRelativeLocation(FVector(-83.64, 52.5, 298.8));",
-    "Power->SetRelativeRotation(FRotator(0, 180, 0));",
-):
-    assert token in source, token
-
-generator = (ROOT / "scripts" / "generate-models-blender.py").read_text()
-assert 'forward_axis="Y", up_axis="Z"' in generator
-assert 'forward_axis="NEGATIVE_Y"' not in generator
-print("PASS: native belt and pipe geometry retained at >92%; component "
-      "belt/pipe transforms match the model; the hub cable meets the custom mast cap")
-print("PASS: 192 axial rays hit the closed fluid connector rear transitions")
-print("PASS: item housings close both side gaps and rear bulkheads; belt mouths "
-      "stay open and vent details are seated on their panels")
-
-# Native connector chevrons must follow the same connection-controlled material
-# as the custom lamps, rather than remain in the always-visible factory slot.
-for model in MODELS.glob('SM_Teleporter*.obj'):
-    uv, active_material, signal_faces = [], '', 0
-    for line in model.read_text().splitlines():
-        parts = line.split()
-        if not parts:
-            continue
-        if parts[0] == 'vt':
-            uv.append(tuple(map(float, parts[1:3])))
-        elif parts[0] == 'usemtl':
-            active_material = parts[1]
-        elif parts[0] == 'f':
-            if active_material == 'signal':
-                signal_faces += 1
-            if active_material == 'factory':
-                coords = [uv[int(v.split('/')[1]) - 1] for v in parts[1:]]
-                assert not all(u >= 2/3 - .001 and 1/6 - .001 <= v <= 1/3 + .001
-                               for u, v in coords), f'{model.name}: unswitched emitter face'
-    assert signal_faces > 0, f'{model.name}: missing switchable lamps'
-print('PASS: all connector emissive faces use connection-controlled signal slots')
+    for radius in (3, 25, 45, 60):
+        for i in range(12):
+            angle = (i + .37)*math.tau/12
+            front = max(hits(model[name], 0, radius*math.cos(angle), pipe[2] + radius*math.sin(angle)), default=None)
+            assert front is not None and front <= pipe[0] + .1, (name, "pipe port blocked, or open right through", radius, front)
+for name, (x, y, z) in (("ItemInput", item_sign), ("ItemOutput", item_sign), ("FluidInput", fluid_sign),
+                        ("FluidOutput", fluid_sign), ("Hub", hub_sign), ("TravelHub", travel_sign)):
+    for dy in (-40, 0.3, 40):
+        for dz in (-5, 0.3, 5):  # the back of a sign lies on the pad, which faces -X
+            wall = min((h for h in hits(model[name], 0, y + dy, z + dz) if h > x - 60), default=1e9)
+            assert abs(wall - x) < 1, (name, "sign point off its pad", dy, dz, wall, x)
+for name, (x, y, z) in (("Hub", hub_wire), ("TravelHub", travel_wire)):
+    top = max(hits(model[name], 2, x + .2, y + .3), default=-1e9)
+    assert abs(top - z) < 2.5, (name, "wire end off its mast", top, z)
+for token in ("Belt->SetRelativeRotation(FRotator::ZeroRotator);", "Pipe->SetRelativeRotation(FRotator::ZeroRotator);",
+              "Power->SetRelativeRotation(FRotator(0, 180, 0));"):
+    assert token in building, token
+print("PASS: belts and pipes run clear to where they join and stop at a closed back; signs lie on their pads; wires end on their masts")

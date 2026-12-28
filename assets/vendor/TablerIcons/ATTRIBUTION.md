@@ -21,4 +21,4 @@ rendered textures are derivative works of the glyph shapes and carry the same MI
 licence does not extend to them, so the notice travels with the package in
 `TeleportLogistics/Resources/ICONS-NOTICE.md`.
 
-No Tabler artwork is used for the building meshes, the identification plates or the FICSIT mark.
+No Tabler artwork is used for the building meshes or the FICSIT mark.

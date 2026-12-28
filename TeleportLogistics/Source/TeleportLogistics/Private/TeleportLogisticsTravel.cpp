@@ -67,6 +67,9 @@ ATeleportLogisticsTravelHub::ATeleportLogisticsTravelHub()
     }
     if (!RootComponent)
         SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("TravelRoot")));
+    FFGClearanceData Clearance;
+    Clearance.ClearanceBox = FBox(FVector(-310, -270, 0), FVector(290, 270, 450));
+    mClearanceData = {Clearance};
     Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MainMesh"));
     Mesh->SetupAttachment(RootComponent);
     Mesh->SetStaticMesh(TeleportLogisticsAsset<UStaticMesh>(

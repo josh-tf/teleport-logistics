@@ -66,8 +66,7 @@ void ATeleportLogisticsBuilding::Part(const TCHAR *Name, const TCHAR *Mesh, FVec
 
 void ATeleportLogisticsBuilding::AddSignMount(const FVector &At)
 {
-    // sign_mount in generate-models-blender.py authors a flat rear-facing pad for
-    // exactly this. An attachment point is what makes the game offer it as a snap
+    // Every model has a flat rear-facing pad for exactly this. An attachment point is what makes the game offer it as a snap
     // target; without one the sign hologram just refuses to place.
     static ConstructorHelpers::FClassFinder<UFGAttachmentPointType> SignType(
         TEXT("/Game/FactoryGame/Buildable/-Shared/AttachmentPointTypes/Sign/APT_SignCenter"));
@@ -86,6 +85,12 @@ void ATeleportLogisticsBuilding::AddSignMount(const FVector &At)
     else
         UE_LOG(LogTeleportLogistics, Error,
                TEXT("TeleportLogistics: APT_SignCenter unavailable; signs will not snap"));
+}
+void ATeleportLogisticsBuilding::Occupy(const FVector &Low, const FVector &High)
+{
+    FFGClearanceData Clearance;
+    Clearance.ClearanceBox = FBox(Low, High);
+    mClearanceData = {Clearance};
 }
 bool ATeleportLogisticsBuilding::UseModel(const TCHAR *AssetPath)
 {
@@ -268,11 +273,9 @@ void ATeleportLogisticsEndpoint::ItemPort(bool IsInput)
     // constructor-time loader: it resolves against mounted content the way the engine
     // expects during CDO construction, where a bare LoadObject can return null. The
     // material is bound explicitly rather than trusted to arrive on the mesh's slot 0.
-    // The belt aperture, measured off both item OBJs in the slab where the plane
-    // sits, which agree exactly: recess z spans 71.7 to 280.9 and the inner side
-    // walls stand at |y| = 95.5, so the opening is 191 x 209 centred on z = 176.
-    // Inset slightly so the plane cannot poke through the surrounding shell.
-    constexpr double FogWidth = 188, FogHeight = 205, FogCentreZ = 176;
+    // The belt opening is 200 x 196, from z 84 to 280. Inset slightly so the plane
+    // cannot poke through the surrounding shell.
+    constexpr double FogWidth = 197, FogHeight = 193, FogCentreZ = 182;
     auto *Fog = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("InputFog"));
     Fog->SetupAttachment(RootComponent);
     TeleportLogisticsLimitDrawing(Fog);
@@ -312,7 +315,9 @@ void ATeleportLogisticsEndpoint::ItemPort(bool IsInput)
     Fog->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Fog->SetGenerateOverlapEvents(false);
     Fog->SetCastShadow(false);
+    Fog->ComponentTags = {TEXT("HologramIgnore"), TEXT("BuildEffectIgnore")};
     AddSignMount(FVector(-143, 0, 240));
+    Occupy(FVector(-200, -150, 0), FVector(300, 150, 400));
     mHasFactory_GrabOutput = true;
     mHasFactory_PeekOutput = true;
     if (UseModel(IsInput ? TEXT("/TeleportLogistics/Models/SM_TeleporterItemInput.SM_TeleporterItemInput")
@@ -347,6 +352,7 @@ void ATeleportLogisticsEndpoint::FluidPort(bool IsInput)
     Pipe->SetConnectorClearance(20);
     Pipe->SetInventoryAccessIndex(0);
     AddSignMount(FVector(-133, 0, 247));
+    Occupy(FVector(-200, -150, 0), FVector(300, 150, 400));
     if (UseModel(IsInput ? TEXT("/TeleportLogistics/Models/SM_TeleporterFluidInput.SM_TeleporterFluidInput")
                          : TEXT("/TeleportLogistics/Models/SM_TeleporterFluidOutput.SM_TeleporterFluidOutput")))
         return;
@@ -778,10 +784,11 @@ ATeleportLogisticsHub::ATeleportLogisticsHub()
     mFactoryTickFunction.bCanEverTick = true;
     Power = CreateDefaultSubobject<UFGPowerConnectionComponent>(TEXT("PowerConnection"));
     Power->SetupAttachment(RootComponent);
-    // Workbench-sized mesh; OBJ import mirrors Blender Y at the mast cap.
+    // The mast cap: the OBJ import negates the file's Y.
     Power->SetRelativeLocation(FVector(-83.64, 52.5, 298.8));
     Power->SetRelativeRotation(FRotator(0, 180, 0));
-    AddSignMount(FVector(-142.6, -52.5, 235));
+    AddSignMount(FVector(-142.6, 52.5, 235));
+    Occupy(FVector(-160, -300, 0), FVector(140, 300, 300));
     if (UseModel(TEXT("/TeleportLogistics/Models/SM_TeleporterHub.SM_TeleporterHub")))
         return;
     Part(TEXT("ConsoleStand"), TEXT("/Engine/BasicShapes/Cube.Cube"), FVector(0, 0, 70),

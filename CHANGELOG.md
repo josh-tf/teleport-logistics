@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- All six buildings have new models and icons, in the style of the Hyper mods. Item and Fluid Teleporters now carry an aerial: a dish on the In, a mast on the Out.
+- Inputs now glow blue and outputs amber, with arrows that point the way the cargo goes. They were mint and orange.
+- Nothing else can be built inside a teleporter, hub or Personnel Teleporter any more.
+- Routes, belts, pipes and power lines on what you have built are kept. A sign on a hub may no longer sit on its pad: remove it and place it again.
+
 ## 0.5.24
 
 - Fixed teleporters losing their copied route when several are placed at once, for example with Smart!. Only the first one kept the route and the rest were Unassigned. ([#7](https://github.com/josh-tf/teleport-logistics/issues/7))

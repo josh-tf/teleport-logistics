@@ -1,16 +1,9 @@
-# Satisfactory Modeling Tools connector meshes
+# Satisfactory Modeling Tools reference sheets
 
-TeleportLogistics uses the following original, community-created connector meshes from
-[David "AngryBeaver" Gillen's Satisfactory Modeling Tools](https://github.com/DavidHGillen/Satisfactory_ModelingTools):
-
-- `FactoryBelt_In`
-- `FactoryBelt_Out`
-- `FactoryPipe_In`
-- `FactoryPipe_Out`
-- `PowerConnector_Compact`
-- `Factory_Base_Plain.png` and `Factory_Base_UVSheet.png`, the factory material reference sheets.
-  The labelled sheet names each cell, which is what the surface mapping in
-  `scripts/generate-models-blender.py` is keyed against.
+TeleportLogistics uses the factory material reference sheets, `Factory_Base_Plain.png` and `Factory_Base_UVSheet.png`, from
+[David "AngryBeaver" Gillen's Satisfactory Modeling Tools](https://github.com/DavidHGillen/Satisfactory_ModelingTools).
+The labelled sheet names each cell of the factory material the models are mapped to, and the model viewer draws with the plain one.
+Versions up to 0.5.24 also used its belt, pipe and power connector meshes.
 
 Upstream grants use in its README, verbatim:
 
@@ -22,4 +15,4 @@ That is a custom permission, not a standard open-source or Creative Commons lice
 in this free Satisfactory mod, which is what the grant allows, and they are not covered by this project's MIT
 licence. The source snapshot was retrieved from the upstream repository on 2026-09-13.
 
-All remaining TeleportLogistics model geometry is original to TeleportLogistics.
+All TeleportLogistics model geometry is original to TeleportLogistics.

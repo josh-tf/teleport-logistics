@@ -1,7 +1,5 @@
 // The README / ficsit.app banner, the 1024px logo and the listing's "What you get" line-up of every building (docs/media).
-// From 1024px renders in assets/renders: TELEPORTLOGISTICS_RENDER_SIZE=1024
-// TELEPORTLOGISTICS_RENDER_OUTPUT=$PWD/assets/renders TELEPORTLOGISTICS_ICON_CPU=1 blender -b --factory-startup
-// --python scripts/render-icons-blender.py   Run: node scripts/make-lineup.mjs   (see brand.mjs for what it needs)
+// From the 1024px renders in assets/renders. Run: node scripts/make-lineup.mjs   (see brand.mjs for what it needs)
 import {banner, draw, lineup, logo} from './brand.mjs';
 const render = n => `assets/renders/T_Teleporter${n}_512.png`, ink = '#8A1230';
 // [models, name, what it does]

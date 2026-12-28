@@ -12,7 +12,7 @@ Check, in this order:
 
 ## Why do Item (In) and Item (Out) look the same in the build menu?
 
-They are colour-coded and carry different glyphs: mint for input, orange for output. The build menu clamps a tile label to two lines, which is also why the names are short.
+They are colour-coded and carry different glyphs: blue for input, amber for output. The build menu clamps a tile label to two lines, which is also why the names are short.
 
 ## Can I filter what an output receives?
 

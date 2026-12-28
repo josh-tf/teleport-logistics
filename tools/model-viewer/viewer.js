@@ -17,12 +17,13 @@ const group=new THREE.Group();scene.add(group);const models={}, metadata={}, loa
 const paint={primary:{value:new THREE.Color($('primary').value)},secondary:{value:new THREE.Color($('secondary').value)}};
 const materials=[];const textureLoader=new THREE.TextureLoader();
 function texture(data){const t=textureLoader.load(data,draw,undefined,()=>fail('A model texture could not be loaded.'));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t;}
-const details=texture(window.TELEPORTLOGISTICS_DATA.textures.details);
 const atlas=texture(window.TELEPORTLOGISTICS_DATA.textures.factory),screen=texture(window.TELEPORTLOGISTICS_DATA.textures.screen);
-function factoryMaterial(name){
+const lamps={In:0x28d7ff,Out:0xffaa1e};
+function factoryMaterial(name,model=''){
  const isScreen=name==='screen',signal=name==='signal';
  const mat=new THREE.MeshStandardMaterial({color:0xffffff,map:isScreen?screen:atlas,metalness:isScreen?0:.34,roughness:.42,side:THREE.FrontSide});
  if(isScreen||signal){mat.emissive.set(0xffffff);mat.emissiveMap=isScreen?screen:atlas;mat.emissiveIntensity=isScreen?.35:1.1;}
+ if(signal){mat.map=mat.emissiveMap=null;const lamp=lamps[model.endsWith('Output')?'Out':'In'];mat.color.set(lamp);mat.emissive.set(lamp);}
  mat.userData={signal,isScreen,originalMap:mat.map,emission:mat.emissiveIntensity};
  if(name==='factory')mat.onBeforeCompile=shader=>{
   shader.uniforms.teleporterPrimary=paint.primary;shader.uniforms.teleporterSecondary=paint.secondary;
@@ -33,22 +34,21 @@ function factoryMaterial(name){
    else if(vMapUv.x<0.333 && vMapUv.y>0.333 && vMapUv.y<0.667) diffuseColor.rgb=teleporterSecondary;
    #endif`);
  };
- if(name==='decal_custom'){mat.map=details;mat.userData.originalMap=details;mat.alphaTest=.5;mat.roughness=.65;}
- if(name.startsWith('decal')&&name!=='decal_custom'){mat.map=null;mat.color.set('#343940');mat.opacity=0;mat.transparent=true;mat.depthWrite=false;}
+ if(name==='decal'||name==='panel'){mat.map=null;mat.color.set('#343940');mat.opacity=0;mat.transparent=true;mat.depthWrite=false;}
  materials.push(mat);return mat;
 }
 for(const [name,text] of Object.entries(window.TELEPORTLOGISTICS_DATA.models)){
  // OBJ exports contain a few loose construction edges alongside the faces.
  // OBJLoader otherwise classifies the combined object as LineSegments.
  const obj=loader.parse(text.split('\n').filter(line=>!/^\s*[lp]\s/.test(line)).join('\n'));obj.scale.setScalar(.01);let triangles=0;
- obj.traverse(child=>{if(!child.isMesh)return;const old=Array.isArray(child.material)?child.material:[child.material];child.material=old.map(m=>factoryMaterial(m.name));triangles+=child.geometry.attributes.position.count/3;});
+ obj.traverse(child=>{if(!child.isMesh)return;const old=Array.isArray(child.material)?child.material:[child.material];child.material=old.map(m=>factoryMaterial(m.name,name));triangles+=child.geometry.attributes.position.count/3;});
  obj.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(obj),size=b.getSize(new THREE.Vector3());
- if(triangles<10000)throw new Error(`Incomplete triangle mesh: ${name}`);
+ if(triangles<5000)throw new Error(`Incomplete triangle mesh: ${name}`);
  metadata[name]={triangles,size,lodCounts:[triangles]};models[name]=obj;
  obj.userData.lods=[obj];
  for(const source of window.TELEPORTLOGISTICS_DATA.lods[name]){
   const lod=loader.parse(source.split('\n').filter(line=>!/^\s*[lp]\s/.test(line)).join('\n'));lod.scale.setScalar(.01);let count=0;
-  lod.traverse(child=>{if(!child.isMesh)return;const old=Array.isArray(child.material)?child.material:[child.material];child.material=old.map(m=>factoryMaterial(m.name));count+=child.geometry.attributes.position.count/3;});
+  lod.traverse(child=>{if(!child.isMesh)return;const old=Array.isArray(child.material)?child.material:[child.material];child.material=old.map(m=>factoryMaterial(m.name,name));count+=child.geometry.attributes.position.count/3;});
   obj.userData.lods.push(lod);metadata[name].lodCounts.push(count);
  }
  const markers=new THREE.Group();markers.name='ports';
