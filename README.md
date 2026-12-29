@@ -32,6 +32,14 @@ Endpoints have no rate limit of their own; they move whatever the belt or pipe c
 
 Use the same mod version on host and clients, and keep a backup of saves you test with.
 
+## Works with
+
+None of these are needed, but they work well together:
+
+- **[Hyperbelt](https://github.com/josh-tf/hyperbelt)**: one Item Teleporter takes a Hyperbelt Flux at its full 240,000 items a minute.
+- **[Hyperpipes](https://github.com/josh-tf/hyperpipes)**: Fluid Teleporters have no limit of their own: they move what the pipe carries.
+- **[Hypermonitors](https://github.com/josh-tf/hypermonitors)**: from Hypermonitors 0.5.2 and Teleport Logistics 0.7.0, a monitor on a teleporter shows its name, channel, route and network icon, with the rate through it. On a Personnel Teleporter or Hub it shows whether it is ready.
+
 ## Help translate
 
 Versions after 0.5.20 follow your game's language. Teleport Logistics comes in English, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese.
