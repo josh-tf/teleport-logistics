@@ -104,6 +104,12 @@ bool FTeleportLogisticsTravelTest::RunTest(const FString &)
         for (auto It = ATeleportLogisticsTravelHub::Live().CreateIterator(); It; ++It)
             if (It->Value == Hub)
                 It.RemoveCurrent();
+        Hub->HubChannel = Copper.Id;
+        Hub->RefreshHubName({Copper});
+        TestEqual(TEXT("One in a blueprint designer, which is not live, shows its hub's name too"), Hub->HubNetwork, Copper.Name);
+        Hub->HubChannel.Invalidate();
+        Hub->RefreshHubName({Copper});
+        TestTrue(TEXT("And none once it has no hub"), Hub->HubNetwork.IsEmpty());
     }
     TestTrue(TEXT("Valid directory request accepted"), R->ServerDirectory_Validate(Hub, TEXT("base"), true, TEXT(""), 0, 1));
     TestFalse(TEXT("Malformed negative icon ID rejected"), R->ServerSetIcon_Validate(Hub, -2));

@@ -7,6 +7,7 @@
 - New Personnel Teleporter window: hubs down the side, distance to each destination, and coloured ready, unpowered and cooldown states. The search also finds hubs.
 - On the map, a Personnel Teleporter's hub shows before its name.
 - Buildings no longer look bent or spiky from a distance (from about 20 m).
+- Fixed a possible crash in the build menu with "Show in the Logistics build menu tab" turned on.
 - Teleporters you have already built keep their names and icons, and start without a hub.
 
 ## 0.6.0

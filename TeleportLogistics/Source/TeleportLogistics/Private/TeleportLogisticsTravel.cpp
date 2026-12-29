@@ -140,10 +140,16 @@ void ATeleportLogisticsTravelHub::BeginPlay()
             HubName = TEXT("Personnel Teleporter ") + HubId.ToString().Left(8);
         SetPortalName(FText::FromString(HubName));
         // A designer copy keeps its name for its own panel but is not a destination.
-        if (!IsBuildableInsideBlueprintDesigner())
+        const bool InDesigner = IsBuildableInsideBlueprintDesigner();
+        if (!InDesigner)
             Live().Add(HubId, this);
         if (auto *Logistics = ATeleportLogisticsSubsystem::Get(GetWorld()); Logistics && HubChannel.IsValid())
-            Logistics->InvalidateMap(); // which gives this its hub's name
+        {
+            if (InDesigner)
+                RefreshHubName(Logistics->Channels); // it is not in Live()
+            else
+                Logistics->InvalidateMap(); // which gives this its hub's name
+        }
         FlushNetDormancy();
         ForceNetUpdate();
     }
@@ -337,21 +343,21 @@ FText UTeleportLogisticsTravelRemote::CheckSource(ATeleportLogisticsTravelHub *S
 void ATeleportLogisticsTravelHub::RefreshHubNames(const TArray<FTeleportLogisticsChannel> &Channels)
 {
     for (const auto &Entry : Live())
-    {
-        auto *Hub = Entry.Value.Get();
-        if (!Hub || !Hub->DirectoryActive())
-            continue;
-        const auto *Channel = Channels.FindByPredicate([Hub](const auto &C) { return C.Id == Hub->HubChannel; });
-        const FString Now = Channel ? Channel->Name : FString();
-        if (Hub->HubNetwork.Equals(Now))
-            continue;
-        Hub->HubNetwork = Now;
-        if (!Hub->HasActorBegunPlay())
-            continue;
-        Hub->FlushNetDormancy();
-        Hub->ForceNetUpdate();
-        Hub->UpdateRepresentation();
-    }
+        if (auto *Hub = Entry.Value.Get(); Hub && Hub->DirectoryActive())
+            Hub->RefreshHubName(Channels);
+}
+void ATeleportLogisticsTravelHub::RefreshHubName(const TArray<FTeleportLogisticsChannel> &Channels)
+{
+    const auto *Channel = Channels.FindByPredicate([this](const auto &C) { return C.Id == HubChannel; });
+    const FString Now = Channel ? Channel->Name : FString();
+    if (HubNetwork.Equals(Now))
+        return;
+    HubNetwork = Now;
+    if (!HasActorBegunPlay())
+        return;
+    FlushNetDormancy();
+    ForceNetUpdate();
+    UpdateRepresentation();
 }
 void FTeleportLogisticsTravelDirectory::Fill(TArray<FTeleportLogisticsTravelDestination> All, const FString &Own, bool EveryNetwork,
                                              const FString &Network, const FString &Search, int32 AskedPage)
@@ -480,7 +486,7 @@ void UTeleportLogisticsTravelRemote::ServerConfigure_Implementation(ATeleportLog
     Source->HubName = Trimmed;
     Source->HubChannel = Channel;
     if (Logistics)
-        ATeleportLogisticsTravelHub::RefreshHubNames(Logistics->Channels);
+        Source->RefreshHubName(Logistics->Channels); // not RefreshHubNames: a designer copy is not in Live()
     Source->ShowName = ShowName;
     Source->SetPortalName(FText::FromString(Trimmed));
     Source->FlushNetDormancy();

@@ -261,9 +261,10 @@ void UTeleportLogisticsGameInstanceModule::PlaceInMenu()
 {
     const UConfigPropertyBool *Setting = UTeleportLogisticsConfig::LogisticsTabSetting(GetGameInstance());
     const bool InLogistics = Setting && Setting->Value;
-    static UClass *const Logistics = LoadClass<UFGCategory>(
-        nullptr, TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/BC_Logistics.BC_Logistics_C"));
-    UClass *const Category = InLogistics && Logistics ? Logistics : UTeleportLogisticsCategory::StaticClass();
+    // Pinned: otherwise only class defaults point at it, which the garbage collector may not follow (see below).
+    static const TStrongObjectPtr<UClass> Logistics(LoadClass<UFGCategory>(
+        nullptr, TEXT("/Game/FactoryGame/Interface/UI/InGame/BuildMenu/BuildCategories/BC_Logistics.BC_Logistics_C")));
+    UClass *const Category = InLogistics && Logistics.IsValid() ? Logistics.Get() : UTeleportLogisticsCategory::StaticClass();
     // An empty tab drops out of the build menu by itself.
     for (TObjectIterator<UClass> It; It; ++It)
         if (It->IsChildOf<UTeleportLogisticsDescriptor>() && !It->HasAnyClassFlags(CLASS_Abstract))

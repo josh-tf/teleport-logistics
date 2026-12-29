@@ -126,6 +126,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePor
     static bool IsDefaultName(const FString &Name);
     /** Server: gives every teleporter the present name of its hub. */
     static void RefreshHubNames(const TArray<FTeleportLogisticsChannel> &Channels);
+    /** The same for this one only, as a copy in a blueprint designer is not in Live(). */
+    void RefreshHubName(const TArray<FTeleportLogisticsChannel> &Channels);
     double BusyUntil = 0;
 
   private:
