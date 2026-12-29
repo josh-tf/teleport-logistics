@@ -14,7 +14,7 @@ A fluid route locks to one fluid type. Stop supply and drain it before resetting
 
 ## Personal travel
 
-Unlock Tier 9, place two Personnel Teleporters, and power each with 50 MW. Press E, name the source, optionally choose a sign icon, and select a ready destination. Coordinates use metres. Destination search is by name. The arrow in placement marks the front exit.
+Unlock Tier 9, place two Personnel Teleporters, and power each with 50 MW. Press E, name the source, optionally choose a sign icon and a Teleporter Hub, and select a ready destination. The name shows on the beam above the arch unless **Show on arch** is off. Destinations are grouped by hub and searched by name or hub; hubs do not limit where you can travel. The arrow in placement marks the front exit.
 
 Unpowered, busy or dismantled destinations cannot accept a journey. Blocked landing areas are rejected. You cannot initiate travel while dead, driving a vehicle or already in a portal. Both hubs are reserved for 30 seconds. The native portal state machine handles the journey and destination streaming; on arrival the mod aligns your view with the exit.
 

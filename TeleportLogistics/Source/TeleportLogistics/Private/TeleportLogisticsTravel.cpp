@@ -1,5 +1,8 @@
 #include "TeleportLogisticsTravel.h"
 #include "TeleportLogisticsAsset.h"
+#include "TeleportLogisticsNameplate.h"
+#include "TeleportLogisticsSubsystem.h"
+#include "Engine/Engine.h"
 #include "TeleportLogisticsLog.h"
 #include "FGPowerConnectionComponent.h"
 #include "FGIconDatabaseSubsystem.h"
@@ -139,6 +142,8 @@ void ATeleportLogisticsTravelHub::BeginPlay()
         // A designer copy keeps its name for its own panel but is not a destination.
         if (!IsBuildableInsideBlueprintDesigner())
             Live().Add(HubId, this);
+        if (auto *Logistics = ATeleportLogisticsSubsystem::Get(GetWorld()); Logistics && HubChannel.IsValid())
+            Logistics->InvalidateMap(); // which gives this its hub's name
         FlushNetDormancy();
         ForceNetUpdate();
     }
@@ -200,6 +205,9 @@ void ATeleportLogisticsTravelHub::GetLifetimeReplicatedProps(TArray<FLifetimePro
     DOREPLIFETIME(ATeleportLogisticsTravelHub, HubId);
     DOREPLIFETIME(ATeleportLogisticsTravelHub, HubName);
     DOREPLIFETIME(ATeleportLogisticsTravelHub, HubIcon);
+    DOREPLIFETIME(ATeleportLogisticsTravelHub, HubChannel);
+    DOREPLIFETIME(ATeleportLogisticsTravelHub, HubNetwork);
+    DOREPLIFETIME(ATeleportLogisticsTravelHub, ShowName);
 }
 UTexture2D *ATeleportLogisticsTravelHub::GetActorRepresentationTexture()
 {
@@ -252,6 +260,54 @@ void ATeleportLogisticsTravelHub::UpdateVisual()
     }
     HasVisualPower = true;
     LastVisualPower = On;
+    UpdateNameplates(On);
+}
+bool ATeleportLogisticsTravelHub::IsDefaultName(const FString &Name)
+{
+    static const FString Prefix = TEXT("Personnel Teleporter ");
+    if (!Name.StartsWith(Prefix, ESearchCase::CaseSensitive) || Name.Len() != Prefix.Len() + 8)
+        return false;
+    for (int32 I = Prefix.Len(); I < Name.Len(); ++I)
+        if (!FChar::IsHexDigit(Name[I]))
+            return false;
+    return true;
+}
+void ATeleportLogisticsTravelHub::UpdateNameplates(bool On)
+{
+    const auto *World = GetWorld();
+    if (!World || !World->IsGameWorld() || !HasActorBegunPlay())
+        return;
+    // Without a given name the beam keeps its plain FICSIT marking.
+    bool Near = ShowName && !IsHidden() && !IsDefaultName(HubName);
+    if (Near)
+    {
+        const auto *Player = GEngine->GetFirstLocalPlayerController(World);
+        FVector Eye = FVector::ZeroVector;
+        FRotator Look;
+        if (Player)
+            Player->GetPlayerViewPoint(Eye, Look);
+        // 60 m, and a little slack so standing on the edge does not switch it on and off.
+        Near = Player && FVector::DistSquared(Eye, GetActorLocation()) < FMath::Square(NameplatesNear ? 6600.0 : 6000.0);
+    }
+    NameplatesNear = Near;
+    if (Near && Nameplates.IsEmpty())
+    {
+        // Just off the beam's front face, over its marking, and off the narrower sign pad at the rear.
+        Nameplates.Add(UTeleportLogisticsNameplate::Make(this, FVector(57.5, 0, 420), 0, FVector2D(216, 22)));
+        Nameplates.Add(UTeleportLogisticsNameplate::Make(this, FVector(-59.8, 0, 416), 180, FVector2D(146, 22)));
+    }
+    UTexture2D *Icon = nullptr;
+    if (Near)
+        if (auto *Icons = AFGIconDatabaseSubsystem::Get(GetWorld()); Icons && Icons->IsInitialized())
+            if (const int32 Id = Icons->ResolvePersistentGlobalIconId(HubIcon); Id != INDEX_NONE)
+                Icon = Cast<UTexture2D>(Icons->GetIconTextureFromIconID(Id));
+    for (auto &Plate : Nameplates)
+        if (Plate)
+        {
+            Plate->SetNear(Near);
+            if (Near)
+                Plate->Show(HubName, HubNetwork, Icon, On);
+        }
 }
 void UTeleportLogisticsTravelRemote::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
 {
@@ -278,13 +334,70 @@ FText UTeleportLogisticsTravelRemote::CheckSource(ATeleportLogisticsTravelHub *S
         return LOCTEXT("TravelOutOfRange", "Move closer to the Personnel Teleporter.");
     return {};
 }
-bool UTeleportLogisticsTravelRemote::ServerDirectory_Validate(ATeleportLogisticsTravelHub *, const FString &Search, int32 Page,
-                                                  uint32)
+void ATeleportLogisticsTravelHub::RefreshHubNames(const TArray<FTeleportLogisticsChannel> &Channels)
 {
-    return Search.Len() <= 64 && Page >= 0 && Page <= 16384;
+    for (const auto &Entry : Live())
+    {
+        auto *Hub = Entry.Value.Get();
+        if (!Hub || !Hub->DirectoryActive())
+            continue;
+        const auto *Channel = Channels.FindByPredicate([Hub](const auto &C) { return C.Id == Hub->HubChannel; });
+        const FString Now = Channel ? Channel->Name : FString();
+        if (Hub->HubNetwork.Equals(Now))
+            continue;
+        Hub->HubNetwork = Now;
+        if (!Hub->HasActorBegunPlay())
+            continue;
+        Hub->FlushNetDormancy();
+        Hub->ForceNetUpdate();
+        Hub->UpdateRepresentation();
+    }
+}
+void FTeleportLogisticsTravelDirectory::Fill(TArray<FTeleportLogisticsTravelDestination> All, const FString &Own, bool EveryNetwork,
+                                             const FString &Network, const FString &Search, int32 AskedPage)
+{
+    const auto Rank = [&Own](const FString &N) {
+        return N.IsEmpty() ? 2 : N.Equals(Own, ESearchCase::IgnoreCase) ? 0 : 1;
+    };
+    All.Sort([&Rank](const auto &A, const auto &B) {
+        if (const int32 Ranks = Rank(A.Network) - Rank(B.Network))
+            return Ranks < 0;
+        if (const int32 Nets = A.Network.Compare(B.Network, ESearchCase::IgnoreCase))
+            return Nets < 0;
+        const int32 C = A.Name.Compare(B.Name, ESearchCase::IgnoreCase);
+        return C == 0 ? A.Id < B.Id : C < 0;
+    });
+    Everywhere = All.Num();
+    Networks.Reset();
+    for (const auto &Row : All)
+    {
+        if (Networks.IsEmpty() || !Networks.Last().Name.Equals(Row.Network, ESearchCase::IgnoreCase))
+        {
+            // ponytail: the sidebar stops at 200 networks to bound the reply; the rest are still in the list and the search.
+            if (Networks.Num() >= 200)
+                break;
+            Networks.AddDefaulted_GetRef().Name = Row.Network;
+        }
+        ++Networks.Last().Count;
+    }
+    All.RemoveAll([&](const auto &Row) {
+        return (!EveryNetwork && !Row.Network.Equals(Network, ESearchCase::IgnoreCase)) ||
+               (!Search.IsEmpty() && !Row.Name.Contains(Search, ESearchCase::IgnoreCase) &&
+                !Row.Network.Contains(Search, ESearchCase::IgnoreCase));
+    });
+    Total = All.Num();
+    Page = FMath::Clamp(AskedPage, 0, FMath::Max(0, (Total - 1) / PageSize));
+    Destinations.Reset();
+    for (int32 I = Page * PageSize; I < FMath::Min(Total, (Page + 1) * PageSize); ++I)
+        Destinations.Add(All[I]);
+}
+bool UTeleportLogisticsTravelRemote::ServerDirectory_Validate(ATeleportLogisticsTravelHub *, const FString &Search, bool,
+                                                              const FString &Network, int32 Page, uint32)
+{
+    return Search.Len() <= 64 && Network.Len() <= 64 && Page >= 0 && Page <= 16384;
 }
 void UTeleportLogisticsTravelRemote::ServerDirectory_Implementation(ATeleportLogisticsTravelHub *Source, const FString &Search,
-                                                        int32 Page, uint32 Seq)
+                                                                   bool EveryNetwork, const FString &Network, int32 Page, uint32 Seq)
 {
     const double Now = FPlatformTime::Seconds();
     if (Now - LastRead < .4)
@@ -307,12 +420,12 @@ void UTeleportLogisticsTravelRemote::ServerDirectory_Implementation(ATeleportLog
     {
         auto *Hub = Entry.Value.Get();
         if (!Hub || Hub == Source || !Hub->DirectoryActive() || !Hub->HasActorBegunPlay() || Hub->IsTemplate() ||
-            !Hub->HubId.IsValid() ||
-            (!Search.IsEmpty() && !Hub->HubName.Contains(Search, ESearchCase::IgnoreCase)))
+            !Hub->HubId.IsValid())
             continue;
         FTeleportLogisticsTravelDestination Row;
         Row.Id = Hub->HubId;
         Row.Name = Hub->HubName;
+        Row.Network = Hub->HubNetwork;
         if (auto *Icons = AFGIconDatabaseSubsystem::Get(Source->GetWorld()))
             Row.IconId = Icons->ResolvePersistentGlobalIconId(Hub->HubIcon);
         Row.Location = Hub->GetActorLocation();
@@ -320,23 +433,24 @@ void UTeleportLogisticsTravelRemote::ServerDirectory_Implementation(ATeleportLog
         Row.Available = Hub->Available();
         All.Add(Row);
     }
-    All.Sort([](const auto &A, const auto &B) {
-        const int32 C = A.Name.Compare(B.Name, ESearchCase::IgnoreCase);
-        return C == 0 ? A.Id < B.Id : C < 0;
-    });
-    D.Total = All.Num();
-    D.Page = FMath::Min(Page, FMath::Max(0, (D.Total - 1) / 32));
-    for (int32 I = D.Page * 32; I < FMath::Min(D.Total, (D.Page + 1) * 32); ++I)
-        D.Destinations.Add(All[I]);
+    D.Fill(MoveTemp(All), Source->HubNetwork, EveryNetwork, Network, Search, Page);
+    if (const auto *Logistics = ATeleportLogisticsSubsystem::Get(Source->GetWorld()))
+    {
+        D.Hubs = Logistics->Channels;
+        D.Hubs.Sort([](const auto &A, const auto &B) { return A.Name.Compare(B.Name, ESearchCase::IgnoreCase) < 0; });
+        // ponytail: 200 hubs, to bound the reply. Give the menu pages if a save ever has more.
+        D.Hubs.SetNum(FMath::Min(200, D.Hubs.Num()));
+    }
     D.Message = D.Powered ? LOCTEXT("TravelPick", "Click a ready destination to travel. Both teleporters require 50 MW.")
                           : LOCTEXT("TravelNeedsPower", "Connect power to this teleporter to travel.");
     ClientDirectory(D);
 }
-bool UTeleportLogisticsTravelRemote::ServerRename_Validate(ATeleportLogisticsTravelHub *, const FString &Name)
+bool UTeleportLogisticsTravelRemote::ServerConfigure_Validate(ATeleportLogisticsTravelHub *, const FString &Name, FGuid, bool)
 {
     return Name.Len() <= 64;
 }
-void UTeleportLogisticsTravelRemote::ServerRename_Implementation(ATeleportLogisticsTravelHub *Source, const FString &Name)
+void UTeleportLogisticsTravelRemote::ServerConfigure_Implementation(ATeleportLogisticsTravelHub *Source, const FString &Name,
+                                                                   FGuid Channel, bool ShowName)
 {
     FText Error = CheckSource(Source);
     const FString Trimmed = Name.TrimStartAndEnd();
@@ -348,7 +462,7 @@ void UTeleportLogisticsTravelRemote::ServerRename_Implementation(ATeleportLogist
     const double Now = FPlatformTime::Seconds();
     if (Now - LastWrite < .4)
     {
-        ClientResult(Source, false, LOCTEXT("TravelRenameWait", "Please wait before renaming again."));
+        ClientResult(Source, false, LOCTEXT("TravelSaveWait", "Please wait before saving again."));
         return;
     }
     LastWrite = Now;
@@ -357,12 +471,22 @@ void UTeleportLogisticsTravelRemote::ServerRename_Implementation(ATeleportLogist
         ClientResult(Source, false, LOCTEXT("TravelSingleLine", "Use a single-line name."));
         return;
     }
+    auto *Logistics = ATeleportLogisticsSubsystem::Get(Source->GetWorld());
+    if (Channel.IsValid() && (!Logistics || !Logistics->Channels.ContainsByPredicate([Channel](const auto &C) { return C.Id == Channel; })))
+    {
+        ClientResult(Source, false, LOCTEXT("TravelHubGone", "That hub is gone. Choose another."));
+        return;
+    }
     Source->HubName = Trimmed;
+    Source->HubChannel = Channel;
+    if (Logistics)
+        ATeleportLogisticsTravelHub::RefreshHubNames(Logistics->Channels);
+    Source->ShowName = ShowName;
     Source->SetPortalName(FText::FromString(Trimmed));
     Source->FlushNetDormancy();
     Source->ForceNetUpdate();
     Source->UpdateRepresentation();
-    ClientResult(Source, false, LOCTEXT("TravelNameSaved", "Teleporter name saved."));
+    ClientResult(Source, false, LOCTEXT("TravelSaved", "Changes saved."));
 }
 bool UTeleportLogisticsTravelRemote::ServerTravel_Validate(ATeleportLogisticsTravelHub *, FGuid Id)
 {

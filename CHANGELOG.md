@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- Personnel Teleporters can be assigned to a Teleporter Hub, like item and fluid teleporters. The destination list is grouped by hub, and you can narrow it to one. You can still travel to every teleporter, and you do not need a hub to travel.
+- A Personnel Teleporter's name now shows on the beam above its arch, front and back, with its icon and its hub's name. It appears once you have named the teleporter. Turn "Show on arch" off to hide it, for example if you already put a sign there.
+- New Personnel Teleporter window: hubs down the side, distance to each destination, and coloured ready, unpowered and cooldown states. The search also finds hubs.
+- On the map, a Personnel Teleporter's hub shows before its name.
+- Buildings no longer look bent or spiky from a distance (from about 20 m).
+- Teleporters you have already built keep their names and icons, and start without a hub.
+
 ## 0.6.0
 
 - All six buildings have new models and icons, in the style of the Hyper mods. Item and Fluid Teleporters now carry an aerial: a dish on the In, a mast on the Out.

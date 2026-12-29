@@ -95,12 +95,12 @@ msgctxt "TeleportLogistics,CapsEnabled"
 msgid "ENABLED"
 msgstr "ATTIVATO"
 
-#: TeleportLogisticsWidget.cpp
+#: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,CapsPowered"
 msgid "POWERED"
 msgstr "ALIMENTATO"
 
-#: TeleportLogisticsWidget.cpp
+#: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,CapsUnpowered"
 msgid "UNPOWERED"
 msgstr "NON ALIMENTATO"
@@ -1070,6 +1070,11 @@ msgctxt "TeleportLogistics,TooManyChanges"
 msgid "Too many changes at once. Try again."
 msgstr "Troppe modifiche insieme. Riprova."
 
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelAllHubs"
+msgid "All hubs"
+msgstr "Tutti gli hub"
+
 #: TeleportLogisticsTravel.cpp
 msgctxt "TeleportLogistics,TravelBothReady"
 msgid "Both teleporters must be powered, idle and intact."
@@ -1110,11 +1115,6 @@ msgctxt "TeleportLogistics,TravelDescriptorInfo"
 msgid "Travel to any other powered Personnel Teleporter. Needs 50 MW at both ends."
 msgstr "Viaggia verso qualsiasi altro Teletrasportatore del personale alimentato. Richiede 50 MW a entrambe le estremità."
 
-#: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelDestinations"
-msgid "DESTINATIONS   ·   Coordinates in metres   ·   50 MW at each end"
-msgstr "DESTINAZIONI   ·   Coordinate in metri   ·   50 MW a ogni estremità"
-
 #: TeleportLogisticsTravel.cpp
 msgctxt "TeleportLogistics,TravelDismantled"
 msgid "This teleporter is being dismantled."
@@ -1124,6 +1124,31 @@ msgstr "Questo teletrasportatore è in fase di smantellamento."
 msgctxt "TeleportLogistics,TravelEnterName"
 msgid "Enter a teleporter name."
 msgstr "Inserisci un nome per il teletrasportatore."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelHubCaps"
+msgid "HUB"
+msgstr "HUB"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelHubGone"
+msgid "That hub is gone. Choose another."
+msgstr "Quell'hub non esiste più. Scegline un altro."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelHubTip"
+msgid "Lists this teleporter under a Teleporter Hub's name. You can still travel to every hub."
+msgstr "Elenca questo teletrasportatore sotto il nome di un hub di teletrasporto. Puoi comunque viaggiare verso ogni hub."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelHubsCaps"
+msgid "HUBS"
+msgstr "HUB"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelHubsEmpty"
+msgid "Build a Teleporter Hub and choose it above to group teleporters under its name."
+msgstr "Costruisci un hub di teletrasporto e sceglilo qui sopra per raggruppare i teletrasportatori sotto il suo nome."
 
 #: TeleportLogisticsTravel.cpp
 msgctxt "TeleportLogistics,TravelIconGone"
@@ -1140,10 +1165,20 @@ msgctxt "TeleportLogistics,TravelIconWait"
 msgid "Please wait before changing the icon again."
 msgstr "Attendi prima di cambiare di nuovo l'icona."
 
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelKilometres"
+msgid "{0} km"
+msgstr "{0} km"
+
 #: TeleportLogisticsTravel.cpp
 msgctxt "TeleportLogistics,TravelLandingBlocked"
 msgid "Destination landing area is blocked."
 msgstr "L'area di arrivo della destinazione è ostruita."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelMetres"
+msgid "{0} m"
+msgstr "{0} m"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,TravelMilestone"
@@ -1156,19 +1191,24 @@ msgid "Unlock a network of powered Personnel Teleporters for long-distance Pione
 msgstr "Sblocca una rete di Teletrasportatori del personale alimentati per i lunghi viaggi dei pionieri."
 
 #: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelNameCaps"
+msgid "NAME"
+msgstr "NOME"
+
+#: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelNameHint"
 msgid "Name this teleporter"
 msgstr "Dai un nome a questo teletrasportatore"
 
 #: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelNameSaved"
-msgid "Teleporter name saved."
-msgstr "Nome del teletrasportatore salvato."
-
-#: TeleportLogisticsTravel.cpp
 msgctxt "TeleportLogistics,TravelNeedsPower"
 msgid "Connect power to this teleporter to travel."
 msgstr "Collega la corrente a questo teletrasportatore per viaggiare."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelNoHub"
+msgid "No hub"
+msgstr "Nessun hub"
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelNoMatch"
@@ -1195,30 +1235,50 @@ msgctxt "TeleportLogistics,TravelPick"
 msgid "Click a ready destination to travel. Both teleporters require 50 MW."
 msgstr "Fai clic su una destinazione pronta per viaggiare. Entrambi i teletrasportatori richiedono 50 MW."
 
-#: TeleportLogisticsTravel.cpp
-msgctxt "TeleportLogistics,TravelRenameWait"
-msgid "Please wait before renaming again."
-msgstr "Attendi prima di rinominare di nuovo."
-
 #: TeleportLogisticsTravelWidget.cpp
-msgctxt "TeleportLogistics,TravelSaveName"
-msgid "Save name"
-msgstr "Salva nome"
+msgctxt "TeleportLogistics,TravelSave"
+msgid "Save"
+msgstr "Salva"
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelSaveWait"
+msgid "Please wait before saving again."
+msgstr "Attendi prima di salvare di nuovo."
+
+#: TeleportLogisticsTravel.cpp
+msgctxt "TeleportLogistics,TravelSaved"
+msgid "Changes saved."
+msgstr "Modifiche salvate."
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelSearch"
-msgid "Search destination names…"
-msgstr "Cerca destinazioni…"
+msgid "Search names and hubs…"
+msgstr "Cerca nomi e hub…"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,TravelShort"
 msgid "Personnel"
 msgstr "Personale"
 
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelShowName"
+msgid "Show on arch"
+msgstr "Mostra sull'arco"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelShowNameTip"
+msgid "Shows the name, icon and hub on the beam above the arch, once you have named the teleporter."
+msgstr "Mostra nome, icona e hub sulla trave sopra l'arco, dopo aver dato un nome al teletrasportatore."
+
 #: TeleportLogisticsTravel.cpp
 msgctxt "TeleportLogistics,TravelSingleLine"
 msgid "Use a single-line name."
 msgstr "Usa un nome su una sola riga."
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelThisHub"
+msgid "This teleporter's hub"
+msgstr "Hub di questo teletrasportatore"
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelTimedOut"
@@ -1229,6 +1289,11 @@ msgstr "Richiesta di viaggio scaduta. Riprova."
 msgctxt "TeleportLogistics,TravelTitle"
 msgid "Personnel Teleporter"
 msgstr "Teletrasportatore del personale"
+
+#: TeleportLogisticsTravelWidget.cpp
+msgctxt "TeleportLogistics,TravelTooLong"
+msgid "Names can be up to 64 characters long."
+msgstr "I nomi possono contenere fino a 64 caratteri."
 
 #: TeleportLogisticsTravel.cpp
 msgctxt "TeleportLogistics,TravelTryWait"

@@ -1,5 +1,6 @@
 #include "TeleportLogisticsSubsystem.h"
 #include "TeleportLogisticsBuilding.h"
+#include "TeleportLogisticsTravel.h"
 #include "TeleportLogisticsSettings.h"
 #include "Algo/Count.h"
 #include "Subsystem/SubsystemActorManager.h"
@@ -386,6 +387,7 @@ void ATeleportLogisticsSubsystem::RefreshMap()
         }
     }
     // Manager callbacks must never run inside the transport lock. Retry if world setup is incomplete.
+    ATeleportLogisticsTravelHub::RefreshHubNames(Channels);
     for (const auto &Weak : Pending)
         if (auto *Building = Weak.Get())
             if (!Building->UpdateRepresentation())

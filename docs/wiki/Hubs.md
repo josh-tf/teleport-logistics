@@ -7,6 +7,7 @@ A **Teleporter Hub** is optional. Logistics work perfectly well on the Default c
 ## What it adds
 
 - **A named channel.** Routes grouped under a name of your choosing, separate from Default.
+- **A name for Personnel Teleporters.** They can be listed under a hub; see [Personnel Teleporters](Personnel-Teleporters).
 - **An endpoint directory.** Pick a route and the directory lists that route's endpoints with coordinates in metres, 64 per page, so you can find the building you mean. The box above it filters the page you are on.
 - **Route detail.** Which endpoints are attached, what is buffered, and current throughput.
 - **Rename in place.** Rename a route and every endpoint on it follows.

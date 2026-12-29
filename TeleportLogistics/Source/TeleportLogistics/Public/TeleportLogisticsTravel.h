@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "TeleportLogisticsMap.h"
+#include "TeleportLogisticsTypes.h"
 #include "Buildables/FGBuildablePortalBase.h"
 #include "FGRemoteCallObject.h"
 #include "FGIconLibrary.h"
@@ -93,7 +94,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePor
     virtual UMaterialInterface *GetActorRepresentationCompassMaterial() override;
     virtual FText GetActorRepresentationText() override
     {
-        return FText::FromString(HubName);
+        return FText::FromString(HubNetwork.IsEmpty() ? HubName : HubNetwork + TEXT(" · ") + HubName);
     }
     virtual bool GetActorShouldShowOnMap() override
     {
@@ -112,6 +113,19 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePor
     FString HubName;
     UPROPERTY(SaveGame, Replicated)
     FPersistentGlobalIconId HubIcon;
+    /** The Teleporter Hub this is listed under, by its TeleporterId. Unset: none. Travel works between hubs. */
+    UPROPERTY(SaveGame, Replicated)
+    FGuid HubChannel;
+    /** That hub's name, kept by the subsystem. Empty without a hub, or once it is dismantled. */
+    UPROPERTY(Replicated)
+    FString HubNetwork;
+    /** The name is shown on the top beam, once the teleporter has been given one. */
+    UPROPERTY(SaveGame, Replicated)
+    bool ShowName = true;
+    /** "Personnel Teleporter 1A2B3C4D", as BeginPlay names a new one. */
+    static bool IsDefaultName(const FString &Name);
+    /** Server: gives every teleporter the present name of its hub. */
+    static void RefreshHubNames(const TArray<FTeleportLogisticsChannel> &Channels);
     double BusyUntil = 0;
 
   private:
@@ -130,6 +144,11 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePor
     bool Removed = false;
     bool HasVisualPower = false, LastVisualPower = false;
     void UpdateVisual();
+    /** Front and rear of the top beam; made when a player first comes near. */
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<class UTeleportLogisticsNameplate>> Nameplates;
+    bool NameplatesNear = false;
+    void UpdateNameplates(bool On);
 };
 
 USTRUCT()
@@ -141,6 +160,8 @@ struct FTeleportLogisticsTravelDestination
     UPROPERTY()
     FString Name;
     UPROPERTY()
+    FString Network;
+    UPROPERTY()
     int32 IconId = INDEX_NONE;
     UPROPERTY()
     FVector Location = FVector::ZeroVector;
@@ -150,6 +171,16 @@ struct FTeleportLogisticsTravelDestination
     bool Available = false;
 };
 USTRUCT()
+struct FTeleportLogisticsTravelNetwork
+{
+    GENERATED_BODY()
+    /** Empty: the teleporters without a hub. */
+    UPROPERTY()
+    FString Name;
+    UPROPERTY()
+    int32 Count = 0;
+};
+USTRUCT()
 struct FTeleportLogisticsTravelDirectory
 {
     GENERATED_BODY()
@@ -157,6 +188,20 @@ struct FTeleportLogisticsTravelDirectory
     TObjectPtr<ATeleportLogisticsTravelHub> Source;
     UPROPERTY()
     TArray<FTeleportLogisticsTravelDestination> Destinations;
+    /** Every hub in use, whatever the search and filter, in list order. */
+    UPROPERTY()
+    TArray<FTeleportLogisticsTravelNetwork> Networks;
+    /** The Teleporter Hubs to choose from. */
+    UPROPERTY()
+    TArray<FTeleportLogisticsChannel> Hubs;
+    /** All destinations, whatever the search and filter. */
+    UPROPERTY()
+    int32 Everywhere = 0;
+    static constexpr int32 PageSize = 32;
+    /** Sorts, counts, filters and pages All into this. Own hub first, then the others by name, then those without one.
+     *  EveryNetwork ignores Network. */
+    void Fill(TArray<FTeleportLogisticsTravelDestination> All, const FString &Own, bool EveryNetwork, const FString &Network,
+              const FString &Search, int32 AskedPage);
     UPROPERTY()
     uint32 Sequence = 0;
     UPROPERTY()
@@ -179,11 +224,12 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsTravelRemote : public UFGRemoteCal
     bool Registered = true;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &Out) const override;
     UFUNCTION(Server, Reliable, WithValidation)
-    void ServerDirectory(ATeleportLogisticsTravelHub *Source, const FString &Search, int32 Page, uint32 Sequence);
+    void ServerDirectory(ATeleportLogisticsTravelHub *Source, const FString &Search, bool EveryNetwork,
+                         const FString &Network, int32 Page, uint32 Sequence);
     UFUNCTION(Server, Reliable, WithValidation)
     void ServerTravel(ATeleportLogisticsTravelHub *Source, FGuid Destination);
     UFUNCTION(Server, Reliable, WithValidation)
-    void ServerRename(ATeleportLogisticsTravelHub *Source, const FString &Name);
+    void ServerConfigure(ATeleportLogisticsTravelHub *Source, const FString &Name, FGuid Channel, bool ShowName);
     UFUNCTION(Server, Reliable, WithValidation)
     void ServerSetIcon(ATeleportLogisticsTravelHub *Source, int32 IconId);
     UFUNCTION(Client, Reliable)
@@ -224,7 +270,14 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsTravelWidget : public UFGInteractW
     TObjectPtr<UTeleportLogisticsTravelRemote> Remote;
     TSharedPtr<class SBox> Root;
     TSharedPtr<class SVerticalBox> Rows;
+    TSharedPtr<class SVerticalBox> NetworkList;
     TSharedPtr<class SEditableTextBox> Search, Name;
+    /** The hub choice, not yet saved. */
+    FGuid Chosen;
+    /** The Show name choice, not yet saved. */
+    bool ShowName = true;
+    /** The hub the list is narrowed to; unset for all of them. */
+    TOptional<FString> Filter, RequestedFilter;
     TSharedPtr<class STextBlock> Status;
     FDelegateHandle DirectoryHandle, ResultHandle;
     FTimerHandle PollTimer;
@@ -262,5 +315,13 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsTravelWidget : public UFGInteractW
     void Receive(const FTeleportLogisticsTravelDirectory &);
     void Result(ATeleportLogisticsTravelHub *ResultSource, bool Success, const FText &Message);
     FReply Close();
+    FString TypedName() const;
+    FText ChosenName() const;
+    bool CanSave() const;
+    FReply Save();
+    void FilterBy(const TOptional<FString> &NewFilter);
+    void TurnPage(int32 By);
+    TSharedRef<SWidget> HubMenu();
+    void RenderNetworks();
 };
 

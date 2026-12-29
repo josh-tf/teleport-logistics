@@ -51,16 +51,73 @@ bool FTeleportLogisticsTravelTest::RunTest(const FString &)
               UFGSchematic::GetTechTier(UTeleportLogisticsTravelMilestone::StaticClass()), 9);
     auto *R = NewObject<UTeleportLogisticsTravelRemote>(GetMutableDefault<AFGPlayerController>());
     TestFalse(TEXT("Invalid destination GUID rejected"), R->ServerTravel_Validate(Hub, FGuid()));
-    TestFalse(TEXT("Negative directory page rejected"), R->ServerDirectory_Validate(Hub, TEXT(""), -1, 1));
+    TestFalse(TEXT("Negative directory page rejected"), R->ServerDirectory_Validate(Hub, TEXT(""), true, TEXT(""), -1, 1));
     TestFalse(TEXT("Oversize directory search rejected"),
-              R->ServerDirectory_Validate(Hub, FString::ChrN(65, 'x'), 0, 1));
-    TestTrue(TEXT("Valid directory request accepted"), R->ServerDirectory_Validate(Hub, TEXT("base"), 0, 1));
+              R->ServerDirectory_Validate(Hub, FString::ChrN(65, 'x'), true, TEXT(""), 0, 1));
+    TestFalse(TEXT("Oversize network rejected"),
+              R->ServerDirectory_Validate(Hub, TEXT(""), false, FString::ChrN(65, 'x'), 0, 1));
+    TestTrue(TEXT("A new teleporter's own name is recognised"), Hub->IsDefaultName(TEXT("Personnel Teleporter 1A2B3C4D")));
+    TestFalse(TEXT("A given name is not a default one"), Hub->IsDefaultName(TEXT("Personnel Teleporter Northside")));
+    {
+        TArray<FTeleportLogisticsTravelDestination> All;
+        const auto Add = [&All](const TCHAR *Name, const TCHAR *Network) {
+            auto &Row = All.AddDefaulted_GetRef();
+            Row.Id = FGuid::NewGuid();
+            Row.Name = Name;
+            Row.Network = Network;
+        };
+        Add(TEXT("Loose"), TEXT(""));
+        Add(TEXT("Zinc"), TEXT("Copper"));
+        Add(TEXT("Ammo"), TEXT("Steel"));
+        Add(TEXT("Alpha"), TEXT("copper"));
+        FTeleportLogisticsTravelDirectory D;
+        D.Fill(All, TEXT("steel"), true, TEXT(""), TEXT(""), 0);
+        const auto Names = [&D] {
+            return FString::JoinBy(D.Destinations, TEXT(","), [](const auto &Row) { return Row.Name; });
+        };
+        TestEqual(TEXT("Own network first, those without one last"), Names(), FString(TEXT("Ammo,Alpha,Zinc,Loose")));
+        TestEqual(TEXT("Networks ignore case"), D.Networks.Num(), 3);
+        TestEqual(TEXT("A network counts its teleporters"), D.Networks[1].Count, 2);
+        D.Fill(All, TEXT("steel"), false, TEXT("COPPER"), TEXT("alp"), 9);
+        TestEqual(TEXT("Network and search narrow together"), Names(), FString(TEXT("Alpha")));
+        TestEqual(TEXT("A page past the end is the last one"), D.Page, 0);
+        TestEqual(TEXT("Narrowing keeps every network listed"), D.Networks.Num(), 3);
+        D.Fill(All, TEXT(""), false, TEXT(""), TEXT(""), 0);
+        TestEqual(TEXT("Those without a network can be listed alone"), Names(), FString(TEXT("Loose")));
+        D.Fill(All, TEXT(""), true, TEXT(""), TEXT("steel"), 0);
+        TestEqual(TEXT("Search finds a network's name"), Names(), FString(TEXT("Ammo")));
+    }
+    {
+        ATeleportLogisticsTravelHub::Live().Add(FGuid::NewGuid(), Hub);
+        FTeleportLogisticsChannel Copper;
+        Copper.Id = FGuid::NewGuid();
+        Copper.Name = TEXT("Copper Factory");
+        Hub->HubChannel = Copper.Id;
+        ATeleportLogisticsTravelHub::RefreshHubNames({Copper});
+        TestEqual(TEXT("A teleporter shows its hub's name"), Hub->HubNetwork, Copper.Name);
+        Copper.Name = TEXT("Copper Works");
+        ATeleportLogisticsTravelHub::RefreshHubNames({Copper});
+        TestEqual(TEXT("It follows the hub's new name"), Hub->HubNetwork, Copper.Name);
+        ATeleportLogisticsTravelHub::RefreshHubNames({});
+        TestTrue(TEXT("A dismantled hub leaves no name"), Hub->HubNetwork.IsEmpty());
+        Hub->HubChannel.Invalidate();
+        for (auto It = ATeleportLogisticsTravelHub::Live().CreateIterator(); It; ++It)
+            if (It->Value == Hub)
+                It.RemoveCurrent();
+    }
+    TestTrue(TEXT("Valid directory request accepted"), R->ServerDirectory_Validate(Hub, TEXT("base"), true, TEXT(""), 0, 1));
     TestFalse(TEXT("Malformed negative icon ID rejected"), R->ServerSetIcon_Validate(Hub, -2));
     TestTrue(TEXT("Default icon reset accepted"), R->ServerSetIcon_Validate(Hub, INDEX_NONE));
     const auto *IconProperty =
         FindFProperty<FStructProperty>(ATeleportLogisticsTravelHub::StaticClass(), TEXT("HubIcon"));
     TestTrue(TEXT("Selected icon is saved and replicated"),
              IconProperty && IconProperty->HasAllPropertyFlags(CPF_SaveGame | CPF_Net));
+    for (const TCHAR *Field : {TEXT("HubChannel"), TEXT("ShowName")})
+    {
+        const auto *Property = FindFProperty<FProperty>(ATeleportLogisticsTravelHub::StaticClass(), Field);
+        TestTrue(FString::Printf(TEXT("%s is saved and replicated"), Field),
+                 Property && Property->HasAllPropertyFlags(CPF_SaveGame | CPF_Net));
+    }
     TestEqual(TEXT("Stock map category labels are preserved"),
               UTeleportLogisticsMapHooks::CategoryName(ERepresentationType::RT_Train,
                                                        FText::FromString(TEXT("Trains")))

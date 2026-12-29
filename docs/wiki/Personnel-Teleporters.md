@@ -12,6 +12,8 @@ Tier 9 unlocks **Teleport Personnel Transport**: travel between your own outpost
 2. Name them. The name is what you will see in the destination list, so `north-outpost` beats the default.
 3. Press **E** and click a ready destination.
 
+The name also shows on the beam above the arch, front and back, with the icon and hub if you set them. Turn **Show on arch** off to hide it.
+
 Both ends need power. A destination with no power appears in the list but cannot be chosen.
 
 <!-- IMG: WIKI_PERSONNEL_PAIR, two Personnel Teleporters, both powered -->
@@ -20,14 +22,22 @@ Both ends need power. A destination with no power appears in the list but cannot
 
 The window lists every Personnel Teleporter you have built, with:
 
-- its name,
-- coordinates in metres,
+- its name and hub,
+- how far away it is (hover over it for its coordinates),
 - whether it is ready, unpowered or in cooldown,
 - an optional icon, using the game's own sign icons.
 
-The list searches as you type. Assigning sign icons to your teleporters makes a large network much faster to read than names alone.
+The list searches names and hubs as you type. Assigning sign icons to your teleporters makes a large network much faster to read than names alone.
 
 <!-- IMG: WIKI_PERSONNEL_DIRECTORY, directory with sign icons, one ready and one unpowered -->
+
+## Hubs
+
+Choose a **Teleporter Hub** next to the name to list the teleporter under that hub. The menu has every hub in the world, and **No hub** to take the teleporter off again. The list is then grouped by hub: this teleporter's own first, then the others by name, then teleporters without one. Click a hub on the left to see only its teleporters.
+
+The hub's name is the label. Rename the hub and its teleporters follow; dismantle it and they have no hub.
+
+Hubs only sort the list. You can travel between any two powered teleporters, whatever their hubs, and the hub does not need power for it.
 
 ## Arriving
 
@@ -43,4 +53,4 @@ A journey reserves **both** teleporters for **30 seconds**. During that window e
 
 ## On the map
 
-Personnel Teleporters appear in their own map section, separate from logistics endpoints, so the map stays readable once you have many of each.
+Each marker shows the hub, then the name. Personnel Teleporters appear in their own map section, separate from logistics endpoints, so the map stays readable once you have many of each.
