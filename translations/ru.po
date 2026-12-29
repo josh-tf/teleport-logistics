@@ -548,7 +548,7 @@ msgstr "Узел телепортов"
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,HubDescription"
 msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
-msgstr "Добавляет именованный канал маршрутов. При подключённом питании позволяет управлять его маршрутами и видеть все конечные точки."
+msgstr "Добавляет именованный канал маршрутов. При подключённом питании позволяет управлять его маршрутами и видеть все терминалы на них."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptor"
@@ -558,7 +558,7 @@ msgstr "Узел телепортов"
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptorDescription"
 msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
-msgstr "Добавляет именованный канал маршрутов. При подключённом питании позволяет управлять его маршрутами и видеть все конечные точки."
+msgstr "Добавляет именованный канал маршрутов. При подключённом питании позволяет управлять его маршрутами и видеть все терминалы на них."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,HubNameUsed"
