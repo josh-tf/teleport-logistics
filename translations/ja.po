@@ -387,8 +387,8 @@ msgstr "液体（入力）"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidInputDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "パイプの中身を、液体の種類が混ざらない液体ルートに送る。"
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "パイプの液体を、同じルートの液体出力に送る。1つのルートで送れる液体は1種類のみ。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptor"
@@ -397,8 +397,8 @@ msgstr "液体（入力）"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptorDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "パイプの中身を、液体の種類が混ざらない液体ルートに送る。"
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "パイプの液体を、同じルートの液体出力に送る。1つのルートで送れる液体は1種類のみ。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputShort"
@@ -412,8 +412,8 @@ msgstr "液体（出力）"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidOutputDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "同じルートのすべての入力が受け取った液体を供給する。"
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "同じルートの入力から送られた液体でパイプを満たす。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptor"
@@ -422,8 +422,8 @@ msgstr "液体（出力）"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptorDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "同じルートのすべての入力が受け取った液体を供給する。"
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "同じルートの入力から送られた液体でパイプを満たす。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputShort"
@@ -547,8 +547,8 @@ msgstr "テレポーター・ハブ"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,HubDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "名前付きのチャンネルを作成する。電力を供給するとネットワークを管理できる。"
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "ルートをまとめる名前付きのチャンネルを追加する。電力を供給すると、ルートの管理とすべてのエンドポイントの確認ができる。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptor"
@@ -557,8 +557,8 @@ msgstr "テレポーター・ハブ"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptorDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "名前付きのチャンネルを作成する。電力を供給するとネットワークを管理できる。"
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "ルートをまとめる名前付きのチャンネルを追加する。電力を供給すると、ルートの管理とすべてのエンドポイントの確認ができる。"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,HubNameUsed"
@@ -632,8 +632,8 @@ msgstr "アイテム（入力）"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemInputDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "コンベアで運ばれるあらゆるアイテムを、名前付きのテレポーター・ルートに送る。"
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "ベルトで運ばれてきたものをすべて、同じルートのアイテム出力に送る。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptor"
@@ -642,8 +642,8 @@ msgstr "アイテム（入力）"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptorDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "コンベアで運ばれるあらゆるアイテムを、名前付きのテレポーター・ルートに送る。"
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "ベルトで運ばれてきたものをすべて、同じルートのアイテム出力に送る。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputShort"
@@ -657,8 +657,8 @@ msgstr "アイテム（出力）"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemOutputDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "同じルートのすべての入力が受け取ったアイテムを搬出する。"
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "同じルートの入力から送られたアイテムをベルトに載せる。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptor"
@@ -667,8 +667,8 @@ msgstr "アイテム（出力）"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptorDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "同じルートのすべての入力が受け取ったアイテムを搬出する。"
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "同じルートの入力から送られたアイテムをベルトに載せる。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputShort"
@@ -707,23 +707,23 @@ msgstr "{0} / {1} [無効] / {2}"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidInput"
-msgid "Fluid Input"
-msgstr "液体入力"
+msgid "Fluid Teleporter (In)"
+msgstr "液体テレポーター（入力）"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidOutput"
-msgid "Fluid Output"
-msgstr "液体出力"
+msgid "Fluid Teleporter (Out)"
+msgstr "液体テレポーター（出力）"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsInput"
-msgid "Items Input"
-msgstr "アイテム入力"
+msgid "Item Teleporter (In)"
+msgstr "アイテムテレポーター（入力）"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsOutput"
-msgid "Items Output"
-msgstr "アイテム出力"
+msgid "Item Teleporter (Out)"
+msgstr "アイテムテレポーター（出力）"
 
 #: TeleportLogisticsMap.cpp
 msgctxt "TeleportLogistics,MapLogistics"
@@ -1027,12 +1027,12 @@ msgstr "液体テレポーター"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidInput"
-msgid "Fluid Teleporter (Input)"
+msgid "Fluid Teleporter (In)"
 msgstr "液体テレポーター（入力）"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidOutput"
-msgid "Fluid Teleporter (Output)"
+msgid "Fluid Teleporter (Out)"
 msgstr "液体テレポーター（出力）"
 
 #: TeleportLogisticsSubsystem.cpp
@@ -1047,12 +1047,12 @@ msgstr "アイテムテレポーター"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemInput"
-msgid "Item Teleporter (Input)"
+msgid "Item Teleporter (In)"
 msgstr "アイテムテレポーター（入力）"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemOutput"
-msgid "Item Teleporter (Output)"
+msgid "Item Teleporter (Out)"
 msgstr "アイテムテレポーター（出力）"
 
 #: TeleportLogisticsWidget.cpp
@@ -1107,8 +1107,8 @@ msgstr "人員用テレポーター"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,TravelDescriptorInfo"
-msgid "Select any powered Personnel Teleporter as a destination. Requires 50 MW at both ends. Choose a destination from the directory to travel."
-msgstr "電力が供給されている人員用テレポーターを目的地に選べる。両端でそれぞれ50 MWが必要。一覧から目的地を選ぶと移動する。"
+msgid "Travel to any other powered Personnel Teleporter. Needs 50 MW at both ends."
+msgstr "電力が供給されている他の人員用テレポーターへ移動できる。両端でそれぞれ50 MWが必要。"
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelDestinations"

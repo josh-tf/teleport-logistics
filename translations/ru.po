@@ -387,8 +387,8 @@ msgstr "Жидкость (вход)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidInputDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "Принимает жидкость из трубы на маршрут, рассчитанный на один тип жидкости."
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "Отправляет жидкость из трубы на выходы жидкости того же маршрута. По каждому маршруту идёт только одна жидкость."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptor"
@@ -397,8 +397,8 @@ msgstr "Жидкость (вход)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptorDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "Принимает жидкость из трубы на маршрут, рассчитанный на один тип жидкости."
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "Отправляет жидкость из трубы на выходы жидкости того же маршрута. По каждому маршруту идёт только одна жидкость."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputShort"
@@ -412,8 +412,8 @@ msgstr "Жидкость (выход)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidOutputDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "Выдаёт жидкость, полученную всеми входами того же маршрута."
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "Наполняет трубу жидкостью, отправленной входами того же маршрута."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptor"
@@ -422,8 +422,8 @@ msgstr "Жидкость (выход)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptorDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "Выдаёт жидкость, полученную всеми входами того же маршрута."
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "Наполняет трубу жидкостью, отправленной входами того же маршрута."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputShort"
@@ -547,8 +547,8 @@ msgstr "Узел телепортов"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,HubDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "Создаёт именованный канал и позволяет управлять сетью при подключённом питании."
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "Добавляет именованный канал маршрутов. При подключённом питании позволяет управлять его маршрутами и видеть все конечные точки."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptor"
@@ -557,8 +557,8 @@ msgstr "Узел телепортов"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptorDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "Создаёт именованный канал и позволяет управлять сетью при подключённом питании."
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "Добавляет именованный канал маршрутов. При подключённом питании позволяет управлять его маршрутами и видеть все конечные точки."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,HubNameUsed"
@@ -632,8 +632,8 @@ msgstr "Предметы (вход)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemInputDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "Принимает любые предметы с конвейера на именованный маршрут телепорта."
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "Отправляет всё, что приходит по конвейеру, на выходы предметов того же маршрута."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptor"
@@ -642,8 +642,8 @@ msgstr "Предметы (вход)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptorDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "Принимает любые предметы с конвейера на именованный маршрут телепорта."
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "Отправляет всё, что приходит по конвейеру, на выходы предметов того же маршрута."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputShort"
@@ -657,8 +657,8 @@ msgstr "Предметы (выход)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemOutputDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "Выдаёт предметы, полученные всеми входами того же маршрута."
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "Выкладывает на конвейер предметы, отправленные входами того же маршрута."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptor"
@@ -667,8 +667,8 @@ msgstr "Предметы (выход)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptorDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "Выдаёт предметы, полученные всеми входами того же маршрута."
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "Выкладывает на конвейер предметы, отправленные входами того же маршрута."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputShort"
@@ -707,23 +707,23 @@ msgstr "{0} / {1} [ОТКЛЮЧЁН] / {2}"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidInput"
-msgid "Fluid Input"
-msgstr "Вход жидкости"
+msgid "Fluid Teleporter (In)"
+msgstr "Телепорт жидкости (вход)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidOutput"
-msgid "Fluid Output"
-msgstr "Выход жидкости"
+msgid "Fluid Teleporter (Out)"
+msgstr "Телепорт жидкости (выход)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsInput"
-msgid "Items Input"
-msgstr "Вход предметов"
+msgid "Item Teleporter (In)"
+msgstr "Телепорт предметов (вход)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsOutput"
-msgid "Items Output"
-msgstr "Выход предметов"
+msgid "Item Teleporter (Out)"
+msgstr "Телепорт предметов (выход)"
 
 #: TeleportLogisticsMap.cpp
 msgctxt "TeleportLogistics,MapLogistics"
@@ -1027,12 +1027,12 @@ msgstr "Телепорт жидкости"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidInput"
-msgid "Fluid Teleporter (Input)"
+msgid "Fluid Teleporter (In)"
 msgstr "Телепорт жидкости (вход)"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidOutput"
-msgid "Fluid Teleporter (Output)"
+msgid "Fluid Teleporter (Out)"
 msgstr "Телепорт жидкости (выход)"
 
 #: TeleportLogisticsSubsystem.cpp
@@ -1047,12 +1047,12 @@ msgstr "Телепорт предметов"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemInput"
-msgid "Item Teleporter (Input)"
+msgid "Item Teleporter (In)"
 msgstr "Телепорт предметов (вход)"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemOutput"
-msgid "Item Teleporter (Output)"
+msgid "Item Teleporter (Out)"
 msgstr "Телепорт предметов (выход)"
 
 #: TeleportLogisticsWidget.cpp
@@ -1107,8 +1107,8 @@ msgstr "Телепорт для персонала"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,TravelDescriptorInfo"
-msgid "Select any powered Personnel Teleporter as a destination. Requires 50 MW at both ends. Choose a destination from the directory to travel."
-msgstr "Пунктом назначения может быть любой подключённый к питанию телепорт для персонала. Требует по 50 МВт с обеих сторон. Чтобы переместиться, выберите пункт назначения в каталоге."
+msgid "Travel to any other powered Personnel Teleporter. Needs 50 MW at both ends."
+msgstr "Перемещайтесь к любому другому подключённому к питанию телепорту для персонала. Требует по 50 МВт с обеих сторон."
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelDestinations"

@@ -387,8 +387,8 @@ msgstr "유체(입력)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidInputDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "파이프의 내용물을 종류가 섞이지 않는 유체 경로로 보냅니다."
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "파이프의 유체를 같은 경로의 유체 출력부로 보냅니다. 경로마다 한 종류의 유체만 운반합니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptor"
@@ -397,8 +397,8 @@ msgstr "유체(입력)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptorDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "파이프의 내용물을 종류가 섞이지 않는 유체 경로로 보냅니다."
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "파이프의 유체를 같은 경로의 유체 출력부로 보냅니다. 경로마다 한 종류의 유체만 운반합니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputShort"
@@ -412,8 +412,8 @@ msgstr "유체(출력)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidOutputDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "같은 경로의 모든 입력부가 받은 유체를 공급합니다."
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "같은 경로의 입력부가 보낸 유체로 파이프를 채웁니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptor"
@@ -422,8 +422,8 @@ msgstr "유체(출력)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptorDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "같은 경로의 모든 입력부가 받은 유체를 공급합니다."
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "같은 경로의 입력부가 보낸 유체로 파이프를 채웁니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputShort"
@@ -547,8 +547,8 @@ msgstr "텔레포터 허브"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,HubDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "이름이 지정된 채널을 만들고, 전력을 공급하면 네트워크를 관리할 수 있습니다."
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "경로를 묶는 이름 있는 채널을 추가합니다. 전력을 공급하면 채널의 경로를 관리하고 모든 단말을 볼 수 있습니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptor"
@@ -557,8 +557,8 @@ msgstr "텔레포터 허브"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptorDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "이름이 지정된 채널을 만들고, 전력을 공급하면 네트워크를 관리할 수 있습니다."
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "경로를 묶는 이름 있는 채널을 추가합니다. 전력을 공급하면 채널의 경로를 관리하고 모든 단말을 볼 수 있습니다."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,HubNameUsed"
@@ -632,8 +632,8 @@ msgstr "아이템(입력)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemInputDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "컨베이어로 들어오는 모든 아이템을 이름이 지정된 텔레포터 경로로 보냅니다."
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "벨트로 들어오는 모든 것을 같은 경로의 아이템 출력부로 보냅니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptor"
@@ -642,8 +642,8 @@ msgstr "아이템(입력)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptorDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "컨베이어로 들어오는 모든 아이템을 이름이 지정된 텔레포터 경로로 보냅니다."
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "벨트로 들어오는 모든 것을 같은 경로의 아이템 출력부로 보냅니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputShort"
@@ -657,8 +657,8 @@ msgstr "아이템(출력)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemOutputDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "같은 경로의 모든 입력부가 받은 아이템을 내보냅니다."
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "같은 경로의 입력부가 보낸 아이템을 벨트에 올립니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptor"
@@ -667,8 +667,8 @@ msgstr "아이템(출력)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptorDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "같은 경로의 모든 입력부가 받은 아이템을 내보냅니다."
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "같은 경로의 입력부가 보낸 아이템을 벨트에 올립니다."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputShort"
@@ -707,23 +707,23 @@ msgstr "{0} / {1} [비활성화됨] / {2}"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidInput"
-msgid "Fluid Input"
-msgstr "유체 입력"
+msgid "Fluid Teleporter (In)"
+msgstr "유체 텔레포터(입력)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidOutput"
-msgid "Fluid Output"
-msgstr "유체 출력"
+msgid "Fluid Teleporter (Out)"
+msgstr "유체 텔레포터(출력)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsInput"
-msgid "Items Input"
-msgstr "아이템 입력"
+msgid "Item Teleporter (In)"
+msgstr "아이템 텔레포터(입력)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsOutput"
-msgid "Items Output"
-msgstr "아이템 출력"
+msgid "Item Teleporter (Out)"
+msgstr "아이템 텔레포터(출력)"
 
 #: TeleportLogisticsMap.cpp
 msgctxt "TeleportLogistics,MapLogistics"
@@ -1027,12 +1027,12 @@ msgstr "유체 텔레포터"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidInput"
-msgid "Fluid Teleporter (Input)"
+msgid "Fluid Teleporter (In)"
 msgstr "유체 텔레포터(입력)"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidOutput"
-msgid "Fluid Teleporter (Output)"
+msgid "Fluid Teleporter (Out)"
 msgstr "유체 텔레포터(출력)"
 
 #: TeleportLogisticsSubsystem.cpp
@@ -1047,12 +1047,12 @@ msgstr "아이템 텔레포터"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemInput"
-msgid "Item Teleporter (Input)"
+msgid "Item Teleporter (In)"
 msgstr "아이템 텔레포터(입력)"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemOutput"
-msgid "Item Teleporter (Output)"
+msgid "Item Teleporter (Out)"
 msgstr "아이템 텔레포터(출력)"
 
 #: TeleportLogisticsWidget.cpp
@@ -1107,8 +1107,8 @@ msgstr "작업자용 텔레포터"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,TravelDescriptorInfo"
-msgid "Select any powered Personnel Teleporter as a destination. Requires 50 MW at both ends. Choose a destination from the directory to travel."
-msgstr "전력이 공급되는 작업자용 텔레포터를 목적지로 선택할 수 있습니다. 양쪽 모두 50 MW가 필요합니다. 목록에서 목적지를 선택하면 이동합니다."
+msgid "Travel to any other powered Personnel Teleporter. Needs 50 MW at both ends."
+msgstr "전력이 공급되는 다른 작업자용 텔레포터로 이동합니다. 양쪽 모두 50 MW가 필요합니다."
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelDestinations"

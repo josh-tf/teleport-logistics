@@ -387,8 +387,8 @@ msgstr "液体（输入）"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidInputDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "将管道中的液体送入仅限单一液体类型的路线。"
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "将管道中的液体发送到同一路线上的液体输出端。每条路线只能输送一种液体。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptor"
@@ -397,8 +397,8 @@ msgstr "液体（输入）"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptorDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "将管道中的液体送入仅限单一液体类型的路线。"
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "将管道中的液体发送到同一路线上的液体输出端。每条路线只能输送一种液体。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputShort"
@@ -412,8 +412,8 @@ msgstr "液体（输出）"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidOutputDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "输出同一路线上所有输入端接收的液体。"
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "用同一路线上输入端发送的液体填充管道。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptor"
@@ -422,8 +422,8 @@ msgstr "液体（输出）"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptorDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "输出同一路线上所有输入端接收的液体。"
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "用同一路线上输入端发送的液体填充管道。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputShort"
@@ -547,8 +547,8 @@ msgstr "传送器中枢"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,HubDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "创建一个已命名的频道，通电后可管理传送网络。"
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "添加一个已命名的路线频道。通电后可管理其中的路线，并查看路线上的所有端点。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptor"
@@ -557,8 +557,8 @@ msgstr "传送器中枢"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptorDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "创建一个已命名的频道，通电后可管理传送网络。"
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "添加一个已命名的路线频道。通电后可管理其中的路线，并查看路线上的所有端点。"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,HubNameUsed"
@@ -632,8 +632,8 @@ msgstr "物品（输入）"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemInputDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "将传送带上的任意物品送入已命名的传送路线。"
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "将传送带送来的所有物品发送到同一路线上的物品输出端。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptor"
@@ -642,8 +642,8 @@ msgstr "物品（输入）"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptorDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "将传送带上的任意物品送入已命名的传送路线。"
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "将传送带送来的所有物品发送到同一路线上的物品输出端。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputShort"
@@ -657,8 +657,8 @@ msgstr "物品（输出）"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemOutputDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "输出同一路线上所有输入端接收的物品。"
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "将同一路线上输入端发送的物品放到传送带上。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptor"
@@ -667,8 +667,8 @@ msgstr "物品（输出）"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptorDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "输出同一路线上所有输入端接收的物品。"
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "将同一路线上输入端发送的物品放到传送带上。"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputShort"
@@ -707,23 +707,23 @@ msgstr "{0} / {1} [已停用] / {2}"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidInput"
-msgid "Fluid Input"
-msgstr "液体输入"
+msgid "Fluid Teleporter (In)"
+msgstr "液体传送器（输入）"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidOutput"
-msgid "Fluid Output"
-msgstr "液体输出"
+msgid "Fluid Teleporter (Out)"
+msgstr "液体传送器（输出）"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsInput"
-msgid "Items Input"
-msgstr "物品输入"
+msgid "Item Teleporter (In)"
+msgstr "物品传送器（输入）"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsOutput"
-msgid "Items Output"
-msgstr "物品输出"
+msgid "Item Teleporter (Out)"
+msgstr "物品传送器（输出）"
 
 #: TeleportLogisticsMap.cpp
 msgctxt "TeleportLogistics,MapLogistics"
@@ -1027,12 +1027,12 @@ msgstr "液体传送器"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidInput"
-msgid "Fluid Teleporter (Input)"
+msgid "Fluid Teleporter (In)"
 msgstr "液体传送器（输入）"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidOutput"
-msgid "Fluid Teleporter (Output)"
+msgid "Fluid Teleporter (Out)"
 msgstr "液体传送器（输出）"
 
 #: TeleportLogisticsSubsystem.cpp
@@ -1047,12 +1047,12 @@ msgstr "物品传送器"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemInput"
-msgid "Item Teleporter (Input)"
+msgid "Item Teleporter (In)"
 msgstr "物品传送器（输入）"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemOutput"
-msgid "Item Teleporter (Output)"
+msgid "Item Teleporter (Out)"
 msgstr "物品传送器（输出）"
 
 #: TeleportLogisticsWidget.cpp
@@ -1107,8 +1107,8 @@ msgstr "人员传送器"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,TravelDescriptorInfo"
-msgid "Select any powered Personnel Teleporter as a destination. Requires 50 MW at both ends. Choose a destination from the directory to travel."
-msgstr "可选择任意已通电的人员传送器作为目的地。两端各需50 MW。从目录中选择目的地即可传送。"
+msgid "Travel to any other powered Personnel Teleporter. Needs 50 MW at both ends."
+msgstr "传送到任意其他已通电的人员传送器。两端各需50 MW。"
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelDestinations"

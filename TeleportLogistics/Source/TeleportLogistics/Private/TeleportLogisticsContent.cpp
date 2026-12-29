@@ -49,7 +49,7 @@ UTeleportLogisticsItemInputDescriptor::UTeleportLogisticsItemInputDescriptor()
     mDisplayName = NSLOCTEXT("TeleportLogistics", "ItemInputDescriptor", "Item (In)");
     mAbbreviatedDisplayName = NSLOCTEXT("TeleportLogistics", "ItemInputShort", "Item (In)");
     mDescription = NSLOCTEXT("TeleportLogistics", "ItemInputDescriptorDescription",
-                             "Accepts any conveyor item into a named teleporter route.");
+                             "Sends everything its belt brings to the item outputs on the same route.");
     mMenuPriority = 10;
     Icon(TEXT("/TeleportLogistics/Icons/T_TeleporterItemInput_256.T_TeleporterItemInput_256"),
          TEXT("/TeleportLogistics/Icons/T_TeleporterItemInput_512.T_TeleporterItemInput_512"));
@@ -60,7 +60,7 @@ UTeleportLogisticsItemOutputDescriptor::UTeleportLogisticsItemOutputDescriptor()
     mDisplayName = NSLOCTEXT("TeleportLogistics", "ItemOutputDescriptor", "Item (Out)");
     mAbbreviatedDisplayName = NSLOCTEXT("TeleportLogistics", "ItemOutputShort", "Item (Out)");
     mDescription = NSLOCTEXT("TeleportLogistics", "ItemOutputDescriptorDescription",
-                             "Outputs items received by every input on the same route.");
+                             "Puts items sent by the inputs on its route onto a belt.");
     mMenuPriority = 20;
     Icon(TEXT("/TeleportLogistics/Icons/T_TeleporterItemOutput_256.T_TeleporterItemOutput_256"),
          TEXT("/TeleportLogistics/Icons/T_TeleporterItemOutput_512.T_TeleporterItemOutput_512"));
@@ -71,7 +71,7 @@ UTeleportLogisticsFluidInputDescriptor::UTeleportLogisticsFluidInputDescriptor()
     mDisplayName = NSLOCTEXT("TeleportLogistics", "FluidInputDescriptor", "Fluid (In)");
     mAbbreviatedDisplayName = NSLOCTEXT("TeleportLogistics", "FluidInputShort", "Fluid (In)");
     mDescription = NSLOCTEXT("TeleportLogistics", "FluidInputDescriptorDescription",
-                             "Accepts pipe contents into a type-safe fluid route.");
+                             "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid.");
     mMenuPriority = 30;
     Icon(TEXT("/TeleportLogistics/Icons/T_TeleporterFluidInput_256.T_TeleporterFluidInput_256"),
          TEXT("/TeleportLogistics/Icons/T_TeleporterFluidInput_512.T_TeleporterFluidInput_512"));
@@ -82,7 +82,7 @@ UTeleportLogisticsFluidOutputDescriptor::UTeleportLogisticsFluidOutputDescriptor
     mDisplayName = NSLOCTEXT("TeleportLogistics", "FluidOutputDescriptor", "Fluid (Out)");
     mAbbreviatedDisplayName = NSLOCTEXT("TeleportLogistics", "FluidOutputShort", "Fluid (Out)");
     mDescription = NSLOCTEXT("TeleportLogistics", "FluidOutputDescriptorDescription",
-                             "Supplies fluid received by every input on the same route.");
+                             "Fills its pipe with the fluid sent by the inputs on its route.");
     mMenuPriority = 40;
     Icon(TEXT("/TeleportLogistics/Icons/T_TeleporterFluidOutput_256.T_TeleporterFluidOutput_256"),
          TEXT("/TeleportLogistics/Icons/T_TeleporterFluidOutput_512.T_TeleporterFluidOutput_512"));
@@ -93,7 +93,7 @@ UTeleportLogisticsHubDescriptor::UTeleportLogisticsHubDescriptor()
     mDisplayName = NSLOCTEXT("TeleportLogistics", "HubDescriptor", "Teleporter Hub");
     mAbbreviatedDisplayName = NSLOCTEXT("TeleportLogistics", "HubShort", "Hub");
     mDescription = NSLOCTEXT("TeleportLogistics", "HubDescriptorDescription",
-                             "Creates a named channel and provides powered network management.");
+                             "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them.");
     mMenuPriority = 50;
     Icon(TEXT("/TeleportLogistics/Icons/T_TeleporterHub_256.T_TeleporterHub_256"),
          TEXT("/TeleportLogistics/Icons/T_TeleporterHub_512.T_TeleporterHub_512"));
@@ -188,8 +188,7 @@ UTeleportLogisticsTravelDescriptor::UTeleportLogisticsTravelDescriptor()
     mDisplayName = NSLOCTEXT("TeleportLogistics", "TravelDescriptor", "Personnel Teleporter");
     mAbbreviatedDisplayName = NSLOCTEXT("TeleportLogistics", "TravelShort", "Personnel");
     mDescription = NSLOCTEXT("TeleportLogistics", "TravelDescriptorInfo",
-                             "Select any powered Personnel Teleporter as a destination. Requires 50 MW at "
-                             "both ends. Choose a destination from the directory to travel.");
+                             "Travel to any other powered Personnel Teleporter. Needs 50 MW at both ends.");
     mMenuPriority = 60;
     Icon(TEXT("/TeleportLogistics/Icons/T_TeleporterTravelHub_256.T_TeleporterTravelHub_256"),
          TEXT("/TeleportLogistics/Icons/T_TeleporterTravelHub_512.T_TeleporterTravelHub_512"));

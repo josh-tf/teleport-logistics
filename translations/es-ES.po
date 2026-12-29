@@ -387,8 +387,8 @@ msgstr "Fluidos (entrada)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidInputDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "Admite el contenido de una tubería en una ruta reservada a un solo tipo de fluido."
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "Envía el fluido de su tubería a las salidas de fluidos de la misma ruta. Cada ruta lleva un solo fluido."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptor"
@@ -397,8 +397,8 @@ msgstr "Fluidos (entrada)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputDescriptorDescription"
-msgid "Accepts pipe contents into a type-safe fluid route."
-msgstr "Admite el contenido de una tubería en una ruta reservada a un solo tipo de fluido."
+msgid "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid."
+msgstr "Envía el fluido de su tubería a las salidas de fluidos de la misma ruta. Cada ruta lleva un solo fluido."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidInputShort"
@@ -412,8 +412,8 @@ msgstr "Fluidos (salida)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidOutputDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "Suministra el fluido recibido por todas las entradas de la misma ruta."
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "Llena su tubería con el fluido que envían las entradas de su ruta."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptor"
@@ -422,8 +422,8 @@ msgstr "Fluidos (salida)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputDescriptorDescription"
-msgid "Supplies fluid received by every input on the same route."
-msgstr "Suministra el fluido recibido por todas las entradas de la misma ruta."
+msgid "Fills its pipe with the fluid sent by the inputs on its route."
+msgstr "Llena su tubería con el fluido que envían las entradas de su ruta."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,FluidOutputShort"
@@ -547,8 +547,8 @@ msgstr "Central de teletransporte"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,HubDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "Crea un canal con nombre y, con energía, permite gestionar la red."
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "Añade un canal de rutas con nombre. Con energía, permite gestionar sus rutas y ver todos sus terminales."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptor"
@@ -557,8 +557,8 @@ msgstr "Central de teletransporte"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,HubDescriptorDescription"
-msgid "Creates a named channel and provides powered network management."
-msgstr "Crea un canal con nombre y, con energía, permite gestionar la red."
+msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
+msgstr "Añade un canal de rutas con nombre. Con energía, permite gestionar sus rutas y ver todos sus terminales."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,HubNameUsed"
@@ -632,8 +632,8 @@ msgstr "Objetos (entrada)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemInputDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "Admite cualquier objeto de una cinta en una ruta de teletransporte con nombre."
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "Envía todo lo que trae su cinta a las salidas de objetos de la misma ruta."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptor"
@@ -642,8 +642,8 @@ msgstr "Objetos (entrada)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputDescriptorDescription"
-msgid "Accepts any conveyor item into a named teleporter route."
-msgstr "Admite cualquier objeto de una cinta en una ruta de teletransporte con nombre."
+msgid "Sends everything its belt brings to the item outputs on the same route."
+msgstr "Envía todo lo que trae su cinta a las salidas de objetos de la misma ruta."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemInputShort"
@@ -657,8 +657,8 @@ msgstr "Objetos (salida)"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,ItemOutputDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "Entrega los objetos recibidos por todas las entradas de la misma ruta."
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "Pone en una cinta los objetos que envían las entradas de su ruta."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptor"
@@ -667,8 +667,8 @@ msgstr "Objetos (salida)"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputDescriptorDescription"
-msgid "Outputs items received by every input on the same route."
-msgstr "Entrega los objetos recibidos por todas las entradas de la misma ruta."
+msgid "Puts items sent by the inputs on its route onto a belt."
+msgstr "Pone en una cinta los objetos que envían las entradas de su ruta."
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,ItemOutputShort"
@@ -707,23 +707,23 @@ msgstr "{0} / {1} [DESACTIVADO] / {2}"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidInput"
-msgid "Fluid Input"
-msgstr "Entrada de fluidos"
+msgid "Fluid Teleporter (In)"
+msgstr "Teletransportador de fluidos (entrada)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapFluidOutput"
-msgid "Fluid Output"
-msgstr "Salida de fluidos"
+msgid "Fluid Teleporter (Out)"
+msgstr "Teletransportador de fluidos (salida)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsInput"
-msgid "Items Input"
-msgstr "Entrada de objetos"
+msgid "Item Teleporter (In)"
+msgstr "Teletransportador de objetos (entrada)"
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsOutput"
-msgid "Items Output"
-msgstr "Salida de objetos"
+msgid "Item Teleporter (Out)"
+msgstr "Teletransportador de objetos (salida)"
 
 #: TeleportLogisticsMap.cpp
 msgctxt "TeleportLogistics,MapLogistics"
@@ -1027,12 +1027,12 @@ msgstr "Teletransportador de fluidos"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidInput"
-msgid "Fluid Teleporter (Input)"
+msgid "Fluid Teleporter (In)"
 msgstr "Teletransportador de fluidos (entrada)"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleFluidOutput"
-msgid "Fluid Teleporter (Output)"
+msgid "Fluid Teleporter (Out)"
 msgstr "Teletransportador de fluidos (salida)"
 
 #: TeleportLogisticsSubsystem.cpp
@@ -1047,12 +1047,12 @@ msgstr "Teletransportador de objetos"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemInput"
-msgid "Item Teleporter (Input)"
+msgid "Item Teleporter (In)"
 msgstr "Teletransportador de objetos (entrada)"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,TitleItemOutput"
-msgid "Item Teleporter (Output)"
+msgid "Item Teleporter (Out)"
 msgstr "Teletransportador de objetos (salida)"
 
 #: TeleportLogisticsWidget.cpp
@@ -1107,8 +1107,8 @@ msgstr "Teletransportador de personal"
 
 #: TeleportLogisticsContent.cpp
 msgctxt "TeleportLogistics,TravelDescriptorInfo"
-msgid "Select any powered Personnel Teleporter as a destination. Requires 50 MW at both ends. Choose a destination from the directory to travel."
-msgstr "Elige como destino cualquier teletransportador de personal con energía. Requiere 50 MW en ambos extremos. Selecciona un destino del directorio para viajar."
+msgid "Travel to any other powered Personnel Teleporter. Needs 50 MW at both ends."
+msgstr "Viaja a cualquier otro teletransportador de personal con energía. Requiere 50 MW en ambos extremos."
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,TravelDestinations"

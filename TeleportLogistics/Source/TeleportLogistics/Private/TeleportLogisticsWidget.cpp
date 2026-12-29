@@ -676,8 +676,8 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildPanel()
         [this, IsHub, E] {
             const FText Id = IsHub ? LOCTEXT("TitleHub", "Teleporter Hub")
                              : E && E->Medium == ETeleportLogisticsMedium::Fluid
-                                 ? (!E->Input ? LOCTEXT("TitleFluidOutput", "Fluid Teleporter (Output)") : LOCTEXT("TitleFluidInput", "Fluid Teleporter (Input)"))
-                                 : (E && !E->Input ? LOCTEXT("TitleItemOutput", "Item Teleporter (Output)") : LOCTEXT("TitleItemInput", "Item Teleporter (Input)"));
+                                 ? (!E->Input ? LOCTEXT("TitleFluidOutput", "Fluid Teleporter (Out)") : LOCTEXT("TitleFluidInput", "Fluid Teleporter (In)"))
+                                 : (E && !E->Input ? LOCTEXT("TitleItemOutput", "Item Teleporter (Out)") : LOCTEXT("TitleItemInput", "Item Teleporter (In)"));
             // BeginPlay seeds a building's label from its display name, so the second
             // line repeats the first until the player renames it. A dedicated server
             // seeds it in English.

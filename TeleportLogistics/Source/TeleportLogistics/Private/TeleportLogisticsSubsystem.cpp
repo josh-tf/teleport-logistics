@@ -358,8 +358,8 @@ void ATeleportLogisticsSubsystem::RefreshMap()
                         RoutePath = FText::Format(LOCTEXT("PathPaused", "{0} [PAUSED]"), RoutePath);
                 }
                 const bool Items = Endpoint->Medium == ETeleportLogisticsMedium::Items;
-                const FText Kind = Items ? (Endpoint->Input ? LOCTEXT("MapItemsInput", "Items Input") : LOCTEXT("MapItemsOutput", "Items Output"))
-                                         : (Endpoint->Input ? LOCTEXT("MapFluidInput", "Fluid Input") : LOCTEXT("MapFluidOutput", "Fluid Output"));
+                const FText Kind = Items ? (Endpoint->Input ? LOCTEXT("MapItemsInput", "Item Teleporter (In)") : LOCTEXT("MapItemsOutput", "Item Teleporter (Out)"))
+                                         : (Endpoint->Input ? LOCTEXT("MapFluidInput", "Fluid Teleporter (In)") : LOCTEXT("MapFluidOutput", "Fluid Teleporter (Out)"));
                 Text = FText::Format(Endpoint->Enabled ? INVTEXT("{0} / {1} / {2}") : LOCTEXT("MapDisabled", "{0} / {1} [DISABLED] / {2}"),
                                      RoutePath.IsEmpty() ? LOCTEXT("Unassigned", "Unassigned") : RoutePath, Kind,
                                      FText::FromString(Building->Label));

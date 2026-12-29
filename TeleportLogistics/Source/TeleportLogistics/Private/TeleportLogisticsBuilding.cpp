@@ -372,28 +372,28 @@ ATeleportLogisticsItemInput::ATeleportLogisticsItemInput()
     ItemPort(true);
     mDisplayName = NSLOCTEXT("TeleportLogistics", "ItemInput", "Item (In)");
     mDescription =
-        NSLOCTEXT("TeleportLogistics", "ItemInputDescription", "Accepts any conveyor item into a named teleporter route.");
+        NSLOCTEXT("TeleportLogistics", "ItemInputDescription", "Sends everything its belt brings to the item outputs on the same route.");
 }
 ATeleportLogisticsItemOutput::ATeleportLogisticsItemOutput()
 {
     ItemPort(false);
     mDisplayName = NSLOCTEXT("TeleportLogistics", "ItemOutput", "Item (Out)");
     mDescription = NSLOCTEXT("TeleportLogistics", "ItemOutputDescription",
-                             "Outputs items received by every input on the same route.");
+                             "Puts items sent by the inputs on its route onto a belt.");
 }
 ATeleportLogisticsFluidInput::ATeleportLogisticsFluidInput()
 {
     FluidPort(true);
     mDisplayName = NSLOCTEXT("TeleportLogistics", "FluidInput", "Fluid (In)");
     mDescription =
-        NSLOCTEXT("TeleportLogistics", "FluidInputDescription", "Accepts pipe contents into a type-safe fluid route.");
+        NSLOCTEXT("TeleportLogistics", "FluidInputDescription", "Sends the fluid from its pipe to the fluid outputs on the same route. Each route carries one fluid.");
 }
 ATeleportLogisticsFluidOutput::ATeleportLogisticsFluidOutput()
 {
     FluidPort(false);
     mDisplayName = NSLOCTEXT("TeleportLogistics", "FluidOutput", "Fluid (Out)");
     mDescription = NSLOCTEXT("TeleportLogistics", "FluidOutputDescription",
-                             "Supplies fluid received by every input on the same route.");
+                             "Fills its pipe with the fluid sent by the inputs on its route.");
 }
 namespace
 {
@@ -779,7 +779,7 @@ ATeleportLogisticsHub::ATeleportLogisticsHub()
     MapMaterial = TeleportLogisticsAsset<UMaterialInterface>(TEXT("/TeleportLogistics/Icons/MI_TeleporterMapHub.MI_TeleporterMapHub"));
     mDisplayName = NSLOCTEXT("TeleportLogistics", "Hub", "Teleporter Hub");
     mDescription = NSLOCTEXT("TeleportLogistics", "HubDescription",
-                             "Creates a named channel and provides powered network management.");
+                             "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them.");
     mPowerConsumption = 5;
     mFactoryTickFunction.bCanEverTick = true;
     Power = CreateDefaultSubobject<UFGPowerConnectionComponent>(TEXT("PowerConnection"));
