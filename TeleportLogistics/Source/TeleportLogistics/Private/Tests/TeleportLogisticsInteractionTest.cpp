@@ -67,10 +67,12 @@ bool FTeleportLogisticsInteractionTest::RunTest(const FString &)
     auto *Endpoint = GetMutableDefault<ATeleportLogisticsFluidOutput>();
     auto *Hub = GetMutableDefault<ATeleportLogisticsHub>();
     const FString TooLong = FString::ChrN(65, 'x');
-    TestFalse(TEXT("Negative snapshot page rejected"), Remote->ServerSnapshot_Validate(Hub, FGuid(), FGuid(), -1, 1));
+    TestFalse(TEXT("Negative snapshot page rejected"), Remote->ServerSnapshot_Validate(Hub, FGuid(), FGuid(), -1, 0, 1));
     TestFalse(TEXT("Out-of-range snapshot page rejected"),
-              Remote->ServerSnapshot_Validate(Hub, FGuid(), FGuid(), 16385, 1));
-    TestTrue(TEXT("First snapshot page accepted"), Remote->ServerSnapshot_Validate(Hub, FGuid(), FGuid(), 0, 1));
+              Remote->ServerSnapshot_Validate(Hub, FGuid(), FGuid(), 16385, 0, 1));
+    TestTrue(TEXT("First snapshot page accepted"), Remote->ServerSnapshot_Validate(Hub, FGuid(), FGuid(), 0, 0, 1));
+    TestFalse(TEXT("Negative teleporter page rejected"), Remote->ServerSnapshot_Validate(nullptr, FGuid(), FGuid(), 0, -1, 1));
+    TestFalse(TEXT("Invalid hub icon id rejected"), Remote->ServerSetHubIcon_Validate(nullptr, -2));
     TestFalse(TEXT("Oversize route name rejected"),
               Remote->ServerConfigure_Validate(Endpoint, FGuid(), TooLong, TEXT("Copper Feed A")));
     TestFalse(TEXT("Oversize endpoint label rejected"),

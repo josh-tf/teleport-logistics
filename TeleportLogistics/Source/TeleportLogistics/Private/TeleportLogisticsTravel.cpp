@@ -213,6 +213,7 @@ void ATeleportLogisticsTravelHub::GetLifetimeReplicatedProps(TArray<FLifetimePro
     DOREPLIFETIME(ATeleportLogisticsTravelHub, HubIcon);
     DOREPLIFETIME(ATeleportLogisticsTravelHub, HubChannel);
     DOREPLIFETIME(ATeleportLogisticsTravelHub, HubNetwork);
+    DOREPLIFETIME(ATeleportLogisticsTravelHub, NetworkIcon);
     DOREPLIFETIME(ATeleportLogisticsTravelHub, ShowName);
 }
 UTexture2D *ATeleportLogisticsTravelHub::GetActorRepresentationTexture()
@@ -278,6 +279,11 @@ bool ATeleportLogisticsTravelHub::IsDefaultName(const FString &Name)
             return false;
     return true;
 }
+void ATeleportLogisticsTravelHub::GetMonitorLabel(FText &Name, FText &Route) const
+{
+    Name = IsDefaultName(HubName) ? FText() : FText::FromString(HubName);
+    Route = FText::FromString(HubNetwork);
+}
 void ATeleportLogisticsTravelHub::UpdateNameplates(bool On)
 {
     const auto *World = GetWorld();
@@ -302,17 +308,18 @@ void ATeleportLogisticsTravelHub::UpdateNameplates(bool On)
         Nameplates.Add(UTeleportLogisticsNameplate::Make(this, FVector(57.5, 0, 420), 0, FVector2D(216, 22)));
         Nameplates.Add(UTeleportLogisticsNameplate::Make(this, FVector(-59.8, 0, 416), 180, FVector2D(146, 22)));
     }
-    UTexture2D *Icon = nullptr;
-    if (Near)
-        if (auto *Icons = AFGIconDatabaseSubsystem::Get(GetWorld()); Icons && Icons->IsInitialized())
-            if (const int32 Id = Icons->ResolvePersistentGlobalIconId(HubIcon); Id != INDEX_NONE)
-                Icon = Cast<UTexture2D>(Icons->GetIconTextureFromIconID(Id));
+    const auto Picture = [this, Near](const FPersistentGlobalIconId &Of) -> UTexture2D * {
+        auto *Icons = Near ? AFGIconDatabaseSubsystem::Get(GetWorld()) : nullptr;
+        const int32 Id = Icons && Icons->IsInitialized() ? Icons->ResolvePersistentGlobalIconId(Of) : INDEX_NONE;
+        return Id != INDEX_NONE ? Cast<UTexture2D>(Icons->GetIconTextureFromIconID(Id)) : nullptr;
+    };
+    UTexture2D *Icon = Picture(HubIcon), *Shared = Picture(NetworkIcon);
     for (auto &Plate : Nameplates)
         if (Plate)
         {
             Plate->SetNear(Near);
             if (Near)
-                Plate->Show(HubName, HubNetwork, Icon, On);
+                Plate->Show(HubName, HubNetwork, Icon, Shared, On);
         }
 }
 void UTeleportLogisticsTravelRemote::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
@@ -350,15 +357,31 @@ void ATeleportLogisticsTravelHub::RefreshHubName(const TArray<FTeleportLogistics
 {
     const auto *Channel = Channels.FindByPredicate([this](const auto &C) { return C.Id == HubChannel; });
     const FString Now = Channel ? Channel->Name : FString();
-    if (HubNetwork.Equals(Now))
+    const auto *Logistics = Channel ? ATeleportLogisticsSubsystem::Get(GetWorld()) : nullptr;
+    const FPersistentGlobalIconId Icon = Logistics ? Logistics->NetworkIcon(HubChannel) : FPersistentGlobalIconId();
+    if (HubNetwork.Equals(Now) && NetworkIcon.IconID == Icon.IconID && NetworkIcon.IconLibrary == Icon.IconLibrary)
         return;
     HubNetwork = Now;
+    NetworkIcon = Icon;
     if (!HasActorBegunPlay())
         return;
     FlushNetDormancy();
     ForceNetUpdate();
     if (!IsBuildableInsideBlueprintDesigner()) // a copy in there is not a destination, so it has no place on the map
         UpdateRepresentation();
+}
+FTeleportLogisticsTravelDestination ATeleportLogisticsTravelHub::Describe() const
+{
+    FTeleportLogisticsTravelDestination Row;
+    Row.Id = HubId;
+    Row.Name = HubName;
+    Row.Network = HubNetwork;
+    if (auto *Icons = AFGIconDatabaseSubsystem::Get(GetWorld()))
+        Row.IconId = Icons->ResolvePersistentGlobalIconId(HubIcon);
+    Row.Location = GetActorLocation();
+    Row.Powered = Powered();
+    Row.Available = Available();
+    return Row;
 }
 void FTeleportLogisticsTravelDirectory::Fill(TArray<FTeleportLogisticsTravelDestination> All, const FString &Own, bool EveryNetwork,
                                              const FString &Network, const FString &Search, int32 AskedPage)
@@ -429,16 +452,7 @@ void UTeleportLogisticsTravelRemote::ServerDirectory_Implementation(ATeleportLog
         if (!Hub || Hub == Source || !Hub->DirectoryActive() || !Hub->HasActorBegunPlay() || Hub->IsTemplate() ||
             !Hub->HubId.IsValid())
             continue;
-        FTeleportLogisticsTravelDestination Row;
-        Row.Id = Hub->HubId;
-        Row.Name = Hub->HubName;
-        Row.Network = Hub->HubNetwork;
-        if (auto *Icons = AFGIconDatabaseSubsystem::Get(Source->GetWorld()))
-            Row.IconId = Icons->ResolvePersistentGlobalIconId(Hub->HubIcon);
-        Row.Location = Hub->GetActorLocation();
-        Row.Powered = Hub->Powered();
-        Row.Available = Hub->Available();
-        All.Add(Row);
+        All.Add(Hub->Describe());
     }
     D.Fill(MoveTemp(All), Source->HubNetwork, EveryNetwork, Network, Search, Page);
     if (const auto *Logistics = ATeleportLogisticsSubsystem::Get(Source->GetWorld()))
@@ -595,6 +609,18 @@ void UTeleportLogisticsTravelRemote::ClientResult_Implementation(ATeleportLogist
     OnResult.Broadcast(Source, Success, Message);
 }
 
+bool TeleportLogisticsIcons::Persistent(UWorld *World, int32 IconId, FPersistentGlobalIconId &Icon)
+{
+    Icon = FPersistentGlobalIconId();
+    if (IconId == INDEX_NONE)
+        return true;
+    auto *DB = AFGIconDatabaseSubsystem::Get(World);
+    FIconData Data;
+    if (!DB || !DB->IsInitialized() || !DB->GetIconDataForIconID(IconId, Data) || Data.Hidden || Data.Animated || Data.Texture.IsNull())
+        return false;
+    Icon = DB->ResolveLocalIconId(IconId);
+    return true;
+}
 bool UTeleportLogisticsTravelRemote::ServerSetIcon_Validate(ATeleportLogisticsTravelHub *, int32 IconId)
 {
     return IconId >= INDEX_NONE;
@@ -615,17 +641,10 @@ void UTeleportLogisticsTravelRemote::ServerSetIcon_Implementation(ATeleportLogis
     }
     LastWrite = Now;
     FPersistentGlobalIconId Persistent;
-    if (IconId != INDEX_NONE)
+    if (!TeleportLogisticsIcons::Persistent(Source->GetWorld(), IconId, Persistent))
     {
-        auto *DB = AFGIconDatabaseSubsystem::Get(Source->GetWorld());
-        FIconData Icon;
-        if (!DB || !DB->IsInitialized() || !DB->GetIconDataForIconID(IconId, Icon) || Icon.Hidden ||
-            Icon.Animated || Icon.Texture.IsNull())
-        {
-            ClientResult(Source, false, LOCTEXT("TravelIconGone", "This icon is unavailable. Choose another sign icon."));
-            return;
-        }
-        Persistent = DB->ResolveLocalIconId(IconId);
+        ClientResult(Source, false, LOCTEXT("TravelIconGone", "This icon is unavailable. Choose another sign icon."));
+        return;
     }
     Source->HubIcon = Persistent;
     Source->FlushNetDormancy();

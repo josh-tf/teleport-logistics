@@ -5,6 +5,7 @@
 #include "FGInventoryComponent.h"
 #include "FGActorRepresentationInterface.h"
 #include "TeleportLogisticsTypes.h"
+#include "FGIconLibrary.h"
 #include "Core/TeleportLogisticsScheduler.h"
 #include "TimerManager.h"
 #include <atomic>
@@ -54,6 +55,13 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     }
     virtual FText GetLookAtDecription_Implementation(AFGCharacterPlayer *Player,
                                                      const FUseState &State) const override;
+    /** For Hypermonitors, which finds it by this name and shape: the icon of the network it is on. Server only. */
+    UFUNCTION()
+    virtual void GetMonitorIcon(FPersistentGlobalIconId &Icon) const {}
+    /** For Hypermonitors, which finds it by this name and shape (its docs/design.md, "Other mods"): the name a player
+     *  gave it, and the route or network it is on. */
+    UFUNCTION()
+    virtual void GetMonitorLabel(FText &Name, FText &Route) const;
     // Appended above the stock use prompt in the look-at panel.
     virtual FText LookAtDetail() const;
     virtual bool AddAsRepresentation() override;
@@ -187,6 +195,11 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
                                                    bool NoBuildCost) const override;
     virtual bool CanDismantle_Implementation() const override;
     virtual FText LookAtDetail() const override;
+    virtual void GetMonitorIcon(FPersistentGlobalIconId &Icon) const override;
+    virtual void GetMonitorLabel(FText &Name, FText &Route) const override;
+    /** Also for Hypermonitors: all it ever moved (items, or m³), and what waits in its buffer. */
+    UFUNCTION()
+    void GetFlowReading(double &Moved, float &Most, float &Content, float &MaxContent, bool &bFluid, bool &bOff, TSubclassOf<UFGItemDescriptor> &Item) const;
     UPROPERTY(SaveGame, Replicated)
     FGuid RouteId;
     UPROPERTY(SaveGame, Replicated)
@@ -251,6 +264,15 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
         int32 Frames = 0, Moved = 0;
     } Stats;
     int32 OutputGrabs = 0; // Under the Mutex: belts grab on their own workers.
+    // Under the Mutex, for GetFlowReading: units (litres of fluid) through the port since it loaded, and the last kind.
+    int64 PortTotal = 0;
+    UPROPERTY(Transient)
+    TSubclassOf<UFGItemDescriptor> PortItem;
+    void CountPort(TSubclassOf<UFGItemDescriptor> Item, int32 Units)
+    {
+        PortTotal += Units;
+        PortItem = Item;
+    }
     void LogStats(float Dt);
     // Copied from the setting on the game thread; read by parallel factory ticks.
     static std::atomic<bool> LogThroughput;
@@ -314,6 +336,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsHub : public ATeleportLogisticsBui
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual bool CanDismantle_Implementation() const override;
+    /** Its channel's name. */
+    virtual void GetMonitorLabel(FText &Name, FText &Route) const override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
     virtual void Factory_Tick(float Dt) override;
     bool ControlPowered() const;
@@ -324,6 +348,10 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsHub : public ATeleportLogisticsBui
     // placed copy turns them into a live channel of its own when it registers, then clears them.
     UPROPERTY(SaveGame)
     FString DesignChannel;
+    /** Its network's icon, for the Personnel Teleporters' arches and Hypermonitors. Blueprints carry it. */
+    UPROPERTY(SaveGame, Replicated)
+    FPersistentGlobalIconId NetworkIcon;
+    virtual void GetMonitorIcon(FPersistentGlobalIconId &Icon) const override;
     UPROPERTY(SaveGame)
     TArray<FTeleportLogisticsRoute> DesignRoutes;
     // Set by the subsystem in RefreshMap. The subsystem exists only on the server, so a

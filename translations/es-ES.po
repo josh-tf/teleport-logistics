@@ -311,16 +311,6 @@ msgid "Power this hub to view its endpoint directory. Transport continues withou
 msgstr "Suministra energía a esta central para ver su directorio de terminales. El transporte continúa sin energía."
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectoryNoMatch"
-msgid "No endpoints on this page match your filter."
-msgstr "Ningún terminal de esta página coincide con el filtro."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectorySelect"
-msgid "Select a route to see its endpoints and coordinates."
-msgstr "Selecciona una ruta para ver sus terminales y coordenadas."
-
-#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,DisableToFlush"
 msgid "Disable to flush"
 msgstr "Desactiva para vaciar"
@@ -360,11 +350,6 @@ msgctxt "TeleportLogistics,EndpointEnabled"
 msgid "Endpoint enabled."
 msgstr "Terminal activado."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,EndpointPage"
-msgid "Page {0} / {1} · {2} endpoints"
-msgstr "Página {0} / {1} · Terminales: {2}"
-
 #: TeleportLogisticsSubsystem.h
 msgctxt "TeleportLogistics,EndpointSaved"
 msgid "Endpoint saved."
@@ -374,11 +359,6 @@ msgstr "Terminal guardado."
 msgctxt "TeleportLogistics,EndpointTransferring"
 msgid "Endpoint is transferring. Disable it, then change its route."
 msgstr "El terminal está transfiriendo. Desactívalo y luego cambia su ruta."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,FilterHint"
-msgid "Filter endpoints on this page…"
-msgstr "Filtrar terminales de esta página…"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidInput"
@@ -461,24 +441,9 @@ msgid "LOCAL BUFFER"
 msgstr "BÚFER LOCAL"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadBufferColumn"
-msgid "BUFFER"
-msgstr "BÚFER"
-
-#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeadChannel"
 msgid "CHANNEL"
 msgstr "CANAL"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadDirectory"
-msgid "ENDPOINT DIRECTORY"
-msgstr "DIRECTORIO DE TERMINALES"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadEndpoint"
-msgid "ENDPOINT"
-msgstr "TERMINAL"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeadHubName"
@@ -489,6 +454,11 @@ msgstr "NOMBRE DE CENTRAL / CANAL"
 msgctxt "TeleportLogistics,HeadLabel"
 msgid "ENDPOINT LABEL"
 msgstr "ETIQUETA DEL TERMINAL"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadPortals"
+msgid "PERSONNEL TELEPORTERS"
+msgstr "TELETRANSPORTADORES DE PERSONAL"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeadPosition"
@@ -511,6 +481,11 @@ msgid "ROUTES"
 msgstr "RUTAS"
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadSearch"
+msgid "SEARCH"
+msgstr "BUSCAR"
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeadSend"
 msgid "SEND TO NETWORK"
 msgstr "ENVIAR A LA RED"
@@ -524,11 +499,6 @@ msgstr "ESTADO"
 msgctxt "TeleportLogistics,HeadThroughput"
 msgid "THROUGHPUT"
 msgstr "FLUJO"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadType"
-msgid "TYPE"
-msgstr "TIPO"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeldFluid"
@@ -559,6 +529,21 @@ msgstr "Central de teletransporte"
 msgctxt "TeleportLogistics,HubDescriptorDescription"
 msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
 msgstr "Añade un canal de rutas con nombre. Con energía, permite gestionar sus rutas y ver todos sus terminales."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HubIconNone"
+msgid "No icon"
+msgstr "Sin icono"
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,HubIconSaved"
+msgid "Hub icon saved."
+msgstr "Icono de la central guardado."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HubIconTip"
+msgid "Choose this network's icon. Its Personnel Teleporters show it on their arch, beside the hub's name."
+msgstr "Elige el icono de esta red. Sus teletransportadores de personal lo muestran en el arco, junto al nombre de la central."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,HubNameUsed"
@@ -772,7 +757,7 @@ msgstr "La red de teletransporte aún se está cargando."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,NetworkOnline"
-msgid "Network online · {0} channels · {1} routes"
+msgid "Network online · Channels: {0} · Routes: {1}"
 msgstr "Red en línea · Canales: {0} · Rutas: {1}"
 
 #: TeleportLogisticsWidget.cpp
@@ -850,7 +835,37 @@ msgctxt "TeleportLogistics,PersonnelHubDesc"
 msgid "Travel between powered Personnel Teleporters. Open the destination directory with Use."
 msgstr "Viaja entre teletransportadores de personal con energía. Interactúa para abrir el directorio de destinos."
 
-#: TeleportLogisticsSubsystem.cpp
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalReady"
+msgid "Ready"
+msgstr "Listo"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalUnpowered"
+msgid "Unpowered"
+msgstr "Sin energía"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalsNeedPower"
+msgid "Power this hub to list its Personnel Teleporters. You can still travel to them."
+msgstr "Da energía a esta central para ver sus teletransportadores de personal. Puedes seguir viajando a ellos."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalsNoMatch"
+msgid "No teleporters on this page match your search."
+msgstr "Ningún teletransportador de esta página coincide con la búsqueda."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalsNone"
+msgid "No Personnel Teleporters use this hub. To add one, open it and choose this hub."
+msgstr "Ningún teletransportador de personal usa esta central. Para añadir uno, ábrelo y elige esta central."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalsNoneWithoutHub"
+msgid "There are no Personnel Teleporters without a hub."
+msgstr "No hay teletransportadores de personal sin central."
+
+#: TeleportLogisticsRemoteCall.cpp
 msgctxt "TeleportLogistics,PowerHubControls"
 msgid "Power the hub to use its management controls."
 msgstr "Suministra energía a la central para usar sus controles de gestión."
@@ -966,14 +981,14 @@ msgid "Paused"
 msgstr "En pausa"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteSummary"
-msgid "{0} · {1} · {2} IN / {3} OUT · {4}"
-msgstr "{0} · {1} · ENTRADAS: {2} / SALIDAS: {3} · {4}"
-
-#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteTip"
 msgid "Select an existing route above, or enter a new name. Apply changes to save."
 msgstr "Selecciona arriba una ruta existente o escribe un nombre nuevo. Aplica los cambios para guardar."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,SearchHub"
+msgid "Search routes and teleporters…"
+msgstr "Buscar rutas y teletransportadores…"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,SearchRoutes"
@@ -984,11 +999,6 @@ msgstr "Buscar rutas…"
 msgctxt "TeleportLogistics,SelectOwnRoute"
 msgid "Select a route belonging to this hub or Default."
 msgstr "Selecciona una ruta de esta central o del canal Predeterminado."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,SelectToManage"
-msgid "Select a route to manage it."
-msgstr "Selecciona una ruta para gestionarla."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,StateDisabled"
@@ -1150,7 +1160,7 @@ msgctxt "TeleportLogistics,TravelHubsEmpty"
 msgid "Build a Teleporter Hub and choose it above to group teleporters under its name."
 msgstr "Construye una central de teletransporte y elígela arriba para agrupar teletransportadores bajo su nombre."
 
-#: TeleportLogisticsTravel.cpp
+#: TeleportLogisticsRemoteCall.cpp
 msgctxt "TeleportLogistics,TravelIconGone"
 msgid "This icon is unavailable. Choose another sign icon."
 msgstr "Este icono no está disponible. Elige otro icono de cartel."

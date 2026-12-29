@@ -7,6 +7,8 @@
 #include "FGCharacterPlayer.h"
 #include "FGHUD.h"
 #include "FGPlayerController.h"
+#include "FGIconDatabaseSubsystem.h"
+#include "TeleportLogisticsTravel.h"
 #include "UI/FGGameUI.h"
 #include "TimerManager.h"
 #include "Engine/Texture2D.h"
@@ -150,6 +152,13 @@ void Group(const TSharedRef<SVerticalBox> &Box, const FText &Label, const TShare
     Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Text(Label, 12, TextMuted, true)];
     Box->AddSlot().AutoHeight().Padding(0, 0, 0, 12)[Body];
 }
+TSharedRef<SWidget> Place(const FVector &At)
+{
+    auto Shown = Text(FText::Format(INVTEXT("X {0}  Y {1}  Z {2}"), TeleportLogisticsNumber(At.X / 100), TeleportLogisticsNumber(At.Y / 100),
+                                    TeleportLogisticsNumber(At.Z / 100)), 11, TextMuted);
+    Shown->SetToolTipText(LOCTEXT("HeadPosition", "POSITION (m)"));
+    return Shown;
+}
 FText Rate(const FTeleportLogisticsRoute *R)
 {
     if (!R)
@@ -215,7 +224,8 @@ void UTeleportLogisticsWidget::InitializeInteraction()
         Confirmation.Empty();
         ActionMessage = FText::GetEmpty();
         LastListKey.Empty();
-        Page = RoutePage = RequestedPage = 0;
+        Page = RequestedPage = PortalPage = RequestedPortalPage = 0;
+        PickingIcon = false;
         RequestedChannel.Invalidate();
         RequestedRoute.Invalidate();
         LastPollSent = -100;
@@ -257,6 +267,8 @@ void UTeleportLogisticsWidget::LoadPresentation()
     LoadBrush(BuildingBrush, *FString::Printf(TEXT("/TeleportLogistics/Icons/T_Teleporter%s_256.T_Teleporter%s_256"), *Kind, *Kind),
               0);
     BuildingBrush.DrawAs = ESlateBrushDrawType::Image;
+    LoadBrush(PortalBrush, TEXT("/TeleportLogistics/Icons/T_TeleporterTravelHub_256.T_TeleporterTravelHub_256"), 0);
+    PortalBrush.DrawAs = ESlateBrushDrawType::Image;
 }
 TSharedRef<SWidget> UTeleportLogisticsWidget::Plate(const TSharedRef<SWidget> &Body)
 {
@@ -383,6 +395,7 @@ void UTeleportLogisticsWidget::StageChanges()
 void UTeleportLogisticsWidget::SelectRoute(FGuid Id)
 {
     SelectedRoute = Id;
+    SelectedAt = FPlatformTime::Seconds();
     Page = 0;
     Confirmation.Empty();
     UpdateConfirmation();
@@ -410,9 +423,8 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::ChannelPicker()
                          .ContentPadding(FMargin(10, 5))
                          .OnClicked_Lambda([this, Id = C.Id] {
                              SelectedChannel = Id;
-                             RoutePage = 0;
                              SelectedRoute.Invalidate();
-                             Page = 0;
+                             Page = PortalPage = 0;
                              RouteField->SetText(FText::GetEmpty());
                              StageChanges();
                              LastListKey.Empty();
@@ -438,33 +450,10 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildRoutes()
                                                         .HintText(LOCTEXT("SearchRoutes", "Search routes…"))
                                                         .OnTextChanged_Lambda([this](const FText &) {
                                                             LastListKey.Empty();
-                                                            RoutePage = 0;
                                                             RenderLists();
                                                         })];
-    if (Cast<ATeleportLogisticsHub>(Context))
-    {
-        // Slate does not clip by default, so a list taller than its slot drew over
-        // the pager beneath it. Scrolling contains the overflow and still reaches
-        // entries that do not fit.
-        Box->AddSlot().FillHeight(1)[SNew(SScrollBox).Clipping(EWidgetClipping::ClipToBounds) +
-                                     SScrollBox::Slot()[SAssignNew(RoutesBox, SVerticalBox)]];
-        auto Pages = SNew(SHorizontalBox);
-        Pages->AddSlot().AutoWidth()[Action(LOCTEXT("Previous", "Previous"), [this] {
-            --RoutePage; LastListKey.Empty(); RenderLists(); return FReply::Handled();
-        }, [this] { return RoutePage > 0; })];
-        Pages->AddSlot().FillWidth(1).HAlign(HAlign_Center).VAlign(VAlign_Center)[Live([this] {
-            return FText::Format(INVTEXT("{0} / {1}"), RoutePage + 1, FMath::Max(1, FMath::DivideAndRoundUp(VisibleRouteCount, 4)));
-        }, 12)];
-        Pages->AddSlot().AutoWidth()[Action(LOCTEXT("Next", "Next"), [this] {
-            ++RoutePage; LastListKey.Empty(); RenderLists(); return FReply::Handled();
-        }, [this] { return (RoutePage + 1) * 4 < VisibleRouteCount; })];
-        Box->AddSlot().AutoHeight()[SNew(SBox).Visibility_Lambda([this] {
-            return VisibleRouteCount > 4 ? EVisibility::Visible : EVisibility::Collapsed;
-        })[Pages]];
-    }
-    else
-        Box->AddSlot().FillHeight(1)[SNew(SScrollBox) +
-            SScrollBox::Slot()[SAssignNew(RoutesBox, SVerticalBox)]];
+    Box->AddSlot().FillHeight(1)[SNew(SScrollBox) +
+        SScrollBox::Slot()[SAssignNew(RoutesBox, SVerticalBox)]];
     return Box;
 }
 TSharedRef<SWidget> UTeleportLogisticsWidget::BuildMetrics()
@@ -569,80 +558,69 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildEndpoint()
     return SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.08f).Padding(0, 0, 8, 0)[Plate(Left)] +
         SHorizontalBox::Slot().FillWidth(1)[Plate(Right)];
 }
-TSharedRef<SWidget> UTeleportLogisticsWidget::BuildDirectory()
+TSharedRef<SWidget> UTeleportLogisticsWidget::Pager(int32 &Current, const int32 &Total)
 {
-    auto Box = SNew(SVerticalBox);
-    Box->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Text(LOCTEXT("HeadDirectory", "ENDPOINT DIRECTORY"), 12, TextMuted, true)];
-    Box->AddSlot().AutoHeight().Padding(
-        0, 0, 0, 10)[SAssignNew(DirectorySearch, SEditableTextBox)
-                         .Style(&InputStyle())
-                         .HintText(LOCTEXT("FilterHint", "Filter endpoints on this page…"))
-                         .IsEnabled_Lambda([this] { return Data.HubPowered && SelectedRoute.IsValid(); })
-                         .OnTextChanged_Lambda([this](const FText &) { RenderLists(); })];
-    auto Head = SNew(SHorizontalBox);
-    Head->AddSlot().FillWidth(.38f)[Text(LOCTEXT("HeadEndpoint", "ENDPOINT"), 11, TextMuted, true)];
-    Head->AddSlot().FillWidth(.15f)[Text(LOCTEXT("HeadType", "TYPE"), 11, TextMuted, true)];
-    Head->AddSlot().FillWidth(.24f)[Text(LOCTEXT("HeadBufferColumn", "BUFFER"), 11, TextMuted, true)];
-    Head->AddSlot().FillWidth(.23f)[Text(LOCTEXT("HeadPosition", "POSITION (m)"), 11, TextMuted, true)];
-    Box->AddSlot().AutoHeight()[Surface(Head, PanelRaised, FMargin(10, 6))];
-    Box->AddSlot().FillHeight(1)[SNew(SScrollBox) + SScrollBox::Slot()[SAssignNew(Directory, SVerticalBox)]];
     auto Pages = SNew(SHorizontalBox);
-    Pages->AddSlot().FillWidth(1).VAlign(VAlign_Center)[Live(
-        [this] {
-            return FText::Format(LOCTEXT("EndpointPage", "Page {0} / {1} · {2} endpoints"), Page + 1,
-                                 FMath::Max(1, FMath::DivideAndRoundUp(Data.TotalEndpoints, 64)),
-                                   Data.TotalEndpoints);
-        },
-        12, TextMuted)];
-    Pages->AddSlot().AutoWidth().Padding(0, 0, 4, 0)[Action(
-        LOCTEXT("PreviousShort", "Prev"),
-        [this] {
-            --Page;
-            Refresh();
-            return FReply::Handled();
-        },
-        [this] { return CanAct() && Data.HubPowered && Page > 0; })];
-    Pages->AddSlot().AutoWidth()[Action(
-        LOCTEXT("Next", "Next"),
-        [this] {
-            ++Page;
-            Refresh();
-            return FReply::Handled();
-        },
-        [this] { return CanAct() && Data.HubPowered && (Page + 1) * 64 < Data.TotalEndpoints; })];
-    Box->AddSlot().AutoHeight().Padding(0, 10, 0, 0)[SNew(SBox).Visibility_Lambda([this] {
-        return Data.HubPowered && SelectedRoute.IsValid() && Data.TotalEndpoints > 64
-            ? EVisibility::Visible : EVisibility::Collapsed;
-    })[Pages]];
-    return Box;
+    Pages->AddSlot().FillWidth(1).VAlign(VAlign_Center)[Live([&Current, &Total] {
+        return FText::Format(INVTEXT("{0} / {1}"), Current + 1, FMath::Max(1, FMath::DivideAndRoundUp(Total, FTeleportLogisticsSnapshot::PageSize)));
+    }, 12, TextMuted)];
+    Pages->AddSlot().AutoWidth().Padding(0, 0, 4, 0)[Action(LOCTEXT("PreviousShort", "Prev"), [this, &Current] {
+        --Current;
+        Refresh();
+        return FReply::Handled();
+    }, [this, &Current] { return CanAct() && Data.HubPowered && Current > 0; })];
+    Pages->AddSlot().AutoWidth()[Action(LOCTEXT("Next", "Next"), [this, &Current] {
+        ++Current;
+        Refresh();
+        return FReply::Handled();
+    }, [this, &Current, &Total] {
+        return CanAct() && Data.HubPowered && (Current + 1) * FTeleportLogisticsSnapshot::PageSize < Total;
+    })];
+    return SNew(SBox).Padding(FMargin(10, 6)).Visibility_Lambda([this, &Total] {
+        return Data.HubPowered && Total > FTeleportLogisticsSnapshot::PageSize ? EVisibility::Visible : EVisibility::Collapsed;
+    })[Pages];
 }
-TSharedRef<SWidget> UTeleportLogisticsWidget::BuildHub()
+void UTeleportLogisticsWidget::Section(const TSharedRef<SVerticalBox> &List, const FText &Title, TFunction<int32()> Count, bool &Folded,
+                                       const TSharedRef<SWidget> &Body)
 {
-    auto Right = SNew(SVerticalBox);
-    Group(Right, LOCTEXT("HeadHubName", "HUB / CHANNEL NAME"), SAssignNew(NameField, SEditableTextBox)
-        .Style(&InputStyle()).Text(FText::FromString(Context ? Context->Label : TEXT("")))
-        .IsReadOnly_Lambda([this] { return Pending || !Data.HubPowered; })
-        .OnTextChanged_Lambda([this](const FText &) { StageChanges(); }));
-    Right->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Live([this] {
-        const auto *R = Selected();
-        return R ? FText::Format(LOCTEXT("RouteSummary", "{0} · {1} · {2} IN / {3} OUT · {4}"), FText::FromString(R->Name), Rate(R),
-            R->Inputs, R->Outputs, R->Paused ? LOCTEXT("RouteStatePaused", "Paused") : LOCTEXT("RouteStateActive", "Active"))
-            : LOCTEXT("SelectToManage", "Select a route to manage it.");
-    }, 14, FicsitOrange)];
-    auto Rename = SNew(SHorizontalBox);
-    Rename->AddSlot().FillWidth(1).Padding(0, 0, 6, 0)[SAssignNew(RouteField, SEditableTextBox)
+    // Both sections of a hub's list look the same: a bar with a count, which folds what is under it.
+    List->AddSlot().AutoHeight().Padding(0, 0, 0, 2)[SNew(SButton)
+        .ButtonStyle(&ButtonStyle())
+        .ContentPadding(FMargin(4, 6))
+        .HAlign(HAlign_Fill)
+        .ButtonColorAndOpacity(FLinearColor(1.7f, 1.7f, 1.7f))
+        .OnClicked_Lambda([&Folded] {
+            Folded = !Folded;
+            return FReply::Handled();
+        })[SNew(SHorizontalBox) +
+           SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 10, 0)[SNew(SBox).WidthOverride(16)[Live(
+               [&Folded] { return Folded ? INVTEXT("+") : INVTEXT("−"); }, 15, FicsitOrange, true)]] +
+           SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Text(Title, 14, TextPrimary, true)] +
+           SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Live([Count] {
+               const int32 N = Count();
+               return N < 0 ? FText::GetEmpty() : FText::AsNumber(N); // not known
+           }, 14, TextMuted, true)]]];
+    List->AddSlot().AutoHeight().Padding(0, 0, 0, 12)[SNew(SBox).Visibility_Lambda([&Folded] {
+        return Folded ? EVisibility::Collapsed : EVisibility::Visible;
+    })[Body]];
+}
+TSharedRef<SWidget> UTeleportLogisticsWidget::BuildRouteDetail()
+{
+    // What opens under the selected route. The controls come first, so a long list of endpoints cannot push them away.
+    auto Box = SNew(SVerticalBox);
+    auto Edit = SNew(SHorizontalBox);
+    Edit->AddSlot().FillWidth(1).Padding(0, 0, 6, 0)[SAssignNew(RouteField, SEditableTextBox)
         .Style(&InputStyle()).HintText(LOCTEXT("RouteNameHint", "Route name"))
         .IsReadOnly_Lambda([this] { return !CanManage(); })];
-    Rename->AddSlot().AutoWidth().Padding(0, 0, 6, 0)[Action(LOCTEXT("RenameButton", "Rename"), [this] {
+    Edit->AddSlot().AutoWidth().Padding(0, 0, 6, 0)[Action(LOCTEXT("RenameButton", "Rename"), [this] {
         BeginAction(TEXT("rename")); return FReply::Handled();
     }, [this] { return CanManage() && !RouteField->GetText().IsEmpty(); })];
-    Rename->AddSlot().AutoWidth()[Action(LOCTEXT("PauseButton", "Pause / resume"), [this] {
+    Edit->AddSlot().AutoWidth()[Action(LOCTEXT("PauseButton", "Pause / resume"), [this] {
         BeginAction(TEXT("pause")); return FReply::Handled();
     }, [this] { return CanManage(); })];
-    Right->AddSlot().AutoHeight().Padding(0, 0, 0, 12)[SNew(SBox).Visibility_Lambda([this] {
-        return Data.HubPowered && SelectedRoute.IsValid() ? EVisibility::Visible : EVisibility::Collapsed;
-    })[Rename]];
-    Right->AddSlot().FillHeight(1)[BuildDirectory()];
+    Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[SNew(SBox).Visibility_Lambda([this] {
+        return Data.HubPowered ? EVisibility::Visible : EVisibility::Collapsed;
+    })[Edit]];
     auto Restricted = SNew(SHorizontalBox);
     Restricted->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[Action(LOCTEXT("ResetButton", "Reset empty fluid route"), [this] {
         ConfirmAction(TEXT("reset-fluid")); return FReply::Handled();
@@ -650,18 +628,102 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildHub()
     Restricted->AddSlot().AutoWidth()[Action(LOCTEXT("DeleteButton", "Delete unused route"), [this] {
         ConfirmAction(TEXT("delete")); return FReply::Handled();
     }, [this] { return CanManage() && Selected()->Inputs + Selected()->Outputs == 0; })];
-    Right->AddSlot().AutoHeight().Padding(0, 8, 0, 0)[SNew(SBox).Visibility_Lambda([this] {
+    Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[SNew(SBox).Visibility_Lambda([this] {
         return CanManage() ? EVisibility::Visible : EVisibility::Collapsed;
     })[Restricted]];
-    return SNew(SHorizontalBox) +
-        SHorizontalBox::Slot().FillWidth(.30f).Padding(0, 0, 8, 0)[Plate(BuildRoutes())] +
-        SHorizontalBox::Slot().FillWidth(.70f)[Plate(Right)];
+    Box->AddSlot().AutoHeight()[Pager(Page, Data.TotalEndpoints)];
+    Box->AddSlot().AutoHeight()[SAssignNew(EndpointsBox, SVerticalBox)];
+    return SNew(SBox).Padding(FMargin(40, 6, 0, 10))[Box];
+}
+TSharedRef<SWidget> UTeleportLogisticsWidget::BuildHub()
+{
+    const auto Column = [](const FText &Label, const TSharedRef<SWidget> &Field) {
+        return SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(Label, 12, TextMuted, true)] +
+               SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(46)[Field]];
+    };
+    auto Top = SNew(SHorizontalBox);
+    Top->AddSlot().AutoWidth().VAlign(VAlign_Bottom).Padding(0, 0, 10, 0)[SNew(SBox).WidthOverride(66).HeightOverride(66)[SNew(SButton)
+        .ButtonStyle(&ButtonStyle())
+        .ContentPadding(FMargin(0))
+        .ToolTipText(LOCTEXT("HubIconTip", "Choose this network's icon. Its Personnel Teleporters show it on their arch, beside the hub's name."))
+        .IsEnabled_Lambda([this] { return PickingIcon || (CanAct() && Data.HubPowered); })
+        .OnClicked_Lambda([this] {
+            PickIcon(!PickingIcon);
+            return FReply::Handled();
+        })[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[SNew(SImage).Image_Lambda([this]() -> const FSlateBrush * {
+            const auto *Hub = Cast<ATeleportLogisticsHub>(Context);
+            auto *Icons = Hub && GetWorld() ? AFGIconDatabaseSubsystem::Get(GetWorld()) : nullptr;
+            const int32 Id = Icons && Icons->IsInitialized() ? Icons->ResolvePersistentGlobalIconId(Hub->NetworkIcon) : INDEX_NONE;
+            return Id == INDEX_NONE ? &BuildingBrush : PortalIcon(Id);
+        })]]]];
+    Top->AddSlot().FillWidth(1).VAlign(VAlign_Bottom).Padding(0, 0, 10, 0)[Column(LOCTEXT("HeadHubName", "HUB / CHANNEL NAME"), SAssignNew(NameField, SEditableTextBox)
+        .Style(&InputStyle()).Text(FText::FromString(Context ? Context->Label : TEXT("")))
+        .IsReadOnly_Lambda([this] { return Pending || !Data.HubPowered; })
+        .OnTextChanged_Lambda([this](const FText &) { StageChanges(); }))];
+    Top->AddSlot().FillWidth(1).VAlign(VAlign_Bottom).Padding(0, 0, 10, 0)[Column(LOCTEXT("HeadChannel", "CHANNEL"), ChannelPicker())];
+    Top->AddSlot().FillWidth(1).VAlign(VAlign_Bottom)[Column(LOCTEXT("HeadSearch", "SEARCH"), SAssignNew(SearchField, SEditableTextBox)
+        .Style(&InputStyle())
+        .HintText_Lambda([this] {
+            return PickingIcon ? LOCTEXT("IconSearch", "Search sign icons…") : LOCTEXT("SearchHub", "Search routes and teleporters…");
+        })
+        .OnTextChanged_Lambda([this](const FText &) {
+            if (!PickingIcon)
+                RenderLists();
+            else if (auto *World = GetWorld()) // one rebuild for a burst of typing
+                World->GetTimerManager().SetTimer(IconSearchTimer, this, &UTeleportLogisticsWidget::ShowIcons, .2f, false);
+        }))];
+
+    RouteDetail = BuildRouteDetail();
+    auto List = SNew(SVerticalBox);
+    SAssignNew(RoutesBox, SVerticalBox);
+    Section(List, LOCTEXT("HeadRoutes", "ROUTES"), [this] { return VisibleRouteCount; }, RoutesFolded, RoutesBox.ToSharedRef());
+    auto Portals = SNew(SVerticalBox);
+    Portals->AddSlot().AutoHeight()[Pager(PortalPage, Data.TotalPortals)];
+    Portals->AddSlot().AutoHeight()[Directory.ToSharedRef()];
+    // A designer's hub cannot be given Personnel Teleporters until it is placed.
+    if (!Context || !Context->IsBuildableInsideBlueprintDesigner())
+        Section(List, LOCTEXT("HeadPortals", "PERSONNEL TELEPORTERS"), [this] { return Data.HubPowered ? Data.TotalPortals : INDEX_NONE; }, PortalsFolded, Portals);
+    SAssignNew(IconRows, SVerticalBox);
+
+    auto Body = SNew(SVerticalBox);
+    Body->AddSlot().AutoHeight().Padding(0, 0, 0, 14)[Top];
+    // One scrolling list. The icon picker takes its place, not a second one beside it.
+    Body->AddSlot().FillHeight(1)[SAssignNew(ListScroll, SScrollBox) + SScrollBox::Slot()[SAssignNew(ListHost, SBox)[List]]];
+    HubList = List;
+    return Plate(Body);
+}
+void UTeleportLogisticsWidget::PickIcon(bool Open)
+{
+    PickingIcon = Open;
+    IconsSorted.Empty();
+    SearchField->SetText(FText::GetEmpty());
+    ListHost->SetContent(Open ? IconRows.ToSharedRef() : HubList.ToSharedRef());
+    ListScroll->SetScrollOffset(0);
+    if (auto *World = GetWorld())
+        World->GetTimerManager().ClearTimer(IconSearchTimer); // set by emptying the search
+    if (Open)
+        ShowIcons();
+    else
+        RenderLists();
+}
+void UTeleportLogisticsWidget::ShowIcons()
+{
+    IconRows->ClearChildren();
+    const int32 Total = TeleportLogisticsIcons::Fill(*IconRows, GetWorld(), IconsSorted, SearchField->GetText().ToString(), 16, LOCTEXT("HubIconNone", "No icon"),
+        [this](int32 Id) { return PortalIcon(Id); }, [this] { return CanAct() && Data.HubPowered; }, [this](int32 Id) {
+            PickedIcon = Id;
+            BeginAction(TEXT("icon"));
+            PickIcon(false);
+        });
+    if (Total > 400)
+        IconRows->AddSlot().AutoHeight().Padding(0, 8)[Text(FText::Format(LOCTEXT("IconsFirst", "First 400 of {0} icons · search to narrow"), Total), 12, TextMuted)];
 }
 TSharedRef<SWidget> UTeleportLogisticsWidget::BuildPanel()
 {
     LoadPresentation();
     LastListKey.Empty();
     LastDirectoryKey.Empty();
+    LastEndpointsKey.Empty();
     Directory = SNew(SVerticalBox);
     const bool IsHub = Cast<ATeleportLogisticsHub>(Context) != nullptr;
     const auto *E = Cast<ATeleportLogisticsEndpoint>(Context);
@@ -759,7 +821,7 @@ void UTeleportLogisticsWidget::BeginAction(const FString &ActionName)
     FString Name = NameField ? NameField->GetText().ToString().TrimStartAndEnd() : FString();
     FString Route = RouteField ? RouteField->GetText().ToString().TrimStartAndEnd() : FString();
     if ((ActionName == TEXT("apply") && !CanApply()) ||
-        (ActionName != TEXT("apply") && Cast<ATeleportLogisticsHub>(Context) && !CanManage()))
+        (ActionName != TEXT("apply") && ActionName != TEXT("icon") && Cast<ATeleportLogisticsHub>(Context) && !CanManage()))
         return;
     Pending = true;
     PendingSince = FPlatformTime::Seconds();
@@ -770,6 +832,8 @@ void UTeleportLogisticsWidget::BeginAction(const FString &ActionName)
     {
         if (ActionName == TEXT("apply"))
             Remote->ServerRenameHub(Hub, Name);
+        else if (ActionName == TEXT("icon"))
+            Remote->ServerSetHubIcon(Hub, PickedIcon);
         else
             Remote->ServerControl(Hub, SelectedRoute, ActionName, Route);
     }
@@ -886,15 +950,16 @@ void UTeleportLogisticsWidget::Refresh()
     // A page, channel or route the last request did not ask for goes as soon as the
     // server's 0.25 s read limit allows, not after the idle wait; one sent inside that
     // limit is dropped there and would cost a full wait.
-    const bool Changed = Page != RequestedPage || SelectedChannel != RequestedChannel || SelectedRoute != RequestedRoute;
+    const bool Changed = Page != RequestedPage || PortalPage != RequestedPortalPage || SelectedChannel != RequestedChannel || SelectedRoute != RequestedRoute;
     if (Now - LastPollSent < (Changed ? 0.26 : Data.ContextAvailable && !Pending ? PollSeconds : 0.30))
         return;
     LastPollSent = Now;
     RequestedPage = Page;
+    RequestedPortalPage = PortalPage;
     RequestedChannel = SelectedChannel;
     RequestedRoute = SelectedRoute;
     NextRequestId = Remote->AllocateSnapshotRequest();
-    Remote->ServerSnapshot(Context, SelectedChannel, SelectedRoute, Page, NextRequestId);
+    Remote->ServerSnapshot(Context, SelectedChannel, SelectedRoute, Page, PortalPage, NextRequestId);
 }
 void UTeleportLogisticsWidget::Receive(const FTeleportLogisticsSnapshot &Snapshot)
 {
@@ -910,6 +975,8 @@ void UTeleportLogisticsWidget::Receive(const FTeleportLogisticsSnapshot &Snapsho
     // the player pages would otherwise pull the view straight back to where it was.
     if (Snapshot.RequestId == NextRequestId && RequestedPage == Page)
         Page = Data.Page;
+    if (Snapshot.RequestId == NextRequestId && RequestedPortalPage == PortalPage)
+        PortalPage = Data.PortalPage;
     RouteIndices.Reset();
     for (int32 I = 0; I < Data.Routes.Num(); ++I)
         RouteIndices.Add(Data.Routes[I].Id, I);
@@ -966,16 +1033,9 @@ void UTeleportLogisticsWidget::RenderLists()
         Key += R.Id.ToString() + R.Name;
     }
     VisibleRouteCount = Visible.Num();
-    if (Cast<ATeleportLogisticsHub>(Context))
-    {
-        RoutePage = FMath::Clamp(RoutePage, 0, FMath::Max(0, (Visible.Num() - 1) / 4));
-        const int32 Start = RoutePage * 4;
-        const int32 Count = FMath::Min(4, Visible.Num() - Start);
-        TArray<FGuid> PageIds;
-        for (int32 I = 0; I < Count; ++I) PageIds.Add(Visible[Start + I]);
-        Visible = MoveTemp(PageIds);
-        Key += FString::FromInt(RoutePage);
-    }
+    const bool IsHub = Cast<ATeleportLogisticsHub>(Context) != nullptr;
+    if (IsHub)
+        Key += SelectedRoute.ToString(); // its endpoints open under it
     // Snapshot metrics update through attributes. Rebuild rows only if their
     // membership/order changes, preserving focus and scroll while polling.
     if (Key != LastListKey)
@@ -984,9 +1044,7 @@ void UTeleportLogisticsWidget::RenderLists()
         RoutesBox->ClearChildren();
         for (const FGuid Id : Visible)
         {
-            auto Row = SNew(SVerticalBox);
-            Row->AddSlot()
-                .AutoHeight()[SNew(STextBlock)
+            const TSharedRef<STextBlock> RouteName = SNew(STextBlock)
                                   .Font(Font(14))
                                   .OverflowPolicy(ETextOverflowPolicy::Ellipsis)
                                   .Text_Lambda([this, Id] {
@@ -996,29 +1054,44 @@ void UTeleportLogisticsWidget::RenderLists()
                                   .ToolTipText_Lambda([this, Id] { return RoutePath(Id); })
                                   .ColorAndOpacity_Lambda([this, Id] {
                                       return Id == SelectedRoute ? FicsitOrange : TextPrimary;
-                                  })];
-            Row->AddSlot().AutoHeight().Padding(0, 3, 0, 0)[Live(
+                                  });
+            const TSharedRef<STextBlock> Figures = Live(
                 [this, Id] {
                     const auto *R = FindRoute(Id);
                     return R ? FText::Format(R->Paused ? LOCTEXT("RouteRowPaused", "{0} in / {1} out · {2} · Paused") : LOCTEXT("RouteRow", "{0} in / {1} out · {2}"),
                                              R->Inputs, R->Outputs, Rate(R)) : FText::GetEmpty();
                 },
-                12, TextMuted)];
+                12, TextMuted);
+            TSharedPtr<SWidget> Row;
+            if (IsHub)
+                Row = SNew(SHorizontalBox) +
+                      SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 10, 0)[SNew(SBox).WidthOverride(16)[Live(
+                          [this, Id] { return Id == SelectedRoute ? INVTEXT("−") : INVTEXT("+"); }, 15, TextMuted, true)]] +
+                      SHorizontalBox::Slot().FillWidth(.53f).VAlign(VAlign_Center).Padding(0, 0, 6, 0)[RouteName] +
+                      SHorizontalBox::Slot().FillWidth(.47f).VAlign(VAlign_Center)[Figures];
+            else
+                Row = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[RouteName] +
+                      SVerticalBox::Slot().AutoHeight().Padding(0, 3, 0, 0)[Figures];
             RoutesBox->AddSlot().AutoHeight().Padding(
                 0, 0, 0, 3)[SNew(SButton)
                                 .ButtonStyle(&ButtonStyle())
-                                .ContentPadding(FMargin(10, 5))
+                                .ContentPadding(IsHub ? FMargin(0) : FMargin(10, 5))
                                 .HAlign(HAlign_Fill)
                                 .IsEnabled_Lambda([this] { return !Pending && Confirmation.IsEmpty(); })
                                 .OnClicked_Lambda([this, Id] {
-                                    SelectRoute(Id);
+                                    // A hub's open route clicked again closes, but not by the second half of a double click.
+                                    const bool Again = Id == SelectedRoute && Cast<ATeleportLogisticsHub>(Context);
+                                    if (!Again || FPlatformTime::Seconds() - SelectedAt > .4)
+                                        SelectRoute(Again ? FGuid() : Id);
                                     return FReply::Handled();
                                 })[SNew(SBorder)
                                        .BorderImage(FCoreStyle::Get().GetBrush(TEXT("GenericWhiteBox")))
                                        .BorderBackgroundColor_Lambda([this, Id] {
                                            return Id == SelectedRoute ? PanelSelected : PanelRaised;
                                        })
-                                       .Padding(2)[Row]]];
+                                       .Padding(IsHub ? FMargin(2, 6) : FMargin(2))[Row.ToSharedRef()]]];
+            if (IsHub && Id == SelectedRoute)
+                RoutesBox->AddSlot().AutoHeight()[RouteDetail.ToSharedRef()];
         }
         if (Visible.IsEmpty())
             RoutesBox->AddSlot().AutoHeight().Padding(10, 24)[Text(
@@ -1030,57 +1103,67 @@ void UTeleportLogisticsWidget::RenderLists()
                     : LOCTEXT("ConnectingNetwork", "Connecting to the teleporter network…"),
                 14, TextMuted)];
     }
-    const FString Filter = DirectorySearch ? DirectorySearch->GetText().ToString() : FString();
-    const FText PathText = RoutePath(SelectedRoute);
-    const FString Path = PathText.ToString();
-    // Rows are rebuilt only when what they list changes. Enabled and buffered figures
-    // read the newest snapshot live, so a poll no longer rebuilds up to 64 rows a second
-    // and resets hover in the list.
-    FString DirectoryKey = FString(Data.HubPowered ? TEXT("on") : TEXT("off")) + SelectedRoute.ToString() + Filter + Path;
-    for (const auto &E : Data.Endpoints)
-        DirectoryKey += E.Id.ToString() + E.Name;
-    if (DirectoryKey == LastDirectoryKey)
+    if (!IsHub)
         return;
-    LastDirectoryKey = DirectoryKey;
+    RenderEndpoints();
+    // Nothing is drawn until the snapshot for this channel arrives, so an empty list is never a guess.
+    const bool PortalsReady = Data.PortalsListed && Data.Channel == SelectedChannel;
+    FString PortalsKey = FString(Data.HubPowered ? TEXT("on") : TEXT("off")) + (PortalsReady ? TEXT("listed") : TEXT("")) + Search;
+    for (const auto &P : Data.Portals)
+        PortalsKey += P.Id.ToString() + P.Name + FString::FromInt(P.IconId) + (P.Powered ? TEXT("p") : TEXT("")) +
+                      (P.Available ? TEXT("a") : TEXT("")) + P.Location.ToCompactString();
+    if (PortalsKey == LastDirectoryKey)
+        return;
+    LastDirectoryKey = PortalsKey;
     Directory->ClearChildren();
-    if (!Cast<ATeleportLogisticsHub>(Context))
+    if (!Data.HubPowered)
+        Directory->AddSlot().AutoHeight().Padding(10, 16)[Text(
+            LOCTEXT("PortalsNeedPower", "Power this hub to list its Personnel Teleporters. You can still travel to them."), 14, TextMuted)];
+    else if (PortalsReady)
+        RenderPortals(Search);
+}
+void UTeleportLogisticsWidget::RenderEndpoints()
+{
+    // Rows are rebuilt only when what they list changes. Enabled and buffered figures
+    // read the newest snapshot live, so a poll no longer rebuilds up to a page of rows a second
+    // and resets hover in the list.
+    const auto *Route = Selected();
+    const bool None = Route && Route->Inputs + Route->Outputs == 0;
+    FString Key = FString(Data.HubPowered ? TEXT("on") : TEXT("off")) + SelectedRoute.ToString() + (None ? TEXT("none") : TEXT(""));
+    for (const auto &E : Data.Endpoints)
+        Key += E.Id.ToString() + E.Name;
+    if (Key == LastEndpointsKey)
         return;
-    if (!Data.HubPowered || !SelectedRoute.IsValid())
+    LastEndpointsKey = Key;
+    EndpointsBox->ClearChildren();
+    if (!Data.HubPowered)
     {
-        Directory->AddSlot().AutoHeight().Padding(16, 32)[Text(
-            !Data.HubPowered
-                ? LOCTEXT("DirectoryNeedsPower", "Power this hub to view its endpoint directory. Transport continues without power.")
-                : LOCTEXT("DirectorySelect", "Select a route to see its endpoints and coordinates."),
-            15, TextMuted)];
+        EndpointsBox->AddSlot().AutoHeight().Padding(10, 12)[Text(
+            LOCTEXT("DirectoryNeedsPower", "Power this hub to view its endpoint directory. Transport continues without power."), 14, TextMuted)];
         return;
     }
     int32 Shown = 0;
     for (const auto &E : Data.Endpoints)
     {
-        if (E.Route != SelectedRoute ||
-            (!Filter.IsEmpty() && !E.Name.Contains(Filter, ESearchCase::IgnoreCase) &&
-             !Path.Contains(Filter, ESearchCase::IgnoreCase)))
+        if (E.Route != SelectedRoute)
             continue;
-        auto Row = SNew(SHorizontalBox);
-        auto Name = SNew(SVerticalBox);
-        Name->AddSlot().AutoHeight()[Line(FText::FromString(E.Name), 15)];
-        Name->AddSlot().AutoHeight().Padding(0, 3, 0, 0)[Line(PathText, 11, TextMuted)];
-        Row->AddSlot().FillWidth(.38f).VAlign(VAlign_Center).Padding(0, 0, 6, 0)[Name];
-        Row->AddSlot().FillWidth(.15f).VAlign(
-            VAlign_Center)[Text(FText::Format(INVTEXT("{0}\n{1}"), E.Input ? LOCTEXT("DirectionIn", "IN") : LOCTEXT("DirectionOut", "OUT"),
-                                              E.Medium == ETeleportLogisticsMedium::Fluid ? LOCTEXT("TypeFluid", "Fluid") : LOCTEXT("TypeItems", "Items")),
-                                12, E.Medium == ETeleportLogisticsMedium::Fluid ? Cyan : TextPrimary)];
         const auto Find = [this, Id = E.Id] {
             return Data.Endpoints.FindByPredicate([Id](const FTeleportLogisticsEndpointView &V) { return V.Id == Id; });
         };
+        const bool Fluid = E.Medium == ETeleportLogisticsMedium::Fluid;
+        auto Row = SNew(SHorizontalBox);
+        Row->AddSlot().FillWidth(.40f).VAlign(VAlign_Center).Padding(0, 0, 6, 0)[Line(FText::FromString(E.Name), 14)];
+        Row->AddSlot().FillWidth(.13f).VAlign(VAlign_Center)[Text(
+            FText::Format(INVTEXT("{0} · {1}"), E.Input ? LOCTEXT("DirectionIn", "IN") : LOCTEXT("DirectionOut", "OUT"),
+                          Fluid ? LOCTEXT("TypeFluid", "Fluid") : LOCTEXT("TypeItems", "Items")), 12, Fluid ? Cyan : TextPrimary)];
         Row->AddSlot().FillWidth(.24f).VAlign(VAlign_Center)[SNew(STextBlock)
             .Font(Font(12))
             .AutoWrapText(true)
-            .Text_Lambda([Find, Fluid = E.Medium == ETeleportLogisticsMedium::Fluid]() -> FText {
+            .Text_Lambda([Find, Fluid]() -> FText {
                 const auto *V = Find();
                 if (!V)
                     return FText::GetEmpty();
-                return FText::Format(INVTEXT("{0}\n{1}"), V->Enabled ? LOCTEXT("StateEnabled", "Enabled") : LOCTEXT("StateDisabled", "Disabled"),
+                return FText::Format(INVTEXT("{0} · {1}"), V->Enabled ? LOCTEXT("StateEnabled", "Enabled") : LOCTEXT("StateDisabled", "Disabled"),
                     Fluid ? FText::Format(LOCTEXT("HeldFluid", "{0} m³"), TeleportLogisticsNumber(V->Buffered / 1000.0, 1))
                           : FText::Format(LOCTEXT("HeldItems", "{0} items"), TeleportLogisticsNumber(V->Buffered)));
             })
@@ -1088,18 +1171,51 @@ void UTeleportLogisticsWidget::RenderLists()
                 const auto *V = Find();
                 return V && V->Enabled ? TextPrimary : TextMuted;
             })];
-        Row->AddSlot().FillWidth(.23f).VAlign(
-            VAlign_Center)[Text(FText::Format(INVTEXT("X {0}  Y {1}\nZ {2}"), TeleportLogisticsNumber(E.Location.X / 100),
-                                              TeleportLogisticsNumber(E.Location.Y / 100), TeleportLogisticsNumber(E.Location.Z / 100)),
-                                11, TextMuted)];
-        Directory->AddSlot().AutoHeight().Padding(
-            0, 0, 0, 2)[Surface(Row, Shown++ % 2 ? Hex(TEXT("292929")) : PanelRaised, FMargin(10, 12))];
+        Row->AddSlot().FillWidth(.23f).VAlign(VAlign_Center)[Place(E.Location)];
+        EndpointsBox->AddSlot().AutoHeight().Padding(0, 0, 0, 2)[Surface(Row, Shown++ % 2 ? Hex(TEXT("292929")) : PanelRaised, FMargin(10, 8))];
+    }
+    if (!Shown && None) // otherwise they are still on their way
+        EndpointsBox->AddSlot().AutoHeight().Padding(10, 12)[Text(LOCTEXT("DirectoryEmpty", "No endpoints are attached to this route."), 14, TextMuted)];
+}
+void UTeleportLogisticsWidget::RenderPortals(const FString &Filter)
+{
+    int32 Shown = 0;
+    for (const auto &P : Data.Portals)
+    {
+        if (!Filter.IsEmpty() && !P.Name.Contains(Filter, ESearchCase::IgnoreCase))
+            continue;
+        auto Row = SNew(SHorizontalBox);
+        Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[SNew(SBox).WidthOverride(28).HeightOverride(28)[
+            SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[SNew(SImage).Image_Lambda([this, Id = P.IconId] { return PortalIcon(Id); })]]];
+        Row->AddSlot().FillWidth(1).VAlign(VAlign_Center)[Line(FText::FromString(P.Name), 15)];
+        auto Columns = SNew(SHorizontalBox);
+        Columns->AddSlot().FillWidth(.53f).VAlign(VAlign_Center).Padding(0, 0, 6, 0)[Row];
+        Columns->AddSlot().FillWidth(.24f).VAlign(VAlign_Center)[Text(
+            !P.Powered ? LOCTEXT("PortalUnpowered", "Unpowered") : P.Available ? LOCTEXT("PortalReady", "Ready") : LOCTEXT("DestinationCooldown", "Cooldown"),
+            12, !P.Powered ? ErrorColor : P.Available ? Green : Warning)];
+        Columns->AddSlot().FillWidth(.23f).VAlign(VAlign_Center)[Place(P.Location)];
+        Directory->AddSlot().AutoHeight().Padding(0, 0, 0, 2)[Surface(Columns, Shown++ % 2 ? Hex(TEXT("292929")) : PanelRaised, FMargin(10, 8))];
     }
     if (!Shown)
-        Directory->AddSlot().AutoHeight().Padding(
-            14, 24)[Text(Filter.IsEmpty() ? LOCTEXT("DirectoryEmpty", "No endpoints are attached to this route.")
-                                          : LOCTEXT("DirectoryNoMatch", "No endpoints on this page match your filter."),
-                         14, TextMuted)];
+        Directory->AddSlot().AutoHeight().Padding(10, 16)[Text(
+            !Data.Portals.IsEmpty() ? LOCTEXT("PortalsNoMatch", "No teleporters on this page match your search.")
+            : SelectedChannel.IsValid() ? LOCTEXT("PortalsNone", "No Personnel Teleporters use this hub. To add one, open it and choose this hub.")
+                                        : LOCTEXT("PortalsNoneWithoutHub", "There are no Personnel Teleporters without a hub."),
+            14, TextMuted)];
+}
+const FSlateBrush *UTeleportLogisticsWidget::PortalIcon(int32 Id)
+{
+    if (const auto *Existing = PortalIcons.Find(Id))
+        return Existing->Get();
+    auto *Icons = GetWorld() ? AFGIconDatabaseSubsystem::Get(GetWorld()) : nullptr;
+    auto *Texture = Icons && Icons->IsInitialized() ? Cast<UTexture2D>(Icons->GetIconTextureFromIconID(Id)) : nullptr;
+    if (!Texture)
+        return &PortalBrush; // not kept: the database may still be replicating
+    auto Brush = MakeShared<FSlateBrush>();
+    Brush->SetResourceObject(Texture);
+    Brush->ImageSize = FVector2D(Texture->GetSizeX(), Texture->GetSizeY());
+    PortalIconResources.AddUnique(Texture);
+    return PortalIcons.Add(Id, Brush).Get();
 }
 FReply UTeleportLogisticsWidget::Close()
 {
@@ -1150,7 +1266,10 @@ void UTeleportLogisticsWidget::OnEscapePressed_Implementation()
 void UTeleportLogisticsWidget::StopPolling()
 {
     if (GetWorld())
+    {
         GetWorld()->GetTimerManager().ClearTimer(RefreshTimer);
+        GetWorld()->GetTimerManager().ClearTimer(IconSearchTimer);
+    }
     if (Remote)
         Remote->OnSnapshot.Remove(SnapshotHandle);
     Remote = nullptr;
@@ -1172,7 +1291,12 @@ void UTeleportLogisticsWidget::ReleaseSlateResources(bool Children)
     RouteField.Reset();
     SearchField.Reset();
     Status.Reset();
-    DirectorySearch.Reset();
+    RouteDetail.Reset();
+    HubList.Reset();
+    EndpointsBox.Reset();
+    IconRows.Reset();
+    ListScroll.Reset();
+    ListHost.Reset();
     ConfirmationHost.Reset();
 }
 

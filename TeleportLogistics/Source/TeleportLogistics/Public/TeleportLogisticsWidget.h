@@ -3,6 +3,7 @@
 #include "UI/FGInteractWidget.h"
 #include "TeleportLogisticsTypes.h"
 #include "Styling/SlateBrush.h"
+#include "FGIconLibrary.h"
 #include "TeleportLogisticsWidget.generated.h"
 
 /** The close keys as the game draws a key in its prompts: Esc, and E when "Close windows
@@ -45,7 +46,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     FGuid SelectedChannel;
     TMap<FGuid, int32> RouteIndices;
     FGuid SelectedRoute;
-    FTimerHandle RefreshTimer;
+    FTimerHandle RefreshTimer, IconSearchTimer;
     FDelegateHandle SnapshotHandle;
     TSharedPtr<SVerticalBox> RoutesBox, Directory;
     TSharedPtr<SBox> ContentRoot;
@@ -61,10 +62,18 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     FString PendingAction;
     FString Confirmation;
     FGuid ConfirmationRoute;
-    FString LastListKey, LastDirectoryKey;
+    FString LastListKey, LastDirectoryKey, LastEndpointsKey;
     /** The last action's result, shown until the next action. Empty in a new window. */
     FText ActionMessage;
-    TSharedPtr<SEditableTextBox> DirectorySearch;
+    /** A hub's one list: what opens under its selected route, its folded sections, and the icon picker that takes its place. */
+    TSharedPtr<SWidget> RouteDetail, HubList;
+    TSharedPtr<SVerticalBox> EndpointsBox, IconRows;
+    TSharedPtr<class SScrollBox> ListScroll;
+    TSharedPtr<SBox> ListHost;
+    bool RoutesFolded = false, PortalsFolded = false, PickingIcon = false;
+    int32 PickedIcon = INDEX_NONE;
+    TArray<FIconData> IconsSorted;
+    double SelectedAt = -100;
     TSharedPtr<SBox> ConfirmationHost;
     UPROPERTY(Transient)
     FSlateBrush PlateBrush;
@@ -72,6 +81,17 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     FSlateBrush MeterBrush;
     UPROPERTY(Transient)
     FSlateBrush BuildingBrush;
+    /** The Personnel Teleporters' sign icons, and the building's own until one is known. */
+    TMap<int32, TSharedPtr<FSlateBrush>> PortalIcons;
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UObject>> PortalIconResources;
+    UPROPERTY(Transient)
+    FSlateBrush PortalBrush;
+    const FSlateBrush *PortalIcon(int32 Id);
+    void RenderPortals(const FString &Filter);
+    void RenderEndpoints();
+    void PickIcon(bool Open);
+    void ShowIcons();
     void LoadPresentation();
     TSharedRef<SWidget> Frame(const TSharedRef<SWidget> &Body, const FText &Title);
     TSharedRef<SWidget> Action(
@@ -81,7 +101,9 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     TSharedRef<SWidget> BuildEndpoint();
     TSharedRef<SWidget> BuildHub();
     TSharedRef<SWidget> BuildRoutes();
-    TSharedRef<SWidget> BuildDirectory();
+    TSharedRef<SWidget> BuildRouteDetail();
+    TSharedRef<SWidget> Pager(int32 &Current, const int32 &Total);
+    void Section(const TSharedRef<SVerticalBox> &List, const FText &Title, TFunction<int32()> Count, bool &Folded, const TSharedRef<SWidget> &Body);
     TSharedRef<SWidget> BuildMetrics();
     TSharedRef<SWidget> ChannelPicker();
     const FTeleportLogisticsRoute *FindRoute(FGuid Id) const;
@@ -107,7 +129,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     FGuid RequestedChannel, RequestedRoute;
     /** The user's refresh interval: the gap between idle polls. */
     double PollSeconds = 1;
-    int32 RoutePage = 0;
+    int32 PortalPage = 0, RequestedPortalPage = 0;
     int32 VisibleRouteCount = 0;
     double LastPollSent = -100;
     uint32 NextRequestId = 0;

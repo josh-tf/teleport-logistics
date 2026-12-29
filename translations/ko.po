@@ -311,16 +311,6 @@ msgid "Power this hub to view its endpoint directory. Transport continues withou
 msgstr "엔드포인트 목록을 보려면 이 허브에 전력을 공급하세요. 전력이 없어도 운송은 계속됩니다."
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectoryNoMatch"
-msgid "No endpoints on this page match your filter."
-msgstr "이 페이지에 필터와 일치하는 엔드포인트가 없습니다."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,DirectorySelect"
-msgid "Select a route to see its endpoints and coordinates."
-msgstr "경로를 선택하면 엔드포인트와 좌표가 표시됩니다."
-
-#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,DisableToFlush"
 msgid "Disable to flush"
 msgstr "비우려면 비활성화"
@@ -360,11 +350,6 @@ msgctxt "TeleportLogistics,EndpointEnabled"
 msgid "Endpoint enabled."
 msgstr "엔드포인트를 활성화했습니다."
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,EndpointPage"
-msgid "Page {0} / {1} · {2} endpoints"
-msgstr "페이지 {0} / {1} · 엔드포인트 {2}개"
-
 #: TeleportLogisticsSubsystem.h
 msgctxt "TeleportLogistics,EndpointSaved"
 msgid "Endpoint saved."
@@ -374,11 +359,6 @@ msgstr "엔드포인트를 저장했습니다."
 msgctxt "TeleportLogistics,EndpointTransferring"
 msgid "Endpoint is transferring. Disable it, then change its route."
 msgstr "엔드포인트가 전송 중입니다. 비활성화한 뒤 경로를 변경하세요."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,FilterHint"
-msgid "Filter endpoints on this page…"
-msgstr "이 페이지의 엔드포인트 필터…"
 
 #: TeleportLogisticsBuilding.cpp
 msgctxt "TeleportLogistics,FluidInput"
@@ -461,24 +441,9 @@ msgid "LOCAL BUFFER"
 msgstr "로컬 버퍼"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadBufferColumn"
-msgid "BUFFER"
-msgstr "버퍼"
-
-#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeadChannel"
 msgid "CHANNEL"
 msgstr "채널"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadDirectory"
-msgid "ENDPOINT DIRECTORY"
-msgstr "엔드포인트 목록"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadEndpoint"
-msgid "ENDPOINT"
-msgstr "엔드포인트"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeadHubName"
@@ -489,6 +454,11 @@ msgstr "허브 / 채널 이름"
 msgctxt "TeleportLogistics,HeadLabel"
 msgid "ENDPOINT LABEL"
 msgstr "엔드포인트 라벨"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadPortals"
+msgid "PERSONNEL TELEPORTERS"
+msgstr "작업자용 텔레포터"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeadPosition"
@@ -511,6 +481,11 @@ msgid "ROUTES"
 msgstr "경로"
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HeadSearch"
+msgid "SEARCH"
+msgstr "검색"
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeadSend"
 msgid "SEND TO NETWORK"
 msgstr "네트워크로 보내기"
@@ -524,11 +499,6 @@ msgstr "상태"
 msgctxt "TeleportLogistics,HeadThroughput"
 msgid "THROUGHPUT"
 msgstr "처리량"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,HeadType"
-msgid "TYPE"
-msgstr "유형"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,HeldFluid"
@@ -559,6 +529,21 @@ msgstr "텔레포터 허브"
 msgctxt "TeleportLogistics,HubDescriptorDescription"
 msgid "Adds a named channel of routes. With power, you can manage its routes and see every endpoint on them."
 msgstr "경로를 묶는 이름 있는 채널을 추가합니다. 전력을 공급하면 채널의 경로를 관리하고 모든 엔드포인트를 볼 수 있습니다."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HubIconNone"
+msgid "No icon"
+msgstr "아이콘 없음"
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,HubIconSaved"
+msgid "Hub icon saved."
+msgstr "허브 아이콘을 저장했습니다."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,HubIconTip"
+msgid "Choose this network's icon. Its Personnel Teleporters show it on their arch, beside the hub's name."
+msgstr "이 네트워크의 아이콘을 선택하세요. 소속된 작업자용 텔레포터의 아치에서 허브 이름 옆에 표시됩니다."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,HubNameUsed"
@@ -772,7 +757,7 @@ msgstr "텔레포터 네트워크를 아직 불러오는 중입니다."
 
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,NetworkOnline"
-msgid "Network online · {0} channels · {1} routes"
+msgid "Network online · Channels: {0} · Routes: {1}"
 msgstr "네트워크 작동 중 · 채널 {0}개 · 경로 {1}개"
 
 #: TeleportLogisticsWidget.cpp
@@ -850,7 +835,37 @@ msgctxt "TeleportLogistics,PersonnelHubDesc"
 msgid "Travel between powered Personnel Teleporters. Open the destination directory with Use."
 msgstr "전력이 공급되는 작업자용 텔레포터 사이를 이동합니다. 사용하면 목적지 목록이 열립니다."
 
-#: TeleportLogisticsSubsystem.cpp
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalReady"
+msgid "Ready"
+msgstr "준비됨"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalUnpowered"
+msgid "Unpowered"
+msgstr "전력 없음"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalsNeedPower"
+msgid "Power this hub to list its Personnel Teleporters. You can still travel to them."
+msgstr "작업자용 텔레포터 목록을 보려면 이 허브에 전력을 공급하세요. 여전히 그곳으로 이동할 수 있습니다."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalsNoMatch"
+msgid "No teleporters on this page match your search."
+msgstr "이 페이지에 검색과 일치하는 텔레포터가 없습니다."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalsNone"
+msgid "No Personnel Teleporters use this hub. To add one, open it and choose this hub."
+msgstr "이 허브를 사용하는 작업자용 텔레포터가 없습니다. 추가하려면 텔레포터를 열고 이 허브를 선택하세요."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,PortalsNoneWithoutHub"
+msgid "There are no Personnel Teleporters without a hub."
+msgstr "허브가 없는 작업자용 텔레포터가 없습니다."
+
+#: TeleportLogisticsRemoteCall.cpp
 msgctxt "TeleportLogistics,PowerHubControls"
 msgid "Power the hub to use its management controls."
 msgstr "관리 기능을 사용하려면 허브에 전력을 공급하세요."
@@ -966,14 +981,14 @@ msgid "Paused"
 msgstr "일시 정지됨"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,RouteSummary"
-msgid "{0} · {1} · {2} IN / {3} OUT · {4}"
-msgstr "{0} · {1} · 입력 {2} / 출력 {3} · {4}"
-
-#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteTip"
 msgid "Select an existing route above, or enter a new name. Apply changes to save."
 msgstr "위에서 기존 경로를 선택하거나 새 이름을 입력하세요. ‘변경 사항 적용’을 누르면 저장됩니다."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,SearchHub"
+msgid "Search routes and teleporters…"
+msgstr "경로 및 텔레포터 검색…"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,SearchRoutes"
@@ -984,11 +999,6 @@ msgstr "경로 검색…"
 msgctxt "TeleportLogistics,SelectOwnRoute"
 msgid "Select a route belonging to this hub or Default."
 msgstr "이 허브 또는 기본 채널에 속한 경로를 선택하세요."
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,SelectToManage"
-msgid "Select a route to manage it."
-msgstr "관리할 경로를 선택하세요."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,StateDisabled"
@@ -1150,7 +1160,7 @@ msgctxt "TeleportLogistics,TravelHubsEmpty"
 msgid "Build a Teleporter Hub and choose it above to group teleporters under its name."
 msgstr "텔레포터 허브를 건설하고 위에서 선택하면 텔레포터를 그 이름으로 묶을 수 있습니다."
 
-#: TeleportLogisticsTravel.cpp
+#: TeleportLogisticsRemoteCall.cpp
 msgctxt "TeleportLogistics,TravelIconGone"
 msgid "This icon is unavailable. Choose another sign icon."
 msgstr "사용할 수 없는 아이콘입니다. 다른 표지판 아이콘을 선택하세요."

@@ -636,6 +636,89 @@ const FSlateBrush *UTeleportLogisticsTravelWidget::IconBrush(int32 Id)
     IconBrushes.Add(Id, Brush);
     return &Brush.Get();
 }
+int32 TeleportLogisticsIcons::Fill(SVerticalBox &Rows, UWorld *World, TArray<FIconData> &Sorted, const FString &Typed, int32 Columns,
+                                   const FText &None, TFunction<const FSlateBrush *(int32)> Brush, TFunction<bool()> Enabled,
+                                   TFunction<void(int32)> Pick)
+{
+    auto *DB = AFGIconDatabaseSubsystem::Get(World);
+    if (!DB || !DB->IsInitialized())
+    {
+        Rows.AddSlot()
+            .AutoHeight()[Caption(LOCTEXT("IconsLoading", "Sign icons are still loading. Reopen the picker shortly."))];
+        return 0;
+    }
+    // Ordered once when the picker opens. The filter below preserves relative order, so
+    // sorting the whole library on every keystroke produced the same list at a cost that
+    // grew with the typing.
+    if (Sorted.IsEmpty())
+    {
+        for (const auto &I : DB->GetAllIconData())
+            if (!I.Hidden && !I.Animated)
+                Sorted.Add(I);
+        Sorted.Sort([](const FIconData &A, const FIconData &B) { return A.IconName.CompareTo(B.IconName) < 0; });
+    }
+    TArray<FIconData> Icons;
+    const FString Query = Typed.TrimStartAndEnd();
+    // IconName is only authored for some icons; the rest take their name from the
+    // descriptor they were generated from, so matching on it alone finds almost
+    // nothing. The soft references carry the asset names without needing a load,
+    // and those are what a player's search terms actually look like.
+    const auto Matches = [&Query](const FIconData &I) {
+        if (Query.IsEmpty())
+            return true;
+        if (I.IconName.ToString().Contains(Query))
+            return true;
+        if (!I.ItemDescriptor.IsNull() && I.ItemDescriptor.GetAssetName().Contains(Query))
+            return true;
+        return !I.Texture.IsNull() && I.Texture.GetAssetName().Contains(Query);
+    };
+    for (const auto &I : Sorted)
+        if ((!I.SearchOnly || !Query.IsEmpty()) && Matches(I))
+            Icons.Add(I);
+    const int32 Total = Icons.Num();
+    // The grid already lives in a scroll box, and only two of its rows fit, so
+    // paging on top of that meant scrolling a page, paging, then scrolling back.
+    // Show the lot and let the scroll box do the work; the cap only bounds the
+    // unfiltered case, and says so rather than silently truncating.
+    constexpr int32 MaxShown = 400;
+    const int32 Shown = FMath::Min(Total, MaxShown);
+    Rows.AddSlot().AutoHeight().Padding(0, 0, 0,
+                                         8)[SNew(SButton)
+                                                .ButtonStyle(&TravelButton())
+                                                .IsEnabled_Lambda([Enabled] { return Enabled(); })
+                                                .OnClicked_Lambda([Pick] {
+                                                    Pick(INDEX_NONE);
+                                                    return FReply::Handled();
+                                                })[Caption(None)]];
+    TSharedPtr<SHorizontalBox> Line;
+    for (int32 N = 0; N < Shown; ++N)
+    {
+        if ((N % Columns) == 0)
+        {
+            Line = SNew(SHorizontalBox);
+            Rows.AddSlot().AutoHeight().Padding(0, 3)[Line.ToSharedRef()];
+        }
+        const auto &I = Icons[N];
+        Line->AddSlot().AutoWidth().Padding(
+            3, 0)[SNew(SButton)
+                      .ButtonStyle(&TravelButton())
+                      .ToolTipText(I.IconName)
+                      .IsEnabled_Lambda([Enabled] { return Enabled(); })
+                      .OnClicked_Lambda([Pick, Id = I.ID] {
+                          Pick(Id);
+                          return FReply::Handled();
+                      })
+                          [SNew(SBox).WidthOverride(52).HeightOverride(52)[SNew(SScaleBox).Stretch(
+                              EStretch::ScaleToFit)[SNew(SImage).Image_Lambda(
+                              // Resolved when the cell is first painted. The scroll box
+                              // culls what is off screen, so opening the picker does not
+                              // pull four hundred textures off disk at once.
+                              [Brush, Id = I.ID] { return Brush(Id); })]]]];
+    }
+    if (Icons.IsEmpty())
+        Rows.AddSlot().AutoHeight()[Caption(LOCTEXT("IconNoMatch", "No matching icons."))];
+    return Total;
+}
 void UTeleportLogisticsTravelWidget::ToggleIcons()
 {
     PickingIcons = !PickingIcons;
@@ -668,85 +751,12 @@ void UTeleportLogisticsTravelWidget::ShowIcons()
         ToggleIcons();
         return FReply::Handled();
     })[Caption(LOCTEXT("IconBack", "Back to destinations"))]];
-    auto *DB = AFGIconDatabaseSubsystem::Get(GetWorld());
-    if (!DB || !DB->IsInitialized())
-    {
-        Rows->AddSlot()
-            .AutoHeight()[Caption(LOCTEXT("IconsLoading", "Sign icons are still loading. Reopen the picker shortly."))];
-        return;
-    }
-    // Ordered once when the picker opens. The filter below preserves relative order, so
-    // sorting the whole library on every keystroke produced the same list at a cost that
-    // grew with the typing.
-    if (IconsSorted.IsEmpty())
-    {
-        for (const auto &I : DB->GetAllIconData())
-            if (!I.Hidden && !I.Animated)
-                IconsSorted.Add(I);
-        IconsSorted.Sort([](const FIconData &A, const FIconData &B) { return A.IconName.CompareTo(B.IconName) < 0; });
-    }
-    TArray<FIconData> Icons;
-    const FString Query = Search->GetText().ToString().TrimStartAndEnd();
-    // IconName is only authored for some icons; the rest take their name from the
-    // descriptor they were generated from, so matching on it alone finds almost
-    // nothing. The soft references carry the asset names without needing a load,
-    // and those are what a player's search terms actually look like.
-    const auto Matches = [&Query](const FIconData &I) {
-        if (Query.IsEmpty())
-            return true;
-        if (I.IconName.ToString().Contains(Query))
-            return true;
-        if (!I.ItemDescriptor.IsNull() && I.ItemDescriptor.GetAssetName().Contains(Query))
-            return true;
-        return !I.Texture.IsNull() && I.Texture.GetAssetName().Contains(Query);
-    };
-    for (const auto &I : IconsSorted)
-        if ((!I.SearchOnly || !Query.IsEmpty()) && Matches(I))
-            Icons.Add(I);
-    IconTotal = Icons.Num();
-    // The grid already lives in a scroll box, and only two of its rows fit, so
-    // paging on top of that meant scrolling a page, paging, then scrolling back.
-    // Show the lot and let the scroll box do the work; the cap only bounds the
-    // unfiltered case, and says so rather than silently truncating.
-    constexpr int32 MaxShown = 400;
-    const int32 Shown = FMath::Min(IconTotal, MaxShown);
-    Rows->AddSlot().AutoHeight().Padding(0, 0, 0,
-                                         8)[SNew(SButton)
-                                                .ButtonStyle(&TravelButton())
-                                                .IsEnabled_Lambda([this] { return Remote != nullptr; })
-                                                .OnClicked_Lambda([this] {
-                                                    Remote->ServerSetIcon(Source, INDEX_NONE);
-                                                    ToggleIcons();
-                                                    return FReply::Handled();
-                                                })[Caption(LOCTEXT("IconDefault", "Use default Personnel Teleporter icon"))]];
-    TSharedPtr<SHorizontalBox> Line;
-    for (int32 N = 0; N < Shown; ++N)
-    {
-        if ((N % 11) == 0)
-        {
-            Line = SNew(SHorizontalBox);
-            Rows->AddSlot().AutoHeight().Padding(0, 3)[Line.ToSharedRef()];
-        }
-        const auto &I = Icons[N];
-        Line->AddSlot().AutoWidth().Padding(
-            3, 0)[SNew(SButton)
-                      .ButtonStyle(&TravelButton())
-                      .ToolTipText(I.IconName)
-                      .IsEnabled_Lambda([this] { return Remote != nullptr; })
-                      .OnClicked_Lambda([this, Id = I.ID] {
-                          Remote->ServerSetIcon(Source, Id);
-                          ToggleIcons();
-                          return FReply::Handled();
-                      })
-                          [SNew(SBox).WidthOverride(52).HeightOverride(52)[SNew(SScaleBox).Stretch(
-                              EStretch::ScaleToFit)[SNew(SImage).Image_Lambda(
-                              // Resolved when the cell is first painted. The scroll box
-                              // culls what is off screen, so opening the picker does not
-                              // pull four hundred textures off disk at once.
-                              [this, Id = I.ID] { return IconBrush(Id); })]]]];
-    }
-    if (Icons.IsEmpty())
-        Rows->AddSlot().AutoHeight()[Caption(LOCTEXT("IconNoMatch", "No matching icons."))];
+    IconTotal = TeleportLogisticsIcons::Fill(*Rows, GetWorld(), IconsSorted, Search->GetText().ToString(), 11,
+        LOCTEXT("IconDefault", "Use default Personnel Teleporter icon"), [this](int32 Id) { return IconBrush(Id); },
+        [this] { return Remote != nullptr; }, [this](int32 Id) {
+            Remote->ServerSetIcon(Source, Id);
+            ToggleIcons();
+        });
 }
 
 #undef LOCTEXT_NAMESPACE

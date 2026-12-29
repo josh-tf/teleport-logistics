@@ -229,6 +229,10 @@ FText ATeleportLogisticsBuilding::LookAtDetail() const
     const FString *Source = FTextInspector::GetSourceString(mDisplayName);
     return Label == mDisplayName.ToString() || (Source && Label == *Source) ? FText() : FText::FromString(Label);
 }
+void ATeleportLogisticsBuilding::GetMonitorLabel(FText &Name, FText &) const
+{
+    Name = ATeleportLogisticsBuilding::LookAtDetail(); // empty until a player names it
+}
 FText ATeleportLogisticsBuilding::GetLookAtDecription_Implementation(AFGCharacterPlayer *Player,
                                                          const FUseState &State) const
 {
@@ -496,6 +500,46 @@ FText ATeleportLogisticsEndpoint::LookAtDetail() const
     const FText Route = FText::Format(Enabled ? LOCTEXT("LookAtRoute", "Route: {0}") : LOCTEXT("LookAtRouteDisabled", "Route: {0} (disabled)"), Path);
     return Name.IsEmpty() ? Route : FText::Format(INVTEXT("{0}\n{1}"), Name, Route);
 }
+void ATeleportLogisticsEndpoint::GetMonitorIcon(FPersistentGlobalIconId &Icon) const
+{
+    if (const auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
+    {
+        FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+        if (const auto *Route = Network->Routes.FindByPredicate([this](const FTeleportLogisticsRoute &R) { return R.Id == RouteId; }))
+            Icon = Network->NetworkIcon(Route->Channel);
+    }
+}
+void ATeleportLogisticsHub::GetMonitorIcon(FPersistentGlobalIconId &Icon) const
+{
+    Icon = NetworkIcon;
+}
+void ATeleportLogisticsEndpoint::GetMonitorLabel(FText &Name, FText &Route) const
+{
+    Super::GetMonitorLabel(Name, Route);
+    Route = RoutePath.IsEmpty() ? LOCTEXT("LookAtUnassigned", "unassigned") : RoutePath;
+}
+void ATeleportLogisticsHub::GetMonitorLabel(FText &Name, FText &Route) const
+{
+    Super::GetMonitorLabel(Name, Route);
+    if (const auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
+    {
+        FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+        if (const auto *Channel = Network->Channels.FindByPredicate([this](const FTeleportLogisticsChannel &C) { return C.Id == TeleporterId; }))
+            Name = FText::FromString(Channel->Name);
+    }
+}
+void ATeleportLogisticsEndpoint::GetFlowReading(double &Moved, float &Most, float &Content, float &MaxContent, bool &bFluid, bool &bOff, TSubclassOf<UFGItemDescriptor> &Item) const
+{
+    FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+    bFluid = Medium == ETeleportLogisticsMedium::Fluid;
+    const double Unit = bFluid ? 1000. : 1.; // litres
+    Moved = PortTotal / Unit;
+    Most = 0.f; // the belt or pipe sets the pace
+    Content = float(CargoCount / Unit);
+    MaxContent = float(Capacity() / Unit);
+    bOff = !Enabled;
+    Item = PortItem ? PortItem : Cargo.Num() ? Cargo[0].Item.GetItemClass() : RouteFluid;
+}
 void ATeleportLogisticsEndpoint::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -614,6 +658,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
             else
                 Cargo[0].NumItems += Stack.NumItems;
             CargoCount += Stack.NumItems;
+            CountPort(Type, Stack.NumItems);
         }
     }
     else if (!Input && Medium == ETeleportLogisticsMedium::Fluid && Pipe && Pipe->IsConnected())
@@ -635,6 +680,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
             FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
             Cargo[0].NumItems -= Sent;
             CargoCount -= Sent;
+            CountPort(Stack.Item.GetItemClass(), Sent);
             if (!Cargo[0].NumItems)
                 Cargo.RemoveAt(0);
         }
@@ -661,6 +707,8 @@ void ATeleportLogisticsEndpoint::GrabFromBelt(int32 Space, bool FinishIo)
     FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
     for (const FInventoryItem &Item : Grabbed)
         Stow(FInventoryStack(Item)); // Keeps item state and arrival order.
+    if (!Grabbed.IsEmpty())
+        CountPort(Grabbed.Last().GetItemClass(), Grabbed.Num());
     // Cleared only once the items are in Cargo, so a route change, taking the buffer or
     // dismantling never catches items that have left the belt but not reached the buffer.
     if (FinishIo)
@@ -715,6 +763,7 @@ bool ATeleportLogisticsEndpoint::Factory_GrabOutput_Implementation(UFGFactoryCon
     Item = Cargo[0].Item;
     Offset = 0;
     ++OutputGrabs;
+    CountPort(Item.GetItemClass(), 1);
     --CargoCount;
     if (--Cargo[0].NumItems == 0)
         Cargo.RemoveAt(0);
@@ -837,6 +886,7 @@ void ATeleportLogisticsHub::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(ATeleportLogisticsHub, ChannelInUse);
+    DOREPLIFETIME(ATeleportLogisticsHub, NetworkIcon);
 }
 
 void ATeleportLogisticsHub::Factory_Tick(float)

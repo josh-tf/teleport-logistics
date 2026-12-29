@@ -238,11 +238,53 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
             }
             Widget->LastListKey.Empty();
             Widget->RenderLists();
-            TestEqual(TEXT("Hub route pages bound the visible rows"), Widget->RoutesBox->NumSlots(), 4);
-            Widget->RoutePage = 2;
-            Widget->LastListKey.Empty();
+            // The 25th is what opens under the selected route.
+            TestEqual(TEXT("A hub lists all its routes, and the open one's endpoints"), Widget->RoutesBox->NumSlots(), 25);
+            TestTrue(TEXT("Endpoints open right under their route"), Widget->RoutesBox->GetChildren()->GetChildAt(1) == Widget->RouteDetail.ToSharedRef());
+            TestEqual(TEXT("An unpowered hub says why it lists no endpoints"), Widget->EndpointsBox->NumSlots(), 1);
+            Widget->Data.HubPowered = true;
             Widget->RenderLists();
-            TestEqual(TEXT("Route paging does not require a server refresh"), Widget->RoutePage, 2);
+            TestEqual(TEXT("The open route lists its endpoints"), Widget->EndpointsBox->NumSlots(), 8);
+            Widget->Data.HubPowered = false;
+            Widget->RenderLists();
+        }
+        if (Hub)
+        {
+            const FTeleportLogisticsSnapshot Saved = Widget->Data;
+            Widget->Data.HubPowered = true;
+            Widget->SelectedChannel = Widget->Data.Channel = Farm.Id;
+            Widget->SelectedRoute.Invalidate();
+            Widget->Data.PortalsListed = false;
+            Widget->RenderLists();
+            TestEqual(TEXT("Personnel Teleporters are not called missing before the server lists them"), Widget->Directory->NumSlots(), 0);
+            Widget->Data.PortalsListed = true;
+            Widget->RenderLists();
+            TestEqual(TEXT("A hub without Personnel Teleporters says so"), Widget->Directory->NumSlots(), 1);
+            for (int32 I = 0; I < 3; ++I)
+            {
+                auto &P = Widget->Data.Portals.AddDefaulted_GetRef();
+                P.Id = FGuid(700, 0, 0, I + 1);
+                P.Name = I == 0 ? TEXT("Coal Yard") : FString::Printf(TEXT("Farm Gate %d"), I);
+                P.Powered = I != 1;
+                P.Available = I == 0;
+            }
+            Widget->RenderLists();
+            TestEqual(TEXT("A hub lists its Personnel Teleporters"), Widget->Directory->NumSlots(), 3);
+            Widget->SearchField->SetText(FText::FromString(TEXT("gate")));
+            Widget->RenderLists();
+            TestEqual(TEXT("The search narrows them"), Widget->Directory->NumSlots(), 2);
+            Widget->SearchField->SetText(FText::GetEmpty());
+            Widget->RenderLists();
+            Widget->Data.Endpoints = Saved.Endpoints;
+            Widget->SelectedRoute = Saved.AssignedRoute;
+            Widget->RenderLists();
+            TestEqual(TEXT("An open route leaves the Personnel Teleporters listed"), Widget->Directory->NumSlots(), 3);
+            Widget->SelectedChannel.Invalidate();
+            Widget->RenderLists();
+            TestEqual(TEXT("Another channel does not show this one's"), Widget->Directory->NumSlots(), 0);
+            Widget->Data = Saved;
+            Widget->SelectedRoute = Saved.AssignedRoute;
+            Widget->RenderLists();
         }
         for (const FVector2D View : {FVector2D(1920,1080), FVector2D(1280,720), FVector2D(960,540)})
         {

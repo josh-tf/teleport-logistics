@@ -59,12 +59,12 @@ bool UTeleportLogisticsRemoteCall::WriteAllowed(ATeleportLogisticsBuilding *Cont
     Result(Context, LOCTEXT("TooManyChanges", "Too many changes at once. Try again."), false);
     return false;
 }
-bool UTeleportLogisticsRemoteCall::ServerSnapshot_Validate(ATeleportLogisticsBuilding *, FGuid, FGuid, int32 Page, uint32)
+bool UTeleportLogisticsRemoteCall::ServerSnapshot_Validate(ATeleportLogisticsBuilding *, FGuid, FGuid, int32 Page, int32 PortalPage, uint32)
 {
-    return Page >= 0 && Page <= 16384;
+    return Page >= 0 && Page <= 16384 && PortalPage >= 0 && PortalPage <= 16384;
 }
 void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogisticsBuilding *Context, FGuid Channel, FGuid Route,
-                                                     int32 Page, uint32 RequestId)
+                                                     int32 Page, int32 PortalPage, uint32 RequestId)
 {
     if (!RateLimit(false))
         return;
@@ -84,7 +84,7 @@ void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogist
     if (auto *Network = ATeleportLogisticsSubsystem::Get(Context->GetWorld()))
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        S = Network->Snapshot(Context, Channel, Route, Page);
+        S = Network->Snapshot(Context, Channel, Route, Page, PortalPage);
         S.ContextAvailable = true;
         S.ContextLabel = Context->Label;
         if (auto *E = Cast<ATeleportLogisticsEndpoint>(Context))
@@ -108,7 +108,8 @@ void UTeleportLogisticsRemoteCall::ServerSnapshot_Implementation(ATeleportLogist
             if (!S.HubPowered)
             {
                 S.Endpoints.Reset();
-                S.TotalEndpoints = 0;
+                S.Portals.Reset();
+                S.TotalEndpoints = S.TotalPortals = 0;
                 S.Message = LOCTEXT("HubNeedsPower",
                 "Connect power to unlock the directory and route controls. Transport continues without hub power.");
             }
@@ -248,6 +249,35 @@ void UTeleportLogisticsRemoteCall::ServerRenameHub_Implementation(ATeleportLogis
         const FText Message = Network->RenameHub(Hub, Name);
         Result(Hub, Message, Message.EqualTo(TeleportLogisticsResult::HubRenamed));
     }
+}
+bool UTeleportLogisticsRemoteCall::ServerSetHubIcon_Validate(ATeleportLogisticsHub *, int32 IconId)
+{
+    return IconId >= INDEX_NONE;
+}
+void UTeleportLogisticsRemoteCall::ServerSetHubIcon_Implementation(ATeleportLogisticsHub *Hub, int32 IconId)
+{
+    if (!WriteAllowed(Hub))
+        return;
+    if (!Hub->IsBuildableInsideBlueprintDesigner() && !Hub->ControlPowered())
+    {
+        Result(Hub, LOCTEXT("PowerHubControls", "Power the hub to use its management controls."), false);
+        return;
+    }
+    FPersistentGlobalIconId Icon;
+    if (!TeleportLogisticsIcons::Persistent(Hub->GetWorld(), IconId, Icon))
+    {
+        Result(Hub, LOCTEXT("TravelIconGone", "This icon is unavailable. Choose another sign icon."), false);
+        return;
+    }
+    Hub->FlushNetDormancy();
+    {
+        FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
+        Hub->NetworkIcon = Icon;
+    }
+    Hub->ForceNetUpdate();
+    if (auto *Network = ATeleportLogisticsSubsystem::Get(GetWorld()))
+        Network->InvalidateMap(); // the next pass hands it to the Personnel Teleporters
+    Result(Hub, TeleportLogisticsResult::HubIconSaved, true);
 }
 bool UTeleportLogisticsRemoteCall::ServerControl_Validate(ATeleportLogisticsHub *, FGuid, const FString &Action, const FString &Name)
 {

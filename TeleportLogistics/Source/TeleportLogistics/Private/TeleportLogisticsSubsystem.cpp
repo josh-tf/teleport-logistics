@@ -581,6 +581,13 @@ FText ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FGui
     MapDirty = true;
     return TeleportLogisticsResult::EndpointSaved;
 }
+FPersistentGlobalIconId ATeleportLogisticsSubsystem::NetworkIcon(FGuid Channel) const
+{
+    FScopeLock Lock(&Mutex);
+    const auto *Found = Buildings.Find(Channel);
+    const auto *Hub = Found ? Cast<ATeleportLogisticsHub>(Found->Get()) : nullptr;
+    return Hub ? Hub->NetworkIcon : FPersistentGlobalIconId();
+}
 FText ATeleportLogisticsSubsystem::RenameHub(ATeleportLogisticsHub *Hub, const FString &Name)
 {
     // Designers have no power, and the name only matters once the blueprint is placed,
@@ -706,7 +713,7 @@ FText ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid Id,
     return LOCTEXT("UnknownAction", "Unknown action.");
 }
 FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::Snapshot(const ATeleportLogisticsBuilding *Context, FGuid Channel,
-                                                                  FGuid Route, int32 Page) const
+                                                                  FGuid Route, int32 Page, int32 PortalPage) const
 {
     FTeleportLogisticsSnapshot S;
     S.Channels = Channels;
@@ -777,11 +784,30 @@ FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::Snapshot(const ATeleport
             }
     All.Sort([](const auto &A, const auto &B) { return A.Id < B.Id; });
     S.TotalEndpoints = All.Num();
-    S.Page = FMath::Clamp(Page, 0, FMath::Max(0, (All.Num() - 1) / 64));
-    for (int32 I = S.Page * 64; I < FMath::Min(All.Num(), (S.Page + 1) * 64); ++I)
+    S.Page = FMath::Clamp(Page, 0, FMath::Max(0, (All.Num() - 1) / S.PageSize));
+    for (int32 I = S.Page * S.PageSize; I < FMath::Min(All.Num(), (S.Page + 1) * S.PageSize); ++I)
         S.Endpoints.Add(All[I]);
+    if (Cast<ATeleportLogisticsHub>(Context))
+    {
+        // Default lists those without a hub. One whose hub is gone has no HubNetwork.
+        TArray<const ATeleportLogisticsTravelHub *> Portals;
+        for (const auto &Entry : ATeleportLogisticsTravelHub::Live())
+            if (const auto *Portal = Entry.Value.Get(); Portal && Portal->DirectoryActive() && Portal->GetWorld() == GetWorld() &&
+                                                        (Portal->HubNetwork.IsEmpty() ? FGuid() : Portal->HubChannel) == Channel)
+                Portals.Add(Portal);
+        Portals.Sort([](const auto &A, const auto &B) {
+            const int32 C = A.HubName.Compare(B.HubName, ESearchCase::IgnoreCase);
+            return C == 0 ? A.HubId < B.HubId : C < 0;
+        });
+        S.PortalsListed = true;
+        S.TotalPortals = Portals.Num();
+        S.PortalPage = FMath::Clamp(PortalPage, 0, FMath::Max(0, (Portals.Num() - 1) / S.PageSize));
+        for (int32 I = S.PortalPage * S.PageSize; I < FMath::Min(Portals.Num(), (S.PortalPage + 1) * S.PageSize); ++I)
+            // Its network is the channel asked for, so it is left out to keep the reply small.
+            S.Portals.Add_GetRef(Portals[I]->Describe()).Network.Empty();
+    }
     // Default is synthetic, so the count reports the hubs that exist.
-    S.Message = FText::Format(LOCTEXT("NetworkOnline", "Network online · {0} channels · {1} routes"), S.Channels.Num() - 1,
+    S.Message = FText::Format(LOCTEXT("NetworkOnline", "Network online · Channels: {0} · Routes: {1}"), S.Channels.Num() - 1,
                               Routes.Num());
     return Context && Context->IsBuildableInsideBlueprintDesigner() ? DesignSnapshot(Context, Channel, Route, MoveTemp(S)) : S;
 }
@@ -834,7 +860,7 @@ FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::DesignSnapshot(const ATe
                 V.Enabled = E->Enabled;
                 S.Endpoints.Add(V);
             }
-        S.TotalEndpoints = S.Endpoints.Num();
+        S.TotalEndpoints = 0; // all of them are here, so there are no pages to turn
         S.Page = 0;
     }
     S.Message = LOCTEXT("BlueprintDesign",

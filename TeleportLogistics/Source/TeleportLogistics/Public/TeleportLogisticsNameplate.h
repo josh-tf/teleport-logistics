@@ -15,9 +15,9 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsNameplate : public UWidgetComponen
     /** At is the middle of the face, relative to On's root. The face looks along +X turned by Yaw. */
     static UTeleportLogisticsNameplate *Make(AActor *On, const FVector &At, float Yaw, const FVector2D &SizeCm);
     void SetNear(bool Near);
-    /** Call often: it only draws again when something changed, or while the icon is still streaming in. */
-    void Show(const FString &Name, const FString &Network, UTexture2D *Icon, bool Powered);
-    static TSharedRef<SWidget> Face(const FString &Name, const FString &Network, const FSlateBrush *Icon, bool Powered);
+    /** Call often: it only draws again when something changed, or while an icon is still streaming in. */
+    void Show(const FString &Name, const FString &Network, UTexture2D *Icon, UTexture2D *NetworkIcon, bool Powered);
+    static TSharedRef<SWidget> Face(const FString &Name, const FString &Network, const FSlateBrush *Icon, const FSlateBrush *NetworkIcon, bool Powered);
 
   protected:
     virtual void DrawWidgetToRenderTarget(float DeltaTime) override;
@@ -25,9 +25,11 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsNameplate : public UWidgetComponen
 
   private:
     TSharedPtr<class SBox> Content;
-    FSlateBrush IconBrush;
+    FSlateBrush IconBrush, NetworkBrush;
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> ShownIcon;
+    UPROPERTY(Transient)
+    TObjectPtr<UTexture2D> ShownNetworkIcon;
     FString Shown;
     int32 IconRedraws = 0;
 };

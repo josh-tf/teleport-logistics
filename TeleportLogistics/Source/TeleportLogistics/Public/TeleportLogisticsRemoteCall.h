@@ -18,7 +18,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsRemoteCall : public UFGRemoteCallO
     UPROPERTY(Replicated)
     bool Registered = true;
     UFUNCTION(Server, Reliable, WithValidation)
-    void ServerSnapshot(ATeleportLogisticsBuilding *Context, FGuid Channel, FGuid Route, int32 Page, uint32 RequestId);
+    void ServerSnapshot(ATeleportLogisticsBuilding *Context, FGuid Channel, FGuid Route, int32 Page, int32 PortalPage, uint32 RequestId);
     UFUNCTION(Server, Reliable, WithValidation)
     void ServerConfigure(ATeleportLogisticsEndpoint *Endpoint, FGuid Channel, const FString &Route, const FString &Label);
     UFUNCTION(Server, Reliable, WithValidation)
@@ -33,6 +33,8 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsRemoteCall : public UFGRemoteCallO
     void ServerTakeBuffer(ATeleportLogisticsEndpoint *Endpoint);
     UFUNCTION(Server, Reliable, WithValidation)
     void ServerRenameHub(ATeleportLogisticsHub *Hub, const FString &Name);
+    UFUNCTION(Server, Reliable, WithValidation)
+    void ServerSetHubIcon(ATeleportLogisticsHub *Hub, int32 IconId);
     UFUNCTION(Server, Reliable, WithValidation)
     void ServerControl(ATeleportLogisticsHub *Hub, FGuid Route, const FString &Action, const FString &Name);
     UFUNCTION(Client, Reliable)

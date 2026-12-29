@@ -22,6 +22,7 @@ inline const FText BufferNotItems = NSLOCTEXT("TeleportLogistics", "BufferNotIte
 inline const FText FlushedFluid = NSLOCTEXT("TeleportLogistics", "FlushedFluid", "Local fluid buffer flushed. Attached pipes are unchanged.");
 inline const FText FlushBlockedFluid = NSLOCTEXT("TeleportLogistics", "FlushBlockedFluid", "Disable the fluid endpoint before flushing its local buffer.");
 inline const FText EndpointSaved = NSLOCTEXT("TeleportLogistics", "EndpointSaved", "Endpoint saved.");
+inline const FText HubIconSaved = NSLOCTEXT("TeleportLogistics", "HubIconSaved", "Hub icon saved.");
 inline const FText HubRenamed = NSLOCTEXT("TeleportLogistics", "HubRenamed", "Hub renamed. Connections are unchanged.");
 inline const FText RoutePaused = NSLOCTEXT("TeleportLogistics", "RoutePaused", "Route paused; output buffers can drain.");
 inline const FText RouteResumed = NSLOCTEXT("TeleportLogistics", "RouteResumed", "Route resumed.");
@@ -55,7 +56,9 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsSubsystem : public AModSubsystem, 
     FText RenameHub(ATeleportLogisticsHub *Hub, const FString &Name);
     FText Control(ATeleportLogisticsHub *Hub, FGuid Route, const FString &Action, const FString &Name);
     FTeleportLogisticsSnapshot Snapshot(const ATeleportLogisticsBuilding *Context, FGuid Channel, FGuid Route,
-                                        int32 Page) const;
+                                        int32 Page, int32 PortalPage) const;
+    /** The icon of the hub this channel belongs to; unset for Default, or a hub that is gone. */
+    FPersistentGlobalIconId NetworkIcon(FGuid Channel) const;
     bool ChannelEmpty(FGuid Channel) const;
     bool Managed(FGuid Channel) const;
     void InvalidateMap()

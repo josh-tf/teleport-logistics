@@ -76,6 +76,26 @@ struct FTeleportLogisticsEndpointView
 };
 
 USTRUCT()
+struct FTeleportLogisticsTravelDestination
+{
+    GENERATED_BODY()
+    UPROPERTY()
+    FGuid Id;
+    UPROPERTY()
+    FString Name;
+    UPROPERTY()
+    FString Network;
+    UPROPERTY()
+    int32 IconId = INDEX_NONE;
+    UPROPERTY()
+    FVector Location = FVector::ZeroVector;
+    UPROPERTY()
+    bool Powered = false;
+    UPROPERTY()
+    bool Available = false;
+};
+
+USTRUCT()
 struct FTeleportLogisticsSnapshot
 {
     GENERATED_BODY()
@@ -98,6 +118,19 @@ struct FTeleportLogisticsSnapshot
     TArray<FTeleportLogisticsRoute> Routes;
     UPROPERTY()
     TArray<FTeleportLogisticsEndpointView> Endpoints;
+    // For a hub window: the channel's Personnel Teleporters. PortalsListed tells an empty list
+    // from one that was not asked for.
+    UPROPERTY()
+    TArray<FTeleportLogisticsTravelDestination> Portals;
+    UPROPERTY()
+    bool PortalsListed = false;
+    UPROPERTY()
+    int32 TotalPortals = 0;
+    UPROPERTY()
+    int32 PortalPage = 0;
+    // Of endpoints and of Personnel Teleporters. A page of each and a full channel of routes,
+    // all with long names, still fit the 64 KB one RPC can carry.
+    static constexpr int32 PageSize = 32;
     UPROPERTY()
     int32 TotalEndpoints = 0;
     UPROPERTY()

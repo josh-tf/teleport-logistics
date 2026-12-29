@@ -9,6 +9,16 @@
 #include "UI/FGInteractWidget.h"
 #include "TeleportLogisticsTravel.generated.h"
 
+namespace TeleportLogisticsIcons
+{
+/** Server: the saved form of a sign icon a player picked; INDEX_NONE clears it. False if it cannot be used. */
+bool Persistent(UWorld *World, int32 IconId, FPersistentGlobalIconId &Icon);
+/** Fills Rows with the game's sign icons that match Query. Sorted keeps their order between calls; empty it to read them
+ *  again. Returns how many match; only the first 400 are shown. Pick gets INDEX_NONE for the None button. */
+int32 Fill(class SVerticalBox &Rows, UWorld *World, TArray<FIconData> &Sorted, const FString &Query, int32 Columns, const FText &None,
+           TFunction<const FSlateBrush *(int32)> Brush, TFunction<bool()> Enabled, TFunction<void(int32)> Pick);
+} // namespace TeleportLogisticsIcons
+
 UCLASS()
 class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePortalBase
 {
@@ -119,6 +129,15 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePor
     /** That hub's name, kept by the subsystem. Empty without a hub, or once it is dismantled. */
     UPROPERTY(Replicated)
     FString HubNetwork;
+    /** And its icon, kept the same way. */
+    UPROPERTY(Replicated)
+    FPersistentGlobalIconId NetworkIcon;
+    /** As ATeleportLogisticsBuilding::GetMonitorIcon. */
+    UFUNCTION()
+    void GetMonitorIcon(FPersistentGlobalIconId &Icon) const { Icon = NetworkIcon; }
+    /** As ATeleportLogisticsBuilding::GetMonitorLabel: its name, and its hub's. */
+    UFUNCTION()
+    void GetMonitorLabel(FText &Name, FText &Route) const;
     /** The name is shown on the top beam, once the teleporter has been given one. */
     UPROPERTY(SaveGame, Replicated)
     bool ShowName = true;
@@ -128,6 +147,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePor
     static void RefreshHubNames(const TArray<FTeleportLogisticsChannel> &Channels);
     /** The same for this one only, as a copy in a blueprint designer is not in Live(). */
     void RefreshHubName(const TArray<FTeleportLogisticsChannel> &Channels);
+    /** Server: its row in the Personnel Teleporter and Teleporter Hub windows. */
+    FTeleportLogisticsTravelDestination Describe() const;
     double BusyUntil = 0;
 
   private:
@@ -153,25 +174,6 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePor
     void UpdateNameplates(bool On);
 };
 
-USTRUCT()
-struct FTeleportLogisticsTravelDestination
-{
-    GENERATED_BODY()
-    UPROPERTY()
-    FGuid Id;
-    UPROPERTY()
-    FString Name;
-    UPROPERTY()
-    FString Network;
-    UPROPERTY()
-    int32 IconId = INDEX_NONE;
-    UPROPERTY()
-    FVector Location = FVector::ZeroVector;
-    UPROPERTY()
-    bool Powered = false;
-    UPROPERTY()
-    bool Available = false;
-};
 USTRUCT()
 struct FTeleportLogisticsTravelNetwork
 {

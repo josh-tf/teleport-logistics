@@ -6,9 +6,12 @@
 - A Personnel Teleporter's name now shows on the beam above its arch, front and back, with its icon and its hub's name. It appears once you have named the teleporter. Turn "Show on arch" off to hide it, for example if you already put a sign there.
 - New Personnel Teleporter window: hubs down the side, distance to each destination, and coloured ready, unpowered and cooldown states. The search also finds hubs.
 - On the map, a Personnel Teleporter's hub shows before its name.
+- The Teleporter Hub window is now one list: its routes, then the Personnel Teleporters assigned to it, with their icon, position and whether they are ready. Click a route to open its endpoints and controls under it. One search covers both.
+- A Teleporter Hub can have an icon for its network. Its Personnel Teleporters show it on their arch, beside the hub's name.
+- Hypermonitors can read a teleporter's name, route, network icon, flow and buffer. This needs a Hypermonitors version that supports it.
 - Buildings no longer look bent or spiky from a distance (from about 20 m).
 - Fixed a possible crash in the build menu with "Show in the Logistics build menu tab" turned on.
-- Teleporters you have already built keep their names and icons, and start without a hub.
+- Teleporters you have already built keep their names and icons, and start without a hub. Hubs start without an icon.
 
 ## 0.6.0
 

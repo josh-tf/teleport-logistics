@@ -63,27 +63,30 @@ void UTeleportLogisticsNameplate::SetNear(bool Near)
     if (Content)
         Content->SetContent(SNullWidget::NullWidget);
 }
-void UTeleportLogisticsNameplate::Show(const FString &Name, const FString &Network, UTexture2D *Icon, bool Powered)
+void UTeleportLogisticsNameplate::Show(const FString &Name, const FString &Network, UTexture2D *Icon, UTexture2D *NetworkIcon, bool Powered)
 {
     if (!IsRegistered() || !Content)
         return;
-    const FString Key = Name + TEXT("\n") + Network + TEXT("\n") + GetPathNameSafe(Icon) + (Powered ? TEXT("\n1") : TEXT("\n0"));
+    const FString Key = Name + TEXT("\n") + Network + TEXT("\n") + GetPathNameSafe(Icon) + TEXT("\n") + GetPathNameSafe(NetworkIcon) + (Powered ? TEXT("\n1") : TEXT("\n0"));
     if (Key != Shown)
     {
         Shown = Key;
-        Content->SetContent(SNullWidget::NullWidget); // before the brush it points at changes
+        Content->SetContent(SNullWidget::NullWidget); // before the brushes it points at change
         ShownIcon = Icon;
-        IconBrush = FSlateBrush();
-        if (Icon)
-        {
-            IconBrush.SetResourceObject(Icon);
-            IconBrush.ImageSize = FVector2D(Icon->GetSizeX(), Icon->GetSizeY());
-            IconBrush.DrawAs = ESlateBrushDrawType::Image;
-            Icon->SetForceMipLevelsToBeResident(30);
-        }
-        Content->SetContent(Face(Name, Network, Icon ? &IconBrush : nullptr, Powered));
+        ShownNetworkIcon = NetworkIcon;
+        const auto Fill = [](FSlateBrush &Brush, UTexture2D *Texture) -> const FSlateBrush * {
+            Brush = FSlateBrush();
+            if (!Texture)
+                return nullptr;
+            Brush.SetResourceObject(Texture);
+            Brush.ImageSize = FVector2D(Texture->GetSizeX(), Texture->GetSizeY());
+            Brush.DrawAs = ESlateBrushDrawType::Image;
+            Texture->SetForceMipLevelsToBeResident(30);
+            return &Brush;
+        };
+        Content->SetContent(Face(Name, Network, Fill(IconBrush, Icon), Fill(NetworkBrush, NetworkIcon), Powered));
         // Not for ever: texture memory can be full.
-        IconRedraws = Icon ? 15 : 0;
+        IconRedraws = Icon || NetworkIcon ? 15 : 0;
         RequestRenderUpdate();
     }
     else if (IconRedraws > 0)
@@ -92,23 +95,27 @@ void UTeleportLogisticsNameplate::Show(const FString &Name, const FString &Netwo
         RequestRenderUpdate();
     }
 }
-TSharedRef<SWidget> UTeleportLogisticsNameplate::Face(const FString &Name, const FString &Network, const FSlateBrush *Icon, bool Powered)
+TSharedRef<SWidget> UTeleportLogisticsNameplate::Face(const FString &Name, const FString &Network, const FSlateBrush *Icon, const FSlateBrush *NetworkIcon, bool Powered)
 {
     const FLinearColor White = Powered ? FLinearColor(.9, .9, .9) : FLinearColor(.12, .12, .12);
     const FLinearColor Cyan = Powered ? FLinearColor(FColor(0x4F, 0xC3, 0xE8)) : FLinearColor(.05, .08, .09);
     const FSlateBrush *Solid = FCoreStyle::Get().GetBrush("WhiteBrush");
     auto Line = SNew(SHorizontalBox);
-    if (Icon)
-        Line->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 22, 0)
-            [SNew(SBox).WidthOverride(84).HeightOverride(84)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
-                [SNew(SImage).Image(Icon).ColorAndOpacity(Powered ? FLinearColor::White : FLinearColor(.2, .2, .2))]]];
+    const auto Picture = [&Line, Powered](const FSlateBrush *Brush, float Size) {
+        if (Brush)
+            Line->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 22, 0)
+                [SNew(SBox).WidthOverride(Size).HeightOverride(Size)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                    [SNew(SImage).Image(Brush).ColorAndOpacity(Powered ? FLinearColor::White : FLinearColor(.2, .2, .2))]]];
+    };
     if (!Network.IsEmpty())
     {
+        Picture(NetworkIcon, 60);
         Line->AddSlot().AutoWidth().VAlign(VAlign_Center)
             [SNew(STextBlock).Text(FText::FromString(Network)).Font(PlateFont(30)).ColorAndOpacity(Cyan)];
         Line->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(22, 0)
             [SNew(SBox).WidthOverride(4).HeightOverride(60)[SNew(SImage).Image(Solid).ColorAndOpacity(Cyan)]];
     }
+    Picture(Icon, 84);
     Line->AddSlot().AutoWidth().VAlign(VAlign_Center)
         [SNew(STextBlock).Text(FText::FromString(Name)).Font(PlateFont(46)).ColorAndOpacity(White)];
     // A thin lit edge around dark glass. A long name shrinks to fit.
