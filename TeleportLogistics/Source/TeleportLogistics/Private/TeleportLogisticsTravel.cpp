@@ -357,7 +357,8 @@ void ATeleportLogisticsTravelHub::RefreshHubName(const TArray<FTeleportLogistics
         return;
     FlushNetDormancy();
     ForceNetUpdate();
-    UpdateRepresentation();
+    if (!IsBuildableInsideBlueprintDesigner()) // a copy in there is not a destination, so it has no place on the map
+        UpdateRepresentation();
 }
 void FTeleportLogisticsTravelDirectory::Fill(TArray<FTeleportLogisticsTravelDestination> All, const FString &Own, bool EveryNetwork,
                                              const FString &Network, const FString &Search, int32 AskedPage)
