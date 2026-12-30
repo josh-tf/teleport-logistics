@@ -64,4 +64,4 @@ Tier 9, 50 MW at each end. See [Personnel Teleporters](Personnel-Teleporters).
 
 All six support the Customizer's colour swatches, patterns and paint finish, as any other building does. Lit displays show what each one handles. Item and fluid inputs glow blue and outputs amber, with arrows that point the way the cargo goes.
 
-Logistics endpoints and Personnel Teleporters appear in two separate map sections, so a large network stays readable.
+Logistics endpoints and Personnel Teleporters appear in two separate map sections, so a large network stays readable. **Map markers** at the bottom of any teleporter window turns each kind off, or shows one hub's only.

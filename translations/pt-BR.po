@@ -152,8 +152,8 @@ msgstr "Confirmar antes de esvaziar fluido"
 
 #: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigDescription"
-msgid "Interface preferences. These apply to your game only and never change transport, power draw or travel timings."
-msgstr "Preferências da interface. Valem só para o seu jogo e nunca mudam o transporte, o consumo de energia nem os tempos de viagem."
+msgid "Interface preferences and map markers. Nothing here changes transport, power draw or travel timings."
+msgstr "Preferências da interface e marcadores do mapa. Nada aqui muda o transporte, o consumo de energia nem os tempos de viagem."
 
 #: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigLogisticsTab"
@@ -164,6 +164,36 @@ msgstr "Desativado: os teletransportadores têm uma aba própria, Teletransporta
 msgctxt "TeleportLogistics,ConfigLogisticsTabName"
 msgid "Show in the Logistics build menu tab"
 msgstr "Mostrar na aba Logística do menu de construção"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapEndpoints"
+msgid "Show Item and Fluid Teleporters on the map"
+msgstr "Mostrar teletransportadores de itens e fluidos no mapa"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapHubs"
+msgid "Show Teleporter Hubs on the map"
+msgstr "Mostrar centrais de teletransporte no mapa"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapLimit"
+msgid "The most hubs and Item and Fluid Teleporters to show on the map, hubs first. Lower it if the map is slow to open. Personnel Teleporters are not counted."
+msgstr "O máximo de centrais e teletransportadores de itens e fluidos mostrados no mapa, com as centrais primeiro. Diminua se o mapa demorar para abrir. Os teletransportadores de pessoal não são contados."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapLimitName"
+msgid "Map marker limit"
+msgstr "Limite de marcadores do mapa"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapPersonnel"
+msgid "Show Personnel Teleporters on the map"
+msgstr "Mostrar teletransportadores de pessoal no mapa"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapTip"
+msgid "Applies to everyone in the game, and in multiplayer only the host's setting counts. For a dedicated server, change it in the server's FactoryGame/Configs/TeleportLogistics.cfg and restart the server."
+msgstr "Vale para todos os jogadores da partida. No multijogador, só vale a configuração do host. Em um servidor dedicado, altere em FactoryGame/Configs/TeleportLogistics.cfg no servidor e reinicie-o."
 
 #: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigName"
@@ -700,6 +730,16 @@ msgctxt "TeleportLogistics,MapFluidOutput"
 msgid "Fluid Teleporter (Out)"
 msgstr "Teletransportador de fluidos (saída)"
 
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapHeadHub"
+msgid "ONLY THIS HUB (UNTIL YOU QUIT)"
+msgstr "SÓ ESTA CENTRAL (ATÉ SAIR DO JOGO)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapHeadLimit"
+msgid "MARKER LIMIT"
+msgstr "LIMITE DE MARCADORES"
+
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsInput"
 msgid "Item Teleporter (In)"
@@ -715,10 +755,35 @@ msgctxt "TeleportLogistics,MapLogistics"
 msgid "Teleport Logistics"
 msgstr "Teleport Logistics"
 
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapMarkers"
+msgid "Map markers"
+msgstr "Marcadores do mapa"
+
 #: TeleportLogisticsMap.cpp
 msgctxt "TeleportLogistics,MapPersonnel"
 msgid "Teleport Personnel"
 msgstr "Teletransporte de pessoal"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapShowEndpoints"
+msgid "Item and Fluid Teleporters"
+msgstr "Teletransportadores de itens e fluidos"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapShowHubs"
+msgid "Teleporter Hubs"
+msgstr "Centrais de teletransporte"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapShowPersonnel"
+msgid "Personnel Teleporters"
+msgstr "Teletransportadores de pessoal"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapShown"
+msgid "{0} of {1} markers shown, not counting Personnel Teleporters"
+msgstr "{0} de {1} marcadores mostrados, sem contar os teletransportadores de pessoal"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,MergeNote"
