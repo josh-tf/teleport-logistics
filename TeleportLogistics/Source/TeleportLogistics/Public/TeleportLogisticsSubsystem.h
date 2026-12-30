@@ -28,6 +28,7 @@ inline const FText HubRenamed = NSLOCTEXT("TeleportLogistics", "HubRenamed", "Hu
 inline const FText RoutePaused = NSLOCTEXT("TeleportLogistics", "RoutePaused", "Route paused; output buffers can drain.");
 inline const FText RouteResumed = NSLOCTEXT("TeleportLogistics", "RouteResumed", "Route resumed.");
 inline const FText RouteRenamed = NSLOCTEXT("TeleportLogistics", "RouteRenamed", "Route renamed without disconnecting endpoints.");
+inline const FText RouteMoved = NSLOCTEXT("TeleportLogistics", "RouteMoved", "Route moved to the other channel. Its teleporters stay connected.");
 inline const FText RouteCleared = NSLOCTEXT("TeleportLogistics", "RouteCleared", "Route buffers cleared. Attached belts and pipes are unchanged.");
 inline const FText FluidReset = NSLOCTEXT("TeleportLogistics", "FluidReset", "Fluid type reset. Connected pipes must also contain the new fluid or be empty.");
 inline const FText RouteRemoved = NSLOCTEXT("TeleportLogistics", "RouteRemoved", "Unused route removed.");

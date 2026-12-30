@@ -761,6 +761,25 @@ FText ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid Id,
         MapDirty = true;
         return TeleportLogisticsResult::RouteRenamed;
     }
+    if (Action == TEXT("move"))
+    {
+        // Name carries the channel's id. Endpoints hold only the route's id, so they follow it.
+        FGuid Channel;
+        if (!FGuid::Parse(Name, Channel) ||
+            (Channel.IsValid() && !Channels.ContainsByPredicate([&](const auto &C) { return C.Id == Channel; })))
+            return LOCTEXT("ChannelGone", "Channel no longer exists.");
+        if (Channel == R->Channel)
+            return TeleportLogisticsResult::RouteMoved;
+        if (Routes.ContainsByPredicate([&](const auto &Other) {
+                return Other.Channel == Channel && Other.Name.Equals(R->Name, ESearchCase::IgnoreCase);
+            }))
+            return LOCTEXT("MoveNameUsed", "That channel already has a route with this name. Rename one of them first.");
+        if (int32(Algo::CountIf(Routes, [&](const auto &Other) { return Other.Channel == Channel; })) >= MaxChannelRoutes)
+            return LOCTEXT("RouteLimit", "Up to 256 routes are supported per channel. Remove unused routes at a hub.");
+        R->Channel = Channel;
+        MapDirty = true;
+        return TeleportLogisticsResult::RouteMoved;
+    }
     if (Action == TEXT("clear"))
     {
         if (!R->Paused)

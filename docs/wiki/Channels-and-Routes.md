@@ -44,7 +44,7 @@ Route names persist once created, including after the last endpoint on them move
 
 ## Renaming and pausing
 
-With a [hub](Hubs) you can rename a route in place, so every endpoint on it follows, and pause a route to stop traffic without visiting each building. Without a hub, renaming means reassigning each endpoint individually.
+With a [hub](Hubs) you can rename a route in place, so every endpoint on it follows, move it to another channel, and pause a route to stop traffic without visiting each building. Without a hub, renaming means reassigning each endpoint individually.
 
 ## What a route does not do
 

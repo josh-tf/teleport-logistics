@@ -228,6 +228,21 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         TestFalse(TEXT("Accepted mutation ends pending state"), Widget->Pending);
         TestFalse(TEXT("Accepted mutation clears the failure flag"), Widget->LastActionFailed);
         TestFalse(TEXT("Accepted apply clears the unsaved draft"), Widget->Dirty);
+        if (Hub)
+        {
+            const FGuid Open = Widget->SelectedRoute;
+            for (const bool Moved : {false, true})
+            {
+                Widget->Pending = true;
+                Widget->PendingAction = TEXT("move");
+                ++Snapshot.RequestId;
+                ++Snapshot.MutationRevision;
+                Snapshot.MutationSucceeded = Moved;
+                Widget->Receive(Snapshot);
+                TestEqual(TEXT("A moved route closes; a refused one stays open"), Widget->SelectedRoute, Moved ? FGuid() : Open);
+            }
+            Widget->SelectedRoute = Open;
+        }
         Snapshot.HubPowered = false;
         ++Snapshot.RequestId;
         Widget->Receive(Snapshot);
@@ -320,7 +335,7 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
                     if (Pair.Key->GetTypeAsString() != TEXT("STextBlock")) continue;
                     const FString Label = static_cast<const STextBlock *>(Pair.Key)->GetText().ToString();
                     if (Label == TEXT("Flush local buffer") || Label == TEXT("Enable / standby") ||
-                        Label == TEXT("Delete unused route") || Label == TEXT("Previous") || Label == TEXT("Next"))
+                        Label == TEXT("Delete unused route") || Label == TEXT("Move to channel") || Label == TEXT("Clear buffers") || Label == TEXT("Previous") || Label == TEXT("Next"))
                         TestTrue(FString::Printf(TEXT("%s bottom %.1f <= footer %.1f (hub %d, viewport %.0f)"), *Label, Pair.Value.Bottom, Apply.Top, Hub, View.X), Pair.Value.Bottom <= Apply.Top + 1);
                 }
                 if (!Hub)
