@@ -11,7 +11,7 @@ A **Teleporter Hub** is optional. Logistics work perfectly well on the Default c
 - **An endpoint directory.** Pick a route and the directory lists that route's endpoints with coordinates in metres, 64 per page, so you can find the building you mean. The box above it filters the page you are on.
 - **Route detail.** Which endpoints are attached, what is buffered, and current throughput.
 - **Rename in place.** Rename a route and every endpoint on it follows.
-- **Pause and resume.** Stop traffic on a route without visiting each building.
+- **Pause and resume.** Stop traffic on a route without visiting each building. Its inputs stop taking items and fluid in, and its outputs empty onto their belts and pipes. Each teleporter keeps its own enabled or standby setting.
 - **Delete unused routes.** Remove a route once no endpoint is attached to it. A hub is the only building that can do this, and it works on Default routes as well as its own channel.
 - **Reset an empty fluid route.** Clear the fluid type a route has adopted, once every endpoint on it is disabled and empty.
 

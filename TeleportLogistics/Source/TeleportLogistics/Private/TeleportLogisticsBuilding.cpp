@@ -610,7 +610,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
     int32 Space;
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        if (!Enabled || !RouteId.IsValid() || IsAboutToBeDismantled())
+        if (!Enabled || (Input && RoutePaused) || !RouteId.IsValid() || IsAboutToBeDismantled())
             return;
         Space = Capacity() - Buffered();
         // A full input has nothing to take.
@@ -726,7 +726,7 @@ void ATeleportLogisticsEndpoint::Factory_CollectInput_Implementation()
     int32 Space;
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        if (!Enabled || !RouteId.IsValid() || IsAboutToBeDismantled())
+        if (!Enabled || (Input && RoutePaused) || !RouteId.IsValid() || IsAboutToBeDismantled())
             return;
         Space = Capacity() - Buffered();
     }

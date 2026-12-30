@@ -127,10 +127,13 @@ void ATeleportLogisticsSubsystem::Register(ATeleportLogisticsBuilding *Building)
         }
     }
     Buildings.Add(Building->TeleporterId, Building);
-    // Before the first transport tick copies it, so a loaded fluid input keeps its route's pin.
+    // Before the first transport tick copies them, so a loaded input keeps its route's pin and pause.
     if (auto *E = Cast<ATeleportLogisticsEndpoint>(Building))
         if (const auto *Route = Routes.FindByPredicate([E](const auto &R) { return R.Id == E->RouteId; }))
+        {
             E->RouteFluid = Route->Fluid;
+            E->RoutePaused = Route->Paused;
+        }
     if (auto *Hub = Cast<ATeleportLogisticsHub>(Building))
     {
         if (!Channels.ContainsByPredicate([&](const auto &C) { return C.Id == Hub->TeleporterId; }))
@@ -486,13 +489,15 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
     FScopeLock Lock(&Mutex);
     if (Dirty)
         Reindex();
-    // Each fluid input keeps its route's pin, so its tick need not search the routes for
-    // it. Copied after the transfers, which can pin the route, and under this lock.
-    const auto CopyFluid = [](const FTeleportLogisticsRoute &Route, const FRouteRuntime &Runtime) {
-        if (Route.Medium == ETeleportLogisticsMedium::Fluid)
-            for (const auto &Input : Runtime.Inputs)
-                if (auto *E = Input.Get())
-                    E->RouteFluid = Route.Fluid;
+    // Each input keeps its route's pause and fluid pin, so its tick need not search the routes
+    // for them. Copied after the transfers, which can pin the route, and under this lock.
+    const auto CopyState = [](const FTeleportLogisticsRoute &Route, const FRouteRuntime &Runtime) {
+        for (const auto &Input : Runtime.Inputs)
+            if (auto *E = Input.Get())
+            {
+                E->RouteFluid = Route.Fluid;
+                E->RoutePaused = Route.Paused;
+            }
     };
     for (auto &Route : Routes)
     {
@@ -501,7 +506,7 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
         {
             Route.UnitsPerMinute = 0;
             if (Runtime)
-                CopyFluid(Route, *Runtime);
+                CopyState(Route, *Runtime);
             continue;
         }
         // No rate of its own: each tick an input may send what it holds and an output
@@ -560,7 +565,7 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
                     Source->Cargo.RemoveAt(0);
                 return Amount;
             });
-        CopyFluid(Route, *Runtime);
+        CopyState(Route, *Runtime);
         const double InstantRate = Dt > 0 ? Transferred * 60.0 / Dt : 0;
         Route.UnitsPerMinute = FMath::Lerp(Route.UnitsPerMinute, InstantRate, 1.0 - FMath::Exp(-Dt / 2.0));
     }
@@ -638,8 +643,9 @@ FText ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FGui
     E->FlushNetDormancy();
     E->RouteId = Route->Id;
     // Now rather than at the next transport tick, so the input never pulls in a fluid its
-    // new route refuses.
+    // new route refuses, or anything while the route is paused.
     E->RouteFluid = Route->Fluid;
+    E->RoutePaused = Route->Paused;
     E->Label = Label;
     if (E->IsBuildableInsideBlueprintDesigner())
         RefreshDesignPaths(E); // RefreshMap passes designer contents by.
