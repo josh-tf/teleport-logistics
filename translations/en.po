@@ -85,16 +85,6 @@ msgctxt "TeleportLogistics,CapsConnecting"
 msgid "CONNECTING"
 msgstr "CONNECTING"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsDisabled"
-msgid "DISABLED"
-msgstr "DISABLED"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsEnabled"
-msgid "ENABLED"
-msgstr "ENABLED"
-
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,CapsPowered"
 msgid "POWERED"
@@ -121,9 +111,14 @@ msgid "Unavailable channel"
 msgstr "Unavailable channel"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ChooseRoute"
-msgid "Choose a route"
-msgstr "Choose a route"
+msgctxt "TeleportLogistics,ClearButton"
+msgid "Clear buffers"
+msgstr "Clear buffers"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ClearTip"
+msgid "Pause the route first. Everything its teleporters hold is destroyed."
+msgstr "Pause the route first. Everything its teleporters hold is destroyed."
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,Close"
@@ -236,6 +231,16 @@ msgid "Confirm"
 msgstr "Confirm"
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmClear"
+msgid "Clear this route's buffers?"
+msgstr "Clear this route's buffers?"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmClearText"
+msgid "This permanently destroys the items or fluid held in every teleporter on the route. Attached belts and pipes are untouched."
+msgstr "This permanently destroys the items or fluid held in every teleporter on the route. Attached belts and pipes are untouched."
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,ConfirmDelete"
 msgid "Delete unused route?"
 msgstr "Delete unused route?"
@@ -254,6 +259,16 @@ msgstr "Flush local fluid buffer?"
 msgctxt "TeleportLogistics,ConfirmFlushText"
 msgid "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled."
 msgstr "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmMove"
+msgid "Move route to {0}?"
+msgstr "Move route to {0}?"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmMoveText"
+msgid "All its teleporters move with it and keep what they hold. Afterwards, only a hub that manages that channel can change the route."
+msgstr "All its teleporters move with it and keep what they hold. Afterwards, only a hub that manages that channel can change the route."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,ConfirmReset"
@@ -801,6 +816,21 @@ msgid "Connect distant factories with mixed-item and fluid routes. Add powered h
 msgstr "Connect distant factories with mixed-item and fluid routes. Add powered hubs to organise and monitor your network."
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MoveButton"
+msgid "Move to channel"
+msgstr "Move to channel"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MoveNameUsed"
+msgid "That channel already has a route with this name. Rename one of them first."
+msgstr "That channel already has a route with this name. Rename one of them first."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MoveTip"
+msgid "Moves the route and all its teleporters. Nothing is emptied."
+msgstr "Moves the route and all its teleporters. Nothing is emptied."
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,MovesItems"
 msgid "Moves items to you"
 msgstr "Moves items to you"
@@ -884,6 +914,11 @@ msgstr "Copied route is unavailable or uses a different transport type."
 msgctxt "TeleportLogistics,PathPaused"
 msgid "{0} [PAUSED]"
 msgstr "{0} [PAUSED]"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PauseBeforeClear"
+msgid "Pause the route before clearing its buffers."
+msgstr "Pause the route before clearing its buffers."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,PauseButton"
@@ -975,6 +1010,11 @@ msgctxt "TeleportLogistics,ResetButton"
 msgid "Reset empty fluid route"
 msgstr "Reset empty fluid route"
 
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteCleared"
+msgid "Route buffers cleared. Attached belts and pipes are unchanged."
+msgstr "Route buffers cleared. Attached belts and pipes are unchanged."
+
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,RouteHasEndpoints"
 msgid "Move or dismantle attached endpoints before deleting a route."
@@ -989,6 +1029,11 @@ msgstr "Choose a route or enter a new name"
 msgctxt "TeleportLogistics,RouteLimit"
 msgid "Up to 256 routes are supported per channel. Remove unused routes at a hub."
 msgstr "Up to 256 routes are supported per channel. Remove unused routes at a hub."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteMoved"
+msgid "Route moved to the other channel. Its teleporters stay connected."
+msgstr "Route moved to the other channel. Its teleporters stay connected."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteNameHint"
@@ -1039,6 +1084,11 @@ msgstr "{0} in / {1} out · {2} · Paused"
 msgctxt "TeleportLogistics,RouteStateActive"
 msgid "Active"
 msgstr "Active"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteStateIdle"
+msgid "Idle"
+msgstr "Idle"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteStatePaused"
