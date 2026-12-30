@@ -51,6 +51,8 @@ struct FTeleportLogisticsRoute
     int32 Outputs = 0;
     UPROPERTY(BlueprintReadOnly)
     bool CanResetFluid = false;
+    UPROPERTY(BlueprintReadOnly)
+    bool CanClear = false;
 };
 
 USTRUCT()

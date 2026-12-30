@@ -717,6 +717,10 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildRouteDetail()
         return Data.HubPowered ? EVisibility::Visible : EVisibility::Collapsed;
     })[Edit]];
     auto Restricted = SNew(SHorizontalBox);
+    Restricted->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[Action(LOCTEXT("ClearButton", "Clear buffers"), [this] {
+        ConfirmAction(TEXT("clear")); return FReply::Handled();
+    }, [this] { return CanManage() && Selected()->CanClear; }, false,
+        LOCTEXT("ClearTip", "Pause the route first. Everything its teleporters hold is destroyed."))];
     Restricted->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[Action(LOCTEXT("ResetButton", "Reset empty fluid route"), [this] {
         ConfirmAction(TEXT("reset-fluid")); return FReply::Handled();
     }, [this] { return CanManage() && Selected()->CanResetFluid; })];
@@ -968,12 +972,15 @@ void UTeleportLogisticsWidget::UpdateConfirmation()
     auto Content = SNew(SVerticalBox);
     Content->AddSlot().AutoHeight().Padding(
         0, 0, 0, 14)[Text(ActionName == TEXT("flush")    ? LOCTEXT("ConfirmFlush", "Flush local fluid buffer?")
+                          : ActionName == TEXT("clear")  ? LOCTEXT("ConfirmClear", "Clear this route's buffers?")
                           : ActionName == TEXT("delete") ? LOCTEXT("ConfirmDelete", "Delete unused route?")
                                                          : LOCTEXT("ConfirmReset", "Reset fluid type?"),
                           23, TextPrimary, true)];
     Content->AddSlot().AutoHeight().Padding(0, 0, 0, 20)[Text(
         ActionName == TEXT("flush") ? LOCTEXT("ConfirmFlushText",
                 "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled.")
+        : ActionName == TEXT("clear")
+            ? LOCTEXT("ConfirmClearText", "This permanently destroys the items or fluid held in every teleporter on the route. Attached belts and pipes are untouched.")
         : ActionName == TEXT("delete")
             ? LOCTEXT("ConfirmDeleteText", "The selected route will be removed. No endpoints may still be attached.")
             : LOCTEXT("ConfirmResetText",
@@ -997,7 +1004,8 @@ void UTeleportLogisticsWidget::UpdateConfirmation()
                                             if (ActionName == TEXT("flush"))
                                                 return CanAct() && !Data.EndpointEnabled && Data.Buffered > 0;
                                             return CanManage() && ConfirmationRoute == SelectedRoute &&
-                                                   (ActionName == TEXT("delete")
+                                                   (ActionName == TEXT("clear") ? Selected()->CanClear
+                                                    : ActionName == TEXT("delete")
                                                         ? Selected()->Inputs + Selected()->Outputs == 0
                                                         : Selected()->CanResetFluid);
                                         },

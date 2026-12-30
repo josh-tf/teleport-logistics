@@ -8,7 +8,7 @@ The Default channel needs no management hub. A Teleporter Hub creates its own na
 
 ## Buffers and fluids
 
-Items and fluid stay in local endpoint buffers. Drain a buffer before changing its route. Pausing a route stops its transfers and stops its inputs taking anything in; outputs still empty onto their belts and pipes. Full receivers cause backpressure rather than discarding cargo.
+Items and fluid stay in local endpoint buffers. Drain a buffer before changing its route. Pausing a route stops its transfers and stops its inputs taking anything in; outputs still empty onto their belts and pipes. While it is paused, a hub can also clear every buffer on the route at once, which destroys what they hold. Full receivers cause backpressure rather than discarding cargo.
 
 A fluid route locks to one fluid type. Stop supply and drain it before resetting the empty route's fluid type. A disabled fluid endpoint can explicitly flush its local buffer after confirmation. This discards only that buffer, not the connected pipe network.
 

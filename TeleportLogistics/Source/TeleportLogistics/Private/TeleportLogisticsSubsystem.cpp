@@ -761,6 +761,26 @@ FText ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid Id,
         MapDirty = true;
         return TeleportLogisticsResult::RouteRenamed;
     }
+    if (Action == TEXT("clear"))
+    {
+        if (!R->Paused)
+            return LOCTEXT("PauseBeforeClear", "Pause the route before clearing its buffers.");
+        TArray<ATeleportLogisticsEndpoint *> Members;
+        for (const auto &P : Buildings)
+            if (auto *E = Cast<ATeleportLogisticsEndpoint>(P.Value.Get()); E && E->RouteId == Id)
+            {
+                // An output mid-push still counts on what it holds.
+                if (E->IoInFlight)
+                    return TeleportLogisticsResult::BufferBusy;
+                Members.Add(E);
+            }
+        for (auto *E : Members)
+        {
+            E->Cargo.Reset();
+            E->CargoCount = 0;
+        }
+        return TeleportLogisticsResult::RouteCleared;
+    }
     if (Action == TEXT("reset-fluid"))
     {
         if (R->Medium != ETeleportLogisticsMedium::Fluid)
@@ -829,6 +849,7 @@ FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::Snapshot(const ATeleport
                 else
                     ++R.Outputs;
                 R.CanResetFluid &= !E->Enabled && E->Cargo.IsEmpty() && !E->IoInFlight;
+                R.CanClear |= R.Paused && !E->Cargo.IsEmpty();
             }
     FTeleportLogisticsChannel Default;
     Default.Name = TEXT("Default");
