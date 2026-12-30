@@ -566,7 +566,9 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildMetrics()
         const auto *R = PreviewRoute();
         if (!R) return RouteField && !RouteField->GetText().ToString().TrimStartAndEnd().IsEmpty()
             ? LOCTEXT("NewRoute", "New route") : LOCTEXT("Unassigned", "Unassigned");
-        return R->Paused ? LOCTEXT("RouteStatePaused", "Paused") : LOCTEXT("RouteStateActive", "Active");
+        // Idle when the throughput beside it reads 0. Units are items, or litres shown as 0.1 m³.
+        const bool Idle = R->UnitsPerMinute < (R->Medium == ETeleportLogisticsMedium::Items ? .5 : 50);
+        return R->Paused ? LOCTEXT("RouteStatePaused", "Paused") : Idle ? LOCTEXT("RouteStateIdle", "Idle") : LOCTEXT("RouteStateActive", "Active");
     })];
     return Metrics;
 }
