@@ -592,10 +592,6 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildEndpoint()
     auto Right = SNew(SVerticalBox);
     Right->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Text(
         E && E->Input ? LOCTEXT("HeadSend", "SEND TO NETWORK") : LOCTEXT("HeadReceive", "RECEIVE FROM NETWORK"), 12, TextMuted, true)];
-    Right->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Live([this] {
-        return FText::Format(INVTEXT("{0} / {1}"), ChannelName(SelectedChannel),
-            RouteField && !RouteField->GetText().IsEmpty() ? RouteField->GetText() : LOCTEXT("ChooseRoute", "Choose a route"));
-    }, 15, FicsitOrange, true)];
     Right->AddSlot().AutoHeight()[BuildMetrics()];
     Right->AddSlot().AutoHeight().Padding(0, 4, 0, 12)[Text(LOCTEXT("MergeNote", "Inputs merge; outputs share deliveries."), 12, TextMuted)];
     auto Buffer = SNew(SVerticalBox);
@@ -869,8 +865,8 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildPanel()
         [this, IsHub]() -> FText {
             if (!Data.ContextAvailable)
                 return LOCTEXT("CapsConnecting", "CONNECTING");
-            return IsHub ? (Data.HubPowered ? LOCTEXT("CapsPowered", "POWERED") : LOCTEXT("CapsUnpowered", "UNPOWERED"))
-                         : (Data.EndpointEnabled ? LOCTEXT("CapsEnabled", "ENABLED") : LOCTEXT("CapsDisabled", "DISABLED"));
+            // A teleporter's own setting shows beside its Enable / standby button.
+            return !IsHub ? FText::GetEmpty() : Data.HubPowered ? LOCTEXT("CapsPowered", "POWERED") : LOCTEXT("CapsUnpowered", "UNPOWERED");
         },
         14, FicsitOrange, true)];
     Layout->AddSlot().AutoHeight()[Surface(Identity, PanelRaised, FMargin(16, 10))];
