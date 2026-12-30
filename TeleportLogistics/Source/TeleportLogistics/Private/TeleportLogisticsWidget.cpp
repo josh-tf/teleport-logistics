@@ -22,6 +22,7 @@
 #include "Widgets/SNullWidget.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SComboButton.h"
@@ -714,8 +715,8 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildRouteDetail()
     Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[SNew(SBox).Visibility_Lambda([this] {
         return Data.HubPowered ? EVisibility::Visible : EVisibility::Collapsed;
     })[Edit]];
-    auto Restricted = SNew(SHorizontalBox);
-    Restricted->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[SNew(SComboButton)
+    auto Restricted = SNew(SWrapBox).PreferredSize(960).InnerSlotPadding(FVector2D(8, 6)); // wraps in long languages; the window is 1080 wide
+    Restricted->AddSlot()[SNew(SComboButton)
         .ButtonStyle(&ButtonStyle())
         .ContentPadding(FMargin(10, 5))
         // A designer's hub keeps its routes on itself, so they have nowhere to move to.
@@ -730,14 +731,14 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildRouteDetail()
             });
         })
         .ButtonContent()[Line(LOCTEXT("MoveButton", "Move to channel"), 14, TextPrimary)]];
-    Restricted->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[Action(LOCTEXT("ClearButton", "Clear buffers"), [this] {
+    Restricted->AddSlot()[Action(LOCTEXT("ClearButton", "Clear buffers"), [this] {
         ConfirmAction(TEXT("clear")); return FReply::Handled();
     }, [this] { return CanManage() && Selected()->CanClear; }, false,
         LOCTEXT("ClearTip", "Pause the route first. Everything its teleporters hold is destroyed."))];
-    Restricted->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[Action(LOCTEXT("ResetButton", "Reset empty fluid route"), [this] {
+    Restricted->AddSlot()[Action(LOCTEXT("ResetButton", "Reset empty fluid route"), [this] {
         ConfirmAction(TEXT("reset-fluid")); return FReply::Handled();
     }, [this] { return CanManage() && Selected()->CanResetFluid; })];
-    Restricted->AddSlot().AutoWidth()[Action(LOCTEXT("DeleteButton", "Delete unused route"), [this] {
+    Restricted->AddSlot()[Action(LOCTEXT("DeleteButton", "Delete unused route"), [this] {
         ConfirmAction(TEXT("delete")); return FReply::Handled();
     }, [this] { return CanManage() && Selected()->Inputs + Selected()->Outputs == 0; })];
     Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[SNew(SBox).Visibility_Lambda([this] {
