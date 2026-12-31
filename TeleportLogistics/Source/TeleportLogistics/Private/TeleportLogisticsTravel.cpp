@@ -1,5 +1,6 @@
 #include "TeleportLogisticsTravel.h"
 #include "TeleportLogisticsAsset.h"
+#include "TeleportLogisticsBuilding.h"
 #include "TeleportLogisticsNameplate.h"
 #include "TeleportLogisticsSubsystem.h"
 #include "TeleportLogisticsSettings.h"
@@ -183,8 +184,7 @@ void ATeleportLogisticsTravelHub::Factory_Tick(float)
 }
 bool ATeleportLogisticsTravelHub::Powered() const
 {
-    return GetPowerInfo() && GetPowerInfo()->IsConnected() && GetPowerInfo()->HasPower() &&
-           !GetPowerInfo()->IsFuseTriggered();
+    return TeleportLogisticsPowered(this);
 }
 bool ATeleportLogisticsTravelHub::Available() const
 {

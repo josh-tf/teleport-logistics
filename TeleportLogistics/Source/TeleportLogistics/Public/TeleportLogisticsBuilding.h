@@ -11,6 +11,9 @@
 #include <atomic>
 #include "TeleportLogisticsBuilding.generated.h"
 
+/** Has power: from a power line, or from the game's No Power setting without one. */
+bool TeleportLogisticsPowered(const AFGBuildableFactory *Building);
+
 UCLASS()
 class TELEPORTLOGISTICS_API UTeleportLogisticsActorRepresentation : public UFGActorRepresentation
 {
