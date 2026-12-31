@@ -1,12 +1,12 @@
 """Exercise archive rejection before a release is handed to players."""
 import importlib.util
 import io
-import stat
 import json
+import stat
 import tempfile
-from unittest.mock import patch
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile, ZipInfo
 
 spec = importlib.util.spec_from_file_location('release', Path(__file__).resolve().parents[1] / 'scripts/package-release.py')

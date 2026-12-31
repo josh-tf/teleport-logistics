@@ -4,8 +4,8 @@ Top row: item input/output, fluid input/output. Bottom row: hub, power. Tiles 6 
 7 are unreferenced by every model's UVs and are left empty.
 Keep the existing texture asset name to preserve saved/material references.
 """
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 

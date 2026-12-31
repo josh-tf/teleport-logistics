@@ -5,11 +5,15 @@ The internal module is `TeleportLogistics`. Native types and content packages we
 ## Fast checks
 
 ```sh
+scripts/lint.sh
 bash scripts/test.sh
 npm ci --prefix tools/model-viewer
 npm run --prefix tools/model-viewer build
 node tools/model-viewer/check.mjs
+npm run --prefix tools/model-viewer knip
 ```
+
+`scripts/lint.sh` runs the linters and checks the translations (needs uv, Node and shellcheck).
 
 `scripts/test.sh` runs the production scheduler with address/undefined-behaviour sanitizers, randomized conservation scenarios, source/content checks, connector/LOD validation and archive regression tests. Leak detection is off by default; `ASAN_OPTIONS=detect_leaks=1 bash scripts/test.sh` enables it. Native SDK tests and in-game tests are separate.
 

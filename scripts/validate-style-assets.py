@@ -1,7 +1,8 @@
 """Check authored LOD integrity, detail removal and hollow-port collision."""
-from pathlib import Path
 import json
 import math
+from pathlib import Path
+
 ROOT=Path(__file__).resolve().parents[1]
 for name in ('ItemInput','ItemOutput','FluidInput','FluidOutput','Hub','TravelHub'):
     base=ROOT/'assets/models'/f'SM_Teleporter{name}.obj'

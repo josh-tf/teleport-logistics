@@ -10,7 +10,6 @@ import stat
 from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 

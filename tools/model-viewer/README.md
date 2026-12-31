@@ -23,7 +23,7 @@ power state require checking in Satisfactory. Models use Blender Z-up centimetre
 converted to metres. Runtime Unreal Y coordinates are mirrored for port markers.
 
 `check.mjs` verifies all six models, surface modes, camera controls, offline
-loading, keyboard operation, and small-screen layout using local Chromium.
+loading, keyboard operation, accessibility (axe), and small-screen layout using local Chromium.
 
 Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an existing Chromium installation.
 

@@ -8,9 +8,9 @@ which this subset of the path grammar covers exactly.
 Callers draw at a multiple of the final size and downsample; Pillow does not
 antialias strokes.
 """
-from pathlib import Path
 import math
 import re
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 

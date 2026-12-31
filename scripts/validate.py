@@ -1,12 +1,11 @@
 """Fast source, model, and retained-package checks before Unreal packaging."""
 
-from pathlib import Path
 import json
 import math
 import re
+from pathlib import Path
 
 from PIL import Image
-
 
 root = Path(__file__).resolve().parents[1]
 plugin = root / "TeleportLogistics"
