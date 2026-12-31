@@ -1,5 +1,7 @@
 # Throughput and power
 
+![Fluid (In) and Fluid (Out) on pipes](images/fluids.png)
+
 ## The numbers
 
 | | Rate | Local buffer | Power |

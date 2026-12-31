@@ -257,6 +257,7 @@ UCLASS()
 class TELEPORTLOGISTICS_API UTeleportLogisticsTravelWidget : public UFGInteractWidget
 {
     friend class FTeleportLogisticsTravelTest;
+    friend class FTeleportLogisticsWikiCaptureTest;
     GENERATED_BODY()
   public:
     UTeleportLogisticsTravelWidget(const FObjectInitializer &Init);

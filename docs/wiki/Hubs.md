@@ -2,18 +2,30 @@
 
 A **Teleporter Hub** is optional. Logistics work perfectly well on the Default channel with no hub anywhere on the map. A hub earns its 5 MW once your network outgrows what you can remember.
 
-<!-- IMG: WIKI_HUB_WINDOW, hub window: channel list, route detail, endpoint directory -->
+![The Teleporter Hub](images/hub.png)
 
 ## What it adds
 
 - **A named channel.** Routes grouped under a name of your choosing, separate from Default.
-- **A name for Personnel Teleporters.** They can be listed under a hub; see [Personnel Teleporters](Personnel-Teleporters).
-- **An endpoint directory.** Pick a route and the directory lists that route's endpoints with coordinates in metres, 64 per page, so you can find the building you mean. The box above it filters the page you are on.
-- **Route detail.** Which endpoints are attached, what is buffered, and current throughput.
-- **Rename in place.** Rename a route and every endpoint on it follows.
-- **Pause and resume.** Stop traffic on a route without visiting each building.
-- **Delete unused routes.** Remove a route once no endpoint is attached to it. A hub is the only building that can do this, and it works on Default routes as well as its own channel.
-- **Reset an empty fluid route.** Clear the fluid type a route has adopted, once every endpoint on it is disabled and empty.
+- **A network icon.** Give the hub an icon and its Personnel Teleporters show it on their arch, beside the hub's name.
+- **A home for Personnel Teleporters.** They can be listed under a hub; see [Personnel Teleporters](Personnel-Teleporters).
+
+## The window
+
+One list holds the channel's routes, then the Personnel Teleporters assigned to the hub, with their icon, position and whether they are ready. One search covers both.
+
+![The hub window: routes first, then the hub's Personnel Teleporters](images/ui-hub-list.png)
+
+Click a route to open it. Under it are its endpoints, with their coordinates in metres and what each has buffered, 32 to a page, and its controls:
+
+- **Rename.** Every endpoint on the route follows.
+- **Pause** and **Resume.** Stop traffic on a route without visiting each building.
+- **Reset empty fluid route.** Clear the fluid a route has adopted, once every endpoint on it is disabled and empty.
+- **Delete unused route.** Remove a route no endpoint is attached to. Only a hub can do this.
+
+![A route opened in the hub window, with its endpoints and controls](images/ui-hub.png)
+
+A hub manages its own channel and Default. Other hubs' channels are shown, but only to look at.
 
 ## Power
 
@@ -21,7 +33,7 @@ The hub draws **5 MW** and stores no cargo.
 
 Cutting its power disables **management, not logistics**. Routes keep moving cargo while the hub is dark; you simply lose the window until power returns. This is deliberate: a brownout should not strand your factory's supply lines.
 
-<!-- IMG: WIKI_HUB_UNPOWERED, hub with no power, logistics still running -->
+![The window of a hub without power](images/ui-hub-unpowered.png)
 
 ## Channels
 
@@ -30,6 +42,10 @@ Each hub provides one named channel. Endpoints choose a channel when you set the
 A hub cannot be dismantled while endpoints use routes on its channel. Move those endpoints to another route or dismantle them first.
 
 Use channels to separate concerns rather than to subdivide arbitrarily: a channel per factory complex, or one for bulk feedstock and one for finished parts, keeps the pickers short.
+
+## Hubs in blueprints
+
+Name a hub and set up its routes in the Blueprint Designer, and every copy you place gets a channel of its own with those routes, and the blueprint's endpoints already on them. The channel takes the hub's name, with a number added if that name is taken.
 
 ## When you do not need one
 

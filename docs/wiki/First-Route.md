@@ -8,17 +8,17 @@ Unlock **Teleport Logistics** at Tier 5 in the HUB terminal.
 
 100 Circuit Boards · 100 Reinforced Iron Plates · 200 Cable
 
-That unlocks the four item and fluid endpoints and the management hub, all in the **Teleporter** build category under the subheading **Teleporter Network**.
+That unlocks the four item and fluid endpoints and the management hub, all in the **Teleporter** build category under the subheading **Teleporter Network**. To have them in the **Logistics** tab instead, turn on **Show in the Logistics build menu tab** in the [mod settings](Multiplayer-and-Dedicated-Servers#mod-settings-are-per-player).
 
-<!-- IMG: WIKI_FIRST_UNLOCK, Tier 5 milestone tile in the HUB terminal, 3D rewards visible -->
+![The Teleport Logistics milestone icon](images/milestone-logistics.png)
 
 ## 2. Build the pair
 
 Place an **Item (In)** where your cargo comes from and an **Item (Out)** where you want it. They can be any distance apart, on opposite sides of the map if you like. Neither needs power.
 
-The build-menu tiles read `Item (In)` and `Item (Out)`; the same short names appear when you look at a placed building. Each one carries a glyph on both side panels so you can tell input from output without opening anything.
+The build-menu tiles read `Item (In)` and `Item (Out)`; the same short names appear when you look at a placed building. You can tell them apart from a distance: the **In glows blue and has a dish**, the **Out glows amber and has a mast**. Arrows point the way the cargo goes.
 
-<!-- IMG: WIKI_FIRST_PLACED, an Item (In) and an Item (Out) placed, unconnected -->
+![Item (In) with blue lights and a dish, and Item (Out) with amber lights and a mast, each on a belt](images/items.png)
 
 ## 3. Name the route
 
@@ -26,17 +26,17 @@ Press **E** on the input. Leave the channel as **Default**, type a route name, a
 
 The name is the whole mechanism. Two endpoints on the same channel and route are connected; that is all there is to it. `iron-plates` or `sink-feed` works well. Route names are per channel, so you can reuse a name on a different channel later.
 
-<!-- IMG: WIKI_FIRST_ROUTE_ENTRY, endpoint window with the route name being entered -->
+![The endpoint window with a new route name typed in](images/ui-new-route.png)
 
 ## 4. Connect belts
 
 Feed the input with a belt and run a belt from the output into your factory. Cargo starts moving as soon as both ends share a route and the input has something to take.
 
-<!-- IMG: WIKI_FIRST_WORKING, belts running into the input and out of the output, cargo flowing -->
-
 ## 5. Watch it work
 
 Both windows show a local buffer. The input fills as it accepts cargo and drains as it sends; the output does the reverse. A buffer sitting full at the output means your receiving belt cannot keep up, not that the route is broken.
+
+![The window of an Item (Out) at work, with its route and what is in its buffer](images/ui-item-out.png)
 
 ## Fluids
 

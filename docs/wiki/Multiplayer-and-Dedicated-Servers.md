@@ -27,12 +27,14 @@ Map markers are created by the host, so every player sees the same endpoints on 
 
 ## Mod settings are per player
 
-The settings under **Mods** in the pause menu are **client-side only**. They cover interface preferences and nothing else:
+The settings under **Mods > Teleport Logistics** in the pause menu are **client-side only**. They cover interface preferences and nothing else:
 
 - **Window refresh interval**: how often an open window re-reads the network, from 0.5 to 2 seconds (default 1). Your own changes show without waiting for it.
-- **Show route when looking at a building**: the channel and route line in the look-at panel.
-- **Confirm before flushing fluid**: the confirmation step on a fluid flush.
-- **Log endpoint throughput**: writes each endpoint's rate to the log once a second. Endpoints run on the host, so only the host's setting has any effect.
+- **Show route when looking at a building**: the channel and route line in the look-at panel. On by default.
+- **Confirm before flushing fluid**: the confirmation step on a fluid flush. On by default.
+- **Log endpoint throughput**: writes each endpoint's rate to the log once a second. Endpoints run on the host, so only the host's setting has any effect. Off by default.
+- **Close windows with E**: E closes the mod's windows, as Esc does. It still types in text fields. On by default.
+- **Show in the Logistics build menu tab**: puts the buildings at the end of the game's Logistics tab instead of their own Teleporter tab. Off by default.
 
 Deliberately absent: anything that affects transport, buffer sizes, power draw, the route ceiling or travel timing. Those are compile-time constants precisely because SML writes settings per client. Exposing a gameplay number would let one player's client disagree with the host about how the world works.
 

@@ -7,12 +7,15 @@ Check, in this order:
 1. **Do both ends share a channel and a route?** Same channel, identical route name. This is almost always the answer.
 2. **Are both endpoints enabled?** A disabled endpoint neither accepts nor sends.
 3. **Is there anything to send?** The input needs a supplying belt or pipe with cargo on it.
-4. **Can the output deliver?** If its buffer is full, the receiving belt cannot keep up. That is a factory problem, not a route problem.
-5. **Fluid route type.** A fluid route carries one fluid at a time; sending a second type does nothing until the route is emptied.
+4. **Is the route paused?** A paused route shows **[PAUSED]** on the map; a powered hub can resume it.
+5. **Can the output deliver?** If its buffer is full, the receiving belt cannot keep up. That is a factory problem, not a route problem.
+6. **Fluid route type.** A fluid route carries one fluid at a time; sending a second type does nothing until the route is emptied.
 
-## Why do Item (In) and Item (Out) look the same in the build menu?
+## How do I tell In and Out apart?
 
-They are colour-coded and carry different glyphs: blue for input, amber for output. The build menu clamps a tile label to two lines, which is also why the names are short.
+They are the same machine with different ends. The In has blue lights and a dish, the Out amber lights and a mast.
+
+![Item (In) and Item (Out)](images/items.png)
 
 ## Can I filter what an output receives?
 
@@ -34,6 +37,10 @@ No. Flush discards **only** the endpoint's local buffer. Your pipe network is un
 
 Take them first. Item endpoints let you move buffered items into your own inventory, so nothing is destroyed. An endpoint with anything in its buffer cannot change route, so take or flush the buffer before reassigning it.
 
+## What happens to a buffer when I dismantle the endpoint?
+
+Items come back to you with the building's cost. Fluid is lost, as with the game's own fluid buffers.
+
 ## Do the endpoints need power?
 
 No. Item and fluid endpoints have no electrical connection, so a brownout cannot strand your supply lines. Only the hub (5 MW) and the Personnel Teleporters (50 MW each end) draw power.
@@ -45,6 +52,14 @@ No. The Default channel works with no hub anywhere. Build one when your network 
 ## My hub lost power. Did my factory stop?
 
 No. Losing hub power disables the management interface, not logistics. Routes keep carrying cargo.
+
+## How do I hide the name on a Personnel Teleporter's arch?
+
+Turn **Show on arch** off in its window. A teleporter you have not named shows nothing there.
+
+## Where did the Teleporter tab go?
+
+**Show in the Logistics build menu tab** is on, so the buildings are at the end of the Logistics tab. Turn it off under **Mods > Teleport Logistics** in the pause menu.
 
 ## Can Personnel Teleporters move items or vehicles?
 

@@ -25,6 +25,7 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
 #if WITH_DEV_AUTOMATION_TESTS
     friend class FTeleportLogisticsInteractionCloseTest;
     friend class FTeleportLogisticsUIDesignTest;
+    friend class FTeleportLogisticsWikiCaptureTest;
 #endif
   public:
     UTeleportLogisticsWidget(const FObjectInitializer &ObjectInitializer);

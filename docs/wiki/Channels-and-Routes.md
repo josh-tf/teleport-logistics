@@ -8,7 +8,7 @@ Endpoints on the same channel and the same route are connected. Nothing else wir
 
 Every endpoint starts on **Default**, which needs no hub and no power. If you never build a hub, you never need to think about channels at all: give a pair the same route name and they are connected.
 
-<!-- IMG: WIKI_ROUTES_PICKER, channel and route picker with search and the create option -->
+![The route list, narrowed by a search](images/ui-search.png)
 
 ## Naming routes
 
@@ -20,7 +20,7 @@ Each channel supports up to **256 routes**.
 
 ## Reassigning an endpoint
 
-Changing an endpoint's route is a two-step job, deliberately:
+Changing an endpoint's route takes three steps, deliberately:
 
 1. **Disable** the endpoint. It stops accepting and sending.
 2. **Empty the local buffer.** Item endpoints let you take the buffered items into your inventory. Fluid endpoints have a flush that discards the buffer, which asks for confirmation.
@@ -28,7 +28,9 @@ Changing an endpoint's route is a two-step job, deliberately:
 
 The buffer step matters. Cargo sitting in a buffer belongs to the route it arrived on, so an endpoint with anything in its buffer cannot change route until you take or flush it.
 
-<!-- IMG: WIKI_ROUTES_REASSIGN, endpoint disabled, buffer actions available -->
+![A disabled endpoint, ready to be emptied and moved to another route](images/ui-reassign.png)
+
+![The question asked before a fluid buffer is flushed](images/ui-flush.png)
 
 ## Fluid routes and fluid type
 
@@ -40,11 +42,15 @@ Without a hub, assign the endpoints to a new route name instead. A route created
 
 A connected pipe still holding the old fluid re-pins the route the moment an endpoint is re-enabled, so drain or repurpose the pipes first.
 
-Route names persist once created, including after the last endpoint on them moves away or is dismantled while the world is being torn down. Dismantling the last endpoint of a route reclaims it. The limit of 256 routes per channel counts stored routes, not only those currently carrying cargo, and a powered hub can delete any route that has no endpoints attached.
+A route stays in the list after its last endpoint moves to another route. Dismantling a route's last endpoint removes it. The limit of 256 routes per channel counts stored routes, not only those currently carrying cargo, and a powered hub can delete any route that has no endpoints attached.
 
 ## Renaming and pausing
 
 With a [hub](Hubs) you can rename a route in place, so every endpoint on it follows, and pause a route to stop traffic without visiting each building. Without a hub, renaming means reassigning each endpoint individually.
+
+## Copying a route
+
+Copy and paste an endpoint's settings as with any other building, and the route goes with them. Endpoints in a blueprint keep their route too.
 
 ## What a route does not do
 

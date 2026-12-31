@@ -1,8 +1,17 @@
 # Teleport Logistics
 
+![Teleport Logistics](images/banner.png)
+
 Connect distant factories with named routes, and travel between your own outposts late game.
 
 Build an input and an output, give them the same route name, connect your belts or pipes, and cargo crosses the map with no train line, truck path or drone port in between.
+
+![The six buildings: item and fluid teleporters, the Teleporter Hub and the Personnel Teleporter](images/lineup.png)
+
+## Get the mod
+
+- [GitHub releases](https://github.com/josh-tf/teleport-logistics/releases): every version, for the game and for servers.
+- [ficsit.app](https://ficsit.app/mod/TeleportLogistics): through Satisfactory Mod Manager.
 
 ## Start here
 
@@ -27,3 +36,10 @@ Version history is in the [changelog](https://github.com/josh-tf/teleport-logist
 ## Requirements
 
 Satisfactory CL520140 (1.2.6) with SML 3.12.1. Windows Steam and Epic clients, plus Windows and Linux dedicated servers. Controller input is not currently certified. Install the same mod version on the host and every client.
+
+The mod follows your game's language: English, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese. The translations are AI-made; [fixes are welcome](https://github.com/josh-tf/teleport-logistics#help-translate).
+
+## Works well with
+
+- **[Hyperbelt](https://github.com/josh-tf/hyperbelt)** and **[Hyperpipes](https://github.com/josh-tf/hyperpipes)**: faster belts and pipes, which one endpoint can keep up with. See [Throughput and power](Throughput-and-Power).
+- **[Hypermonitors](https://github.com/josh-tf/hypermonitors)**: monitors that read a teleporter's name, route, flow and buffer.
