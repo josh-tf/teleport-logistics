@@ -11,6 +11,7 @@
 #include "TeleportLogisticsWidget.h"
 #include "FGCharacterPlayer.h"
 #include "FGFactoryConnectionComponent.h"
+#include "FGGameState.h"
 #include "FGPipeConnectionFactory.h"
 #include "FGPowerConnectionComponent.h"
 #include "FGPowerInfoComponent.h"
@@ -610,7 +611,7 @@ void ATeleportLogisticsEndpoint::Factory_Tick(float Dt)
     int32 Space;
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        if (!Enabled || !RouteId.IsValid() || IsAboutToBeDismantled())
+        if (!Enabled || (Input && RoutePaused) || !RouteId.IsValid() || IsAboutToBeDismantled())
             return;
         Space = Capacity() - Buffered();
         // A full input has nothing to take.
@@ -726,7 +727,7 @@ void ATeleportLogisticsEndpoint::Factory_CollectInput_Implementation()
     int32 Space;
     {
         FScopeLock Lock(&ATeleportLogisticsSubsystem::Mutex);
-        if (!Enabled || !RouteId.IsValid() || IsAboutToBeDismantled())
+        if (!Enabled || (Input && RoutePaused) || !RouteId.IsValid() || IsAboutToBeDismantled())
             return;
         Space = Capacity() - Buffered();
     }
@@ -902,10 +903,19 @@ void ATeleportLogisticsHub::Factory_Tick(float)
         HasAuthority() && Info && !FMath::IsNearlyEqual(Info->GetTargetConsumption(), 5.f))
         Info->SetTargetConsumption(5);
 }
+bool TeleportLogisticsPowered(const AFGBuildableFactory *Building)
+{
+    const auto *Info = Building->GetPowerInfo();
+    if (!Info || Info->IsFuseTriggered())
+        return false;
+    // The game's No Power setting runs everything, power line or not.
+    const UWorld *World = Building->GetWorld();
+    const auto *State = World ? World->GetGameState<AFGGameState>() : nullptr;
+    return (State && State->GetCheatNoPower()) || (Info->IsConnected() && Info->HasPower());
+}
 bool ATeleportLogisticsHub::ControlPowered() const
 {
-    return GetPowerInfo() && GetPowerInfo()->IsConnected() && GetPowerInfo()->HasPower() &&
-           !GetPowerInfo()->IsFuseTriggered();
+    return TeleportLogisticsPowered(this);
 }
 void ATeleportLogisticsHub::RefreshPowerVisual()
 {

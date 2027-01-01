@@ -4,11 +4,11 @@
 
 Input means cargo enters the teleportation network; Output means cargo leaves it onto a belt or pipe. Give both ends the same route name and channel. Routes with the same name in different channels remain separate. Several inputs can feed one route, and several outputs can draw from it.
 
-The Default channel needs no management hub. A Teleporter Hub creates its own named channel. Power it to rename routes, pause/resume distribution, inspect endpoints and delete unused routes. Its controls manage its own channel and Default; other channels are view-only. Hubs with assigned endpoints cannot be dismantled.
+The Default channel needs no management hub. A Teleporter Hub creates its own named channel. Power it to rename routes, move them to another channel, pause/resume distribution, inspect endpoints and delete unused routes. Its controls manage its own channel and Default; other channels are view-only. Hubs with assigned endpoints cannot be dismantled.
 
 ## Buffers and fluids
 
-Items and fluid stay in local endpoint buffers. Drain a buffer before changing its route. A paused route stops network transfers; already buffered output cargo can still drain locally. Full receivers cause backpressure rather than discarding cargo.
+Items and fluid stay in local endpoint buffers. Drain a buffer before changing its route. Pausing a route stops its transfers and stops its inputs taking anything in; outputs still empty onto their belts and pipes. While it is paused, a hub can also clear every buffer on the route at once, which destroys what they hold. Full receivers cause backpressure rather than discarding cargo.
 
 A fluid route locks to one fluid type. Stop supply and drain it before resetting the empty route's fluid type. A disabled fluid endpoint can explicitly flush its local buffer after confirmation. This discards only that buffer, not the connected pipe network.
 

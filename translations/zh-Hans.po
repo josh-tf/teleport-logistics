@@ -85,16 +85,6 @@ msgctxt "TeleportLogistics,CapsConnecting"
 msgid "CONNECTING"
 msgstr "正在连接"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsDisabled"
-msgid "DISABLED"
-msgstr "已停用"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsEnabled"
-msgid "ENABLED"
-msgstr "已启用"
-
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,CapsPowered"
 msgid "POWERED"
@@ -121,9 +111,14 @@ msgid "Unavailable channel"
 msgstr "频道不可用"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ChooseRoute"
-msgid "Choose a route"
-msgstr "选择路线"
+msgctxt "TeleportLogistics,ClearButton"
+msgid "Clear buffers"
+msgstr "清空缓冲"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ClearTip"
+msgid "Pause the route first. Everything its teleporters hold is destroyed."
+msgstr "请先暂停路线。其传送器中的所有内容都会被销毁。"
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,Close"
@@ -236,6 +231,16 @@ msgid "Confirm"
 msgstr "确认"
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmClear"
+msgid "Clear this route's buffers?"
+msgstr "清空此路线的缓冲？"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmClearText"
+msgid "This permanently destroys the items or fluid held in every teleporter on the route. Attached belts and pipes are untouched."
+msgstr "此操作将永久销毁该路线所有传送器中的物品或液体。相连的传送带和管道不受影响。"
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,ConfirmDelete"
 msgid "Delete unused route?"
 msgstr "删除未使用的路线？"
@@ -254,6 +259,16 @@ msgstr "清空端点液体缓冲？"
 msgctxt "TeleportLogistics,ConfirmFlushText"
 msgid "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled."
 msgstr "此操作将永久丢弃此端点中的液体。相连的管道不受影响。端点必须保持停用状态。"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmMove"
+msgid "Move route to {0}?"
+msgstr "将路线移动到{0}？"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmMoveText"
+msgid "All its teleporters move with it and keep what they hold. Afterwards, only a hub that manages that channel can change the route."
+msgstr "所有传送器会随路线一起移动，并保留其中的内容。此后，只有管理该频道的中枢才能更改此路线。"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,ConfirmReset"
@@ -801,6 +816,21 @@ msgid "Connect distant factories with mixed-item and fluid routes. Add powered h
 msgstr "通过混合物品路线和液体路线连接相距遥远的工厂。添加通电的中枢以管理和监控你的网络。"
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MoveButton"
+msgid "Move to channel"
+msgstr "移动到频道"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MoveNameUsed"
+msgid "That channel already has a route with this name. Rename one of them first."
+msgstr "该频道已有同名路线。请先重命名其中一条。"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MoveTip"
+msgid "Moves the route and all its teleporters. Nothing is emptied."
+msgstr "移动路线及其所有传送器。不会清空任何内容。"
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,MovesItems"
 msgid "Moves items to you"
 msgstr "将物品移至物品栏"
@@ -884,6 +914,11 @@ msgstr "复制的路线不可用，或运输类型不同。"
 msgctxt "TeleportLogistics,PathPaused"
 msgid "{0} [PAUSED]"
 msgstr "{0} [已暂停]"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PauseBeforeClear"
+msgid "Pause the route before clearing its buffers."
+msgstr "清空缓冲前请先暂停路线。"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,PauseButton"
@@ -975,6 +1010,11 @@ msgctxt "TeleportLogistics,ResetButton"
 msgid "Reset empty fluid route"
 msgstr "重置空的液体路线"
 
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteCleared"
+msgid "Route buffers cleared. Attached belts and pipes are unchanged."
+msgstr "路线缓冲已清空。相连的传送带和管道没有变化。"
+
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,RouteHasEndpoints"
 msgid "Move or dismantle attached endpoints before deleting a route."
@@ -989,6 +1029,11 @@ msgstr "选择路线或输入新名称"
 msgctxt "TeleportLogistics,RouteLimit"
 msgid "Up to 256 routes are supported per channel. Remove unused routes at a hub."
 msgstr "每个频道最多支持256条路线。请在中枢移除未使用的路线。"
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteMoved"
+msgid "Route moved to the other channel. Its teleporters stay connected."
+msgstr "路线已移动到另一个频道。其传送器保持连接。"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteNameHint"
@@ -1039,6 +1084,11 @@ msgstr "{0}入 / {1}出 · {2} · 已暂停"
 msgctxt "TeleportLogistics,RouteStateActive"
 msgid "Active"
 msgstr "运行中"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteStateIdle"
+msgid "Idle"
+msgstr "空闲"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteStatePaused"

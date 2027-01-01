@@ -85,16 +85,6 @@ msgctxt "TeleportLogistics,CapsConnecting"
 msgid "CONNECTING"
 msgstr "ПІД’ЄДНАННЯ"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsDisabled"
-msgid "DISABLED"
-msgstr "ВИМКНЕНО"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsEnabled"
-msgid "ENABLED"
-msgstr "УВІМКНЕНО"
-
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,CapsPowered"
 msgid "POWERED"
@@ -121,9 +111,14 @@ msgid "Unavailable channel"
 msgstr "Канал недоступний"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ChooseRoute"
-msgid "Choose a route"
-msgstr "Виберіть маршрут"
+msgctxt "TeleportLogistics,ClearButton"
+msgid "Clear buffers"
+msgstr "Очистити буфери"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ClearTip"
+msgid "Pause the route first. Everything its teleporters hold is destroyed."
+msgstr "Спершу призупиніть маршрут. Увесь вміст його телепортів буде знищено."
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,Close"
@@ -236,6 +231,16 @@ msgid "Confirm"
 msgstr "Підтвердити"
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmClear"
+msgid "Clear this route's buffers?"
+msgstr "Очистити буфери цього маршруту?"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmClearText"
+msgid "This permanently destroys the items or fluid held in every teleporter on the route. Attached belts and pipes are untouched."
+msgstr "Предмети або рідину в усіх телепортах маршруту буде безповоротно знищено. Під’єднаних конвеєрів і труб це не стосується."
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,ConfirmDelete"
 msgid "Delete unused route?"
 msgstr "Видалити невикористаний маршрут?"
@@ -254,6 +259,16 @@ msgstr "Злити локальний буфер рідини?"
 msgctxt "TeleportLogistics,ConfirmFlushText"
 msgid "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled."
 msgstr "Рідину в цьому терміналі буде безповоротно видалено. Під’єднаних труб це не стосується. Термінал має лишатися вимкненим."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmMove"
+msgid "Move route to {0}?"
+msgstr "Перенести маршрут до {0}?"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmMoveText"
+msgid "All its teleporters move with it and keep what they hold. Afterwards, only a hub that manages that channel can change the route."
+msgstr "Усі його телепорти перейдуть разом із ним і збережуть вміст. Після цього змінювати маршрут зможе лише вузол, що керує тим каналом."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,ConfirmReset"
@@ -801,6 +816,21 @@ msgid "Connect distant factories with mixed-item and fluid routes. Add powered h
 msgstr "З’єднайте віддалені заводи маршрутами для будь-яких предметів і рідин. Додайте вузли з живленням, щоб упорядкувати мережу й стежити за нею."
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MoveButton"
+msgid "Move to channel"
+msgstr "Перенести в канал"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MoveNameUsed"
+msgid "That channel already has a route with this name. Rename one of them first."
+msgstr "У тому каналі вже є маршрут із такою назвою. Спершу перейменуйте один із них."
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MoveTip"
+msgid "Moves the route and all its teleporters. Nothing is emptied."
+msgstr "Переносить маршрут з усіма телепортами. Нічого не спорожнюється."
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,MovesItems"
 msgid "Moves items to you"
 msgstr "Переносить предмети до вас"
@@ -884,6 +914,11 @@ msgstr "Скопійований маршрут недоступний або п
 msgctxt "TeleportLogistics,PathPaused"
 msgid "{0} [PAUSED]"
 msgstr "{0} [ПАУЗА]"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PauseBeforeClear"
+msgid "Pause the route before clearing its buffers."
+msgstr "Призупиніть маршрут, перш ніж очищати його буфери."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,PauseButton"
@@ -975,6 +1010,11 @@ msgctxt "TeleportLogistics,ResetButton"
 msgid "Reset empty fluid route"
 msgstr "Скинути порожній маршрут рідини"
 
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteCleared"
+msgid "Route buffers cleared. Attached belts and pipes are unchanged."
+msgstr "Буфери маршруту очищено. Під’єднані конвеєри та труби не змінилися."
+
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,RouteHasEndpoints"
 msgid "Move or dismantle attached endpoints before deleting a route."
@@ -989,6 +1029,11 @@ msgstr "Виберіть маршрут або введіть нову назв�
 msgctxt "TeleportLogistics,RouteLimit"
 msgid "Up to 256 routes are supported per channel. Remove unused routes at a hub."
 msgstr "Підтримується до 256 маршрутів на канал. Видаліть непотрібні у вузлі."
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteMoved"
+msgid "Route moved to the other channel. Its teleporters stay connected."
+msgstr "Маршрут перенесено в інший канал. Його телепорти лишаються під’єднаними."
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteNameHint"
@@ -1039,6 +1084,11 @@ msgstr "{0} вх. / {1} вих. · {2} · Пауза"
 msgctxt "TeleportLogistics,RouteStateActive"
 msgid "Active"
 msgstr "Активний"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteStateIdle"
+msgid "Idle"
+msgstr "Простоює"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteStatePaused"

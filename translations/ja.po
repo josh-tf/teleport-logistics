@@ -85,16 +85,6 @@ msgctxt "TeleportLogistics,CapsConnecting"
 msgid "CONNECTING"
 msgstr "接続中"
 
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsDisabled"
-msgid "DISABLED"
-msgstr "無効"
-
-#: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,CapsEnabled"
-msgid "ENABLED"
-msgstr "有効"
-
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,CapsPowered"
 msgid "POWERED"
@@ -121,9 +111,14 @@ msgid "Unavailable channel"
 msgstr "利用できないチャンネル"
 
 #: TeleportLogisticsWidget.cpp
-msgctxt "TeleportLogistics,ChooseRoute"
-msgid "Choose a route"
-msgstr "ルートを選択"
+msgctxt "TeleportLogistics,ClearButton"
+msgid "Clear buffers"
+msgstr "バッファを空にする"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ClearTip"
+msgid "Pause the route first. Everything its teleporters hold is destroyed."
+msgstr "先にルートを一時停止してください。テレポーターの中身はすべて破棄されます。"
 
 #: TeleportLogisticsTravelWidget.cpp
 msgctxt "TeleportLogistics,Close"
@@ -236,6 +231,16 @@ msgid "Confirm"
 msgstr "確定"
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmClear"
+msgid "Clear this route's buffers?"
+msgstr "このルートのバッファを空にしますか？"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmClearText"
+msgid "This permanently destroys the items or fluid held in every teleporter on the route. Attached belts and pipes are untouched."
+msgstr "ルート上のすべてのテレポーター内のアイテムや液体を完全に破棄します。接続されたベルトとパイプには影響しません。"
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,ConfirmDelete"
 msgid "Delete unused route?"
 msgstr "未使用のルートを削除しますか？"
@@ -254,6 +259,16 @@ msgstr "ローカルバッファの液体を破棄しますか？"
 msgctxt "TeleportLogistics,ConfirmFlushText"
 msgid "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled."
 msgstr "このエンドポイント内の液体を完全に破棄します。接続されたパイプには影響しません。エンドポイントは無効のままにしておく必要があります。"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmMove"
+msgid "Move route to {0}?"
+msgstr "ルートを{0}へ移動しますか？"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,ConfirmMoveText"
+msgid "All its teleporters move with it and keep what they hold. Afterwards, only a hub that manages that channel can change the route."
+msgstr "すべてのテレポーターが中身を保ったまま一緒に移動します。移動後は、そのチャンネルを管理するハブだけがルートを変更できます。"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,ConfirmReset"
@@ -801,6 +816,21 @@ msgid "Connect distant factories with mixed-item and fluid routes. Add powered h
 msgstr "離れた工場を、混載アイテムと液体のルートでつなぐ。ハブに電力を供給すれば、ネットワークの整理と監視ができる。"
 
 #: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MoveButton"
+msgid "Move to channel"
+msgstr "チャンネルへ移動"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,MoveNameUsed"
+msgid "That channel already has a route with this name. Rename one of them first."
+msgstr "そのチャンネルには同じ名前のルートがすでにあります。先にどちらかの名前を変更してください。"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MoveTip"
+msgid "Moves the route and all its teleporters. Nothing is emptied."
+msgstr "ルートをすべてのテレポーターごと移動します。中身は空になりません。"
+
+#: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,MovesItems"
 msgid "Moves items to you"
 msgstr "アイテムを手元に移します"
@@ -884,6 +914,11 @@ msgstr "コピーしたルートは利用できないか、輸送の種類が異
 msgctxt "TeleportLogistics,PathPaused"
 msgid "{0} [PAUSED]"
 msgstr "{0} [一時停止中]"
+
+#: TeleportLogisticsSubsystem.cpp
+msgctxt "TeleportLogistics,PauseBeforeClear"
+msgid "Pause the route before clearing its buffers."
+msgstr "バッファを空にする前にルートを一時停止してください。"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,PauseButton"
@@ -975,6 +1010,11 @@ msgctxt "TeleportLogistics,ResetButton"
 msgid "Reset empty fluid route"
 msgstr "空の液体ルートをリセット"
 
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteCleared"
+msgid "Route buffers cleared. Attached belts and pipes are unchanged."
+msgstr "ルートのバッファを空にしました。接続されたベルトとパイプは変わりません。"
+
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,RouteHasEndpoints"
 msgid "Move or dismantle attached endpoints before deleting a route."
@@ -989,6 +1029,11 @@ msgstr "ルートを選ぶか、新しい名前を入力"
 msgctxt "TeleportLogistics,RouteLimit"
 msgid "Up to 256 routes are supported per channel. Remove unused routes at a hub."
 msgstr "ルートはチャンネルごとに最大256件です。ハブで未使用のルートを削除してください。"
+
+#: TeleportLogisticsSubsystem.h
+msgctxt "TeleportLogistics,RouteMoved"
+msgid "Route moved to the other channel. Its teleporters stay connected."
+msgstr "ルートを別のチャンネルへ移動しました。テレポーターの接続はそのままです。"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteNameHint"
@@ -1039,6 +1084,11 @@ msgstr "入力 {0} / 出力 {1} · {2} · 一時停止中"
 msgctxt "TeleportLogistics,RouteStateActive"
 msgid "Active"
 msgstr "稼働中"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,RouteStateIdle"
+msgid "Idle"
+msgstr "待機中"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,RouteStatePaused"

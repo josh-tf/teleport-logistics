@@ -19,7 +19,9 @@ One list holds the channel's routes, then the Personnel Teleporters assigned to 
 Click a route to open it. Under it are its endpoints, with their coordinates in metres and what each has buffered, 32 to a page, and its controls:
 
 - **Rename.** Every endpoint on the route follows.
-- **Pause** and **Resume.** Stop traffic on a route without visiting each building.
+- **Move to another channel.** Every teleporter on the route moves too, and nothing has to be emptied. Afterwards that channel's hub manages it.
+- **Pause** and **Resume.** Stop traffic on a route without visiting each building. Its inputs stop taking items and fluid in, and its outputs empty onto their belts and pipes. Each teleporter keeps its own enabled or standby setting.
+- **Clear buffers.** Empty every teleporter on a paused route at once, after a confirmation. This destroys the items or fluid they hold; belts and pipes are untouched.
 - **Reset empty fluid route.** Clear the fluid a route has adopted, once every endpoint on it is disabled and empty.
 - **Delete unused route.** Remove a route no endpoint is attached to. Only a hub can do this.
 
@@ -39,7 +41,7 @@ Cutting its power disables **management, not logistics**. Routes keep moving car
 
 Each hub provides one named channel. Endpoints choose a channel when you set their route, so an endpoint belongs to Default or to a hub's channel, not both. A powered hub manages Default routes too, which is why it is the recovery path for a network that never built one.
 
-A hub cannot be dismantled while endpoints use routes on its channel. Move those endpoints to another route or dismantle them first.
+A hub cannot be dismantled while endpoints use routes on its channel. Move those routes to another channel, or reassign or dismantle the endpoints, first.
 
 Use channels to separate concerns rather than to subdivide arbitrarily: a channel per factory complex, or one for bulk feedstock and one for finished parts, keeps the pickers short.
 

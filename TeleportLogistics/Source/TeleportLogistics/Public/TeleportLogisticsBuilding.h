@@ -11,6 +11,9 @@
 #include <atomic>
 #include "TeleportLogisticsBuilding.generated.h"
 
+/** Has power: from a power line, or from the game's No Power setting without one. */
+bool TeleportLogisticsPowered(const AFGBuildableFactory *Building);
+
 UCLASS()
 class TELEPORTLOGISTICS_API UTeleportLogisticsActorRepresentation : public UFGActorRepresentation
 {
@@ -236,6 +239,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsEndpoint : public ATeleportLogisti
     // The fluid this endpoint's route is pinned to, or null. Written by the subsystem
     // under the Mutex and read under it by a fluid input's tick.
     TSubclassOf<class UFGItemDescriptor> RouteFluid;
+    // Whether this endpoint's route is paused, kept the same way. An input stops taking cargo in.
+    bool RoutePaused = false;
     /** Take up to Space items from the belt into Cargo. Call without the network mutex.
      *  FinishIo clears IoInFlight in the same lock that stows the items. */
     void GrabFromBelt(int32 Space, bool FinishIo = false);

@@ -63,6 +63,8 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     FString PendingAction;
     FString Confirmation;
     FGuid ConfirmationRoute;
+    /** Where the confirmed "move" takes the route. */
+    FGuid MoveChannel;
     FString LastListKey, LastDirectoryKey, LastEndpointsKey;
     /** The last action's result, shown until the next action. Empty in a new window. */
     FText ActionMessage;

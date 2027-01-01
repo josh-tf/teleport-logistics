@@ -22,6 +22,7 @@
 #include "Widgets/SNullWidget.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SComboButton.h"
@@ -566,7 +567,9 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildMetrics()
         const auto *R = PreviewRoute();
         if (!R) return RouteField && !RouteField->GetText().ToString().TrimStartAndEnd().IsEmpty()
             ? LOCTEXT("NewRoute", "New route") : LOCTEXT("Unassigned", "Unassigned");
-        return R->Paused ? LOCTEXT("RouteStatePaused", "Paused") : LOCTEXT("RouteStateActive", "Active");
+        // Idle when the throughput beside it reads 0. Units are items, or litres shown as 0.1 m³.
+        const bool Idle = R->UnitsPerMinute < (R->Medium == ETeleportLogisticsMedium::Items ? .5 : 50);
+        return R->Paused ? LOCTEXT("RouteStatePaused", "Paused") : Idle ? LOCTEXT("RouteStateIdle", "Idle") : LOCTEXT("RouteStateActive", "Active");
     })];
     return Metrics;
 }
@@ -590,10 +593,6 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildEndpoint()
     auto Right = SNew(SVerticalBox);
     Right->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[Text(
         E && E->Input ? LOCTEXT("HeadSend", "SEND TO NETWORK") : LOCTEXT("HeadReceive", "RECEIVE FROM NETWORK"), 12, TextMuted, true)];
-    Right->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Live([this] {
-        return FText::Format(INVTEXT("{0} / {1}"), ChannelName(SelectedChannel),
-            RouteField && !RouteField->GetText().IsEmpty() ? RouteField->GetText() : LOCTEXT("ChooseRoute", "Choose a route"));
-    }, 15, FicsitOrange, true)];
     Right->AddSlot().AutoHeight()[BuildMetrics()];
     Right->AddSlot().AutoHeight().Padding(0, 4, 0, 12)[Text(LOCTEXT("MergeNote", "Inputs merge; outputs share deliveries."), 12, TextMuted)];
     auto Buffer = SNew(SVerticalBox);
@@ -716,11 +715,30 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildRouteDetail()
     Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[SNew(SBox).Visibility_Lambda([this] {
         return Data.HubPowered ? EVisibility::Visible : EVisibility::Collapsed;
     })[Edit]];
-    auto Restricted = SNew(SHorizontalBox);
-    Restricted->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[Action(LOCTEXT("ResetButton", "Reset empty fluid route"), [this] {
+    auto Restricted = SNew(SWrapBox).PreferredSize(960).InnerSlotPadding(FVector2D(8, 6)); // wraps in long languages; the window is 1080 wide
+    Restricted->AddSlot()[SNew(SComboButton)
+        .ButtonStyle(&ButtonStyle())
+        .ContentPadding(FMargin(10, 5))
+        // A designer's hub keeps its routes on itself, so they have nowhere to move to.
+        .IsEnabled_Lambda([this] { return CanManage() && !Context->IsBuildableInsideBlueprintDesigner(); })
+        .ToolTipText(LOCTEXT("MoveTip", "Moves the route and all its teleporters. Nothing is emptied."))
+        .OnGetMenuContent_Lambda([this] {
+            return ChannelList(false, SelectedChannel, [this](TOptional<FGuid> Id) {
+                FSlateApplication::Get().DismissAllMenus();
+                MoveChannel = Id.Get(FGuid());
+                if (const auto *R = Selected(); R && R->Channel != MoveChannel)
+                    ConfirmAction(TEXT("move"));
+            });
+        })
+        .ButtonContent()[Line(LOCTEXT("MoveButton", "Move to channel"), 14, TextPrimary)]];
+    Restricted->AddSlot()[Action(LOCTEXT("ClearButton", "Clear buffers"), [this] {
+        ConfirmAction(TEXT("clear")); return FReply::Handled();
+    }, [this] { return CanManage() && Selected()->CanClear; }, false,
+        LOCTEXT("ClearTip", "Pause the route first. Everything its teleporters hold is destroyed."))];
+    Restricted->AddSlot()[Action(LOCTEXT("ResetButton", "Reset empty fluid route"), [this] {
         ConfirmAction(TEXT("reset-fluid")); return FReply::Handled();
     }, [this] { return CanManage() && Selected()->CanResetFluid; })];
-    Restricted->AddSlot().AutoWidth()[Action(LOCTEXT("DeleteButton", "Delete unused route"), [this] {
+    Restricted->AddSlot()[Action(LOCTEXT("DeleteButton", "Delete unused route"), [this] {
         ConfirmAction(TEXT("delete")); return FReply::Handled();
     }, [this] { return CanManage() && Selected()->Inputs + Selected()->Outputs == 0; })];
     Box->AddSlot().AutoHeight().Padding(0, 0, 0, 6)[SNew(SBox).Visibility_Lambda([this] {
@@ -848,8 +866,8 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildPanel()
         [this, IsHub]() -> FText {
             if (!Data.ContextAvailable)
                 return LOCTEXT("CapsConnecting", "CONNECTING");
-            return IsHub ? (Data.HubPowered ? LOCTEXT("CapsPowered", "POWERED") : LOCTEXT("CapsUnpowered", "UNPOWERED"))
-                         : (Data.EndpointEnabled ? LOCTEXT("CapsEnabled", "ENABLED") : LOCTEXT("CapsDisabled", "DISABLED"));
+            // A teleporter's own setting shows beside its Enable / standby button.
+            return !IsHub ? FText::GetEmpty() : Data.HubPowered ? LOCTEXT("CapsPowered", "POWERED") : LOCTEXT("CapsUnpowered", "UNPOWERED");
         },
         14, FicsitOrange, true)];
     Layout->AddSlot().AutoHeight()[Surface(Identity, PanelRaised, FMargin(16, 10))];
@@ -931,7 +949,7 @@ void UTeleportLogisticsWidget::BeginAction(const FString &ActionName)
         else if (ActionName == TEXT("icon"))
             Remote->ServerSetHubIcon(Hub, PickedIcon);
         else
-            Remote->ServerControl(Hub, SelectedRoute, ActionName, Route);
+            Remote->ServerControl(Hub, SelectedRoute, ActionName, ActionName == TEXT("move") ? MoveChannel.ToString() : Route);
     }
     else if (auto *Endpoint = Cast<ATeleportLogisticsEndpoint>(Context))
     {
@@ -968,12 +986,18 @@ void UTeleportLogisticsWidget::UpdateConfirmation()
     auto Content = SNew(SVerticalBox);
     Content->AddSlot().AutoHeight().Padding(
         0, 0, 0, 14)[Text(ActionName == TEXT("flush")    ? LOCTEXT("ConfirmFlush", "Flush local fluid buffer?")
+                          : ActionName == TEXT("move")   ? FText::Format(LOCTEXT("ConfirmMove", "Move route to {0}?"), ChannelName(MoveChannel))
+                          : ActionName == TEXT("clear")  ? LOCTEXT("ConfirmClear", "Clear this route's buffers?")
                           : ActionName == TEXT("delete") ? LOCTEXT("ConfirmDelete", "Delete unused route?")
                                                          : LOCTEXT("ConfirmReset", "Reset fluid type?"),
                           23, TextPrimary, true)];
     Content->AddSlot().AutoHeight().Padding(0, 0, 0, 20)[Text(
         ActionName == TEXT("flush") ? LOCTEXT("ConfirmFlushText",
                 "This permanently discards the fluid in this endpoint. Attached pipes are untouched. The endpoint must remain disabled.")
+        : ActionName == TEXT("move")
+            ? LOCTEXT("ConfirmMoveText", "All its teleporters move with it and keep what they hold. Afterwards, only a hub that manages that channel can change the route.")
+        : ActionName == TEXT("clear")
+            ? LOCTEXT("ConfirmClearText", "This permanently destroys the items or fluid held in every teleporter on the route. Attached belts and pipes are untouched.")
         : ActionName == TEXT("delete")
             ? LOCTEXT("ConfirmDeleteText", "The selected route will be removed. No endpoints may still be attached.")
             : LOCTEXT("ConfirmResetText",
@@ -997,7 +1021,9 @@ void UTeleportLogisticsWidget::UpdateConfirmation()
                                             if (ActionName == TEXT("flush"))
                                                 return CanAct() && !Data.EndpointEnabled && Data.Buffered > 0;
                                             return CanManage() && ConfirmationRoute == SelectedRoute &&
-                                                   (ActionName == TEXT("delete")
+                                                   (ActionName == TEXT("move")    ? true
+                                                    : ActionName == TEXT("clear") ? Selected()->CanClear
+                                                    : ActionName == TEXT("delete")
                                                         ? Selected()->Inputs + Selected()->Outputs == 0
                                                         : Selected()->CanResetFluid);
                                         },
@@ -1094,6 +1120,8 @@ void UTeleportLogisticsWidget::Receive(const FTeleportLogisticsSnapshot &Snapsho
             Dirty = false;
             InitializedSelection = false;
         }
+        if (Data.MutationSucceeded && PendingAction == TEXT("move"))
+            SelectedRoute.Invalidate(); // It has left this list, which stays for the next one.
         ActionMessage = Data.MutationMessage;
     }
     if (!InitializedSelection && Data.ContextAvailable)

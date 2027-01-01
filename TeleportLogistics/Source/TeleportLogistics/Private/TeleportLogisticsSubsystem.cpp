@@ -127,10 +127,13 @@ void ATeleportLogisticsSubsystem::Register(ATeleportLogisticsBuilding *Building)
         }
     }
     Buildings.Add(Building->TeleporterId, Building);
-    // Before the first transport tick copies it, so a loaded fluid input keeps its route's pin.
+    // Before the first transport tick copies them, so a loaded input keeps its route's pin and pause.
     if (auto *E = Cast<ATeleportLogisticsEndpoint>(Building))
         if (const auto *Route = Routes.FindByPredicate([E](const auto &R) { return R.Id == E->RouteId; }))
+        {
             E->RouteFluid = Route->Fluid;
+            E->RoutePaused = Route->Paused;
+        }
     if (auto *Hub = Cast<ATeleportLogisticsHub>(Building))
     {
         if (!Channels.ContainsByPredicate([&](const auto &C) { return C.Id == Hub->TeleporterId; }))
@@ -486,13 +489,15 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
     FScopeLock Lock(&Mutex);
     if (Dirty)
         Reindex();
-    // Each fluid input keeps its route's pin, so its tick need not search the routes for
-    // it. Copied after the transfers, which can pin the route, and under this lock.
-    const auto CopyFluid = [](const FTeleportLogisticsRoute &Route, const FRouteRuntime &Runtime) {
-        if (Route.Medium == ETeleportLogisticsMedium::Fluid)
-            for (const auto &Input : Runtime.Inputs)
-                if (auto *E = Input.Get())
-                    E->RouteFluid = Route.Fluid;
+    // Each input keeps its route's pause and fluid pin, so its tick need not search the routes
+    // for them. Copied after the transfers, which can pin the route, and under this lock.
+    const auto CopyState = [](const FTeleportLogisticsRoute &Route, const FRouteRuntime &Runtime) {
+        for (const auto &Input : Runtime.Inputs)
+            if (auto *E = Input.Get())
+            {
+                E->RouteFluid = Route.Fluid;
+                E->RoutePaused = Route.Paused;
+            }
     };
     for (auto &Route : Routes)
     {
@@ -501,7 +506,7 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
         {
             Route.UnitsPerMinute = 0;
             if (Runtime)
-                CopyFluid(Route, *Runtime);
+                CopyState(Route, *Runtime);
             continue;
         }
         // No rate of its own: each tick an input may send what it holds and an output
@@ -560,7 +565,7 @@ void ATeleportLogisticsSubsystem::Tick(float Dt)
                     Source->Cargo.RemoveAt(0);
                 return Amount;
             });
-        CopyFluid(Route, *Runtime);
+        CopyState(Route, *Runtime);
         const double InstantRate = Dt > 0 ? Transferred * 60.0 / Dt : 0;
         Route.UnitsPerMinute = FMath::Lerp(Route.UnitsPerMinute, InstantRate, 1.0 - FMath::Exp(-Dt / 2.0));
     }
@@ -638,8 +643,9 @@ FText ATeleportLogisticsSubsystem::Configure(ATeleportLogisticsEndpoint *E, FGui
     E->FlushNetDormancy();
     E->RouteId = Route->Id;
     // Now rather than at the next transport tick, so the input never pulls in a fluid its
-    // new route refuses.
+    // new route refuses, or anything while the route is paused.
     E->RouteFluid = Route->Fluid;
+    E->RoutePaused = Route->Paused;
     E->Label = Label;
     if (E->IsBuildableInsideBlueprintDesigner())
         RefreshDesignPaths(E); // RefreshMap passes designer contents by.
@@ -755,6 +761,45 @@ FText ATeleportLogisticsSubsystem::Control(ATeleportLogisticsHub *Hub, FGuid Id,
         MapDirty = true;
         return TeleportLogisticsResult::RouteRenamed;
     }
+    if (Action == TEXT("move"))
+    {
+        // Name carries the channel's id. Endpoints hold only the route's id, so they follow it.
+        FGuid Channel;
+        if (!FGuid::Parse(Name, Channel) ||
+            (Channel.IsValid() && !Channels.ContainsByPredicate([&](const auto &C) { return C.Id == Channel; })))
+            return LOCTEXT("ChannelGone", "Channel no longer exists.");
+        if (Channel == R->Channel)
+            return TeleportLogisticsResult::RouteMoved;
+        if (Routes.ContainsByPredicate([&](const auto &Other) {
+                return Other.Channel == Channel && Other.Name.Equals(R->Name, ESearchCase::IgnoreCase);
+            }))
+            return LOCTEXT("MoveNameUsed", "That channel already has a route with this name. Rename one of them first.");
+        if (int32(Algo::CountIf(Routes, [&](const auto &Other) { return Other.Channel == Channel; })) >= MaxChannelRoutes)
+            return LOCTEXT("RouteLimit", "Up to 256 routes are supported per channel. Remove unused routes at a hub.");
+        R->Channel = Channel;
+        MapDirty = true;
+        return TeleportLogisticsResult::RouteMoved;
+    }
+    if (Action == TEXT("clear"))
+    {
+        if (!R->Paused)
+            return LOCTEXT("PauseBeforeClear", "Pause the route before clearing its buffers.");
+        TArray<ATeleportLogisticsEndpoint *> Members;
+        for (const auto &P : Buildings)
+            if (auto *E = Cast<ATeleportLogisticsEndpoint>(P.Value.Get()); E && E->RouteId == Id)
+            {
+                // An output mid-push still counts on what it holds.
+                if (E->IoInFlight)
+                    return TeleportLogisticsResult::BufferBusy;
+                Members.Add(E);
+            }
+        for (auto *E : Members)
+        {
+            E->Cargo.Reset();
+            E->CargoCount = 0;
+        }
+        return TeleportLogisticsResult::RouteCleared;
+    }
     if (Action == TEXT("reset-fluid"))
     {
         if (R->Medium != ETeleportLogisticsMedium::Fluid)
@@ -823,6 +868,7 @@ FTeleportLogisticsSnapshot ATeleportLogisticsSubsystem::Snapshot(const ATeleport
                 else
                     ++R.Outputs;
                 R.CanResetFluid &= !E->Enabled && E->Cargo.IsEmpty() && !E->IoInFlight;
+                R.CanClear |= R.Paused && !E->Cargo.IsEmpty();
             }
     FTeleportLogisticsChannel Default;
     Default.Name = TEXT("Default");

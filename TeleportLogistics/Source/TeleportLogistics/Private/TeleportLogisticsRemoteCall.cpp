@@ -283,7 +283,7 @@ bool UTeleportLogisticsRemoteCall::ServerControl_Validate(ATeleportLogisticsHub 
 {
     return Action.Len() <= 32 && Name.Len() <= 64 &&
            (Action == TEXT("pause") || Action == TEXT("rename") || Action == TEXT("reset-fluid") ||
-            Action == TEXT("delete"));
+            Action == TEXT("move") || Action == TEXT("clear") || Action == TEXT("delete"));
 }
 void UTeleportLogisticsRemoteCall::ServerControl_Implementation(ATeleportLogisticsHub *Hub, FGuid Route, const FString &Action,
                                                     const FString &Name)
@@ -297,6 +297,7 @@ void UTeleportLogisticsRemoteCall::ServerControl_Implementation(ATeleportLogisti
         const bool Success =
             Message.EqualTo(TeleportLogisticsResult::RoutePaused) || Message.EqualTo(TeleportLogisticsResult::RouteResumed) ||
             Message.EqualTo(TeleportLogisticsResult::RouteRenamed) ||
+            Message.EqualTo(TeleportLogisticsResult::RouteMoved) || Message.EqualTo(TeleportLogisticsResult::RouteCleared) ||
             Message.EqualTo(TeleportLogisticsResult::FluidReset) ||
             Message.EqualTo(TeleportLogisticsResult::RouteRemoved);
         Result(Hub, Message, Success);
