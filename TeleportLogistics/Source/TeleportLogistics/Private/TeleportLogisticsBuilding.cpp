@@ -168,7 +168,7 @@ void ATeleportLogisticsBuilding::EndPlay(const EEndPlayReason::Type Reason)
 }
 bool ATeleportLogisticsBuilding::AddAsRepresentation()
 {
-    if (!HasAuthority())
+    if (!HasAuthority() || !MapMarkerAllowed || !DirectoryActive() || IsBuildableInsideBlueprintDesigner())
         return false;
     // Held rather than looked up. Both of the manager's by-actor calls walk every
     // representation in the world, so refreshing the map cost a pass over the whole
@@ -196,11 +196,13 @@ bool ATeleportLogisticsBuilding::RemoveAsRepresentation()
 {
     if (!HasAuthority())
         return false;
-    // Cleared first: without it a later add would update a marker that no longer exists.
+    // By actor, though that walks every marker in the world: RemoveRepresentation leaves the marker on
+    // the replicated list, so clients keep it and the manager refuses this building another.
+    if (auto *Manager = AFGActorRepresentationManager::Get(GetWorld()); Manager && Representation.IsValid())
+        Manager->RemoveRepresentationOfActor(this);
+    // Without this a later add would update a marker that no longer exists.
     Representation.Reset();
-    if (auto *Manager = AFGActorRepresentationManager::Get(GetWorld()))
-        return Manager->RemoveRepresentationOfActor(this);
-    return false;
+    return true;
 }
 void ATeleportLogisticsBuilding::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const
 {

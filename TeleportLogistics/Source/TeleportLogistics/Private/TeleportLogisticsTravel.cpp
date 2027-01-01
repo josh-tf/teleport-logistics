@@ -2,6 +2,8 @@
 #include "TeleportLogisticsAsset.h"
 #include "TeleportLogisticsNameplate.h"
 #include "TeleportLogisticsSubsystem.h"
+#include "TeleportLogisticsSettings.h"
+#include "FGActorRepresentationManager.h"
 #include "Engine/Engine.h"
 #include "TeleportLogisticsLog.h"
 #include "FGPowerConnectionComponent.h"
@@ -143,9 +145,9 @@ void ATeleportLogisticsTravelHub::BeginPlay()
         const bool InDesigner = IsBuildableInsideBlueprintDesigner();
         if (!InDesigner)
             Live().Add(HubId, this);
-        if (auto *Logistics = ATeleportLogisticsSubsystem::Get(GetWorld()); Logistics && HubChannel.IsValid())
+        if (auto *Logistics = ATeleportLogisticsSubsystem::Get(GetWorld()); Logistics)
         {
-            if (InDesigner)
+            if (InDesigner && HubChannel.IsValid())
                 RefreshHubName(Logistics->Channels); // it is not in Live()
             else
                 Logistics->InvalidateMap(); // which gives this its hub's name
@@ -346,6 +348,39 @@ FText UTeleportLogisticsTravelRemote::CheckSource(ATeleportLogisticsTravelHub *S
         DistanceSquared > FMath::Square(FMath::Max(1500.0, double(Player->GetUseDistance()) + 300.0)))
         return LOCTEXT("TravelOutOfRange", "Move closer to the Personnel Teleporter.");
     return {};
+}
+bool ATeleportLogisticsTravelHub::GetActorShouldShowOnMap()
+{
+    return !HasAuthority() || UTeleportLogisticsConfig::MapPolicy(this).Personnel;
+}
+bool ATeleportLogisticsTravelHub::AddAsRepresentation()
+{
+    if (HasAuthority() && (!GetActorShouldShowOnMap() || IsBuildableInsideBlueprintDesigner() || !DirectoryActive()))
+        return false;
+    return Super::AddAsRepresentation();
+}
+bool ATeleportLogisticsTravelHub::UpdateRepresentation()
+{
+    if (HasAuthority() && !GetActorShouldShowOnMap())
+        return false;
+    return Super::UpdateRepresentation();
+}
+bool ATeleportLogisticsTravelHub::RefreshMapMarkers(UWorld *World, bool Show)
+{
+    auto *Manager = AFGActorRepresentationManager::Get(World);
+    if (!Manager)
+        return false;
+    bool Ready = true;
+    for (const auto &Entry : Live())
+        if (auto *Hub = Entry.Value.Get(); Hub && Hub->GetWorld() == World && Hub->HasAuthority() && Hub->DirectoryActive())
+        {
+            const bool Exists = Manager->FindActorRepresentation(Hub) != nullptr;
+            if (Show && !Exists)
+                Ready = Hub->AddAsRepresentation() && Ready;
+            else if (!Show && Exists)
+                Ready = Hub->RemoveAsRepresentation() && Ready;
+        }
+    return Ready;
 }
 void ATeleportLogisticsTravelHub::RefreshHubNames(const TArray<FTeleportLogisticsChannel> &Channels)
 {

@@ -76,4 +76,4 @@ All six work in the Blueprint Designer, and endpoints keep their route. A hub in
 
 All six support the Customizer's colour swatches, patterns and paint finish, as any other building does. Lit displays show what each one handles. Inputs glow blue and carry a dish; outputs glow amber and carry a mast. Arrows point the way the cargo goes.
 
-Logistics endpoints and Personnel Teleporters appear in two separate map sections, so a large network stays readable.
+Logistics endpoints and Personnel Teleporters appear in two separate map sections, so a large network stays readable. **Map markers** at the bottom of any teleporter window turns each kind off, or shows one hub's only.

@@ -152,8 +152,8 @@ msgstr "유체를 비우기 전에 확인"
 
 #: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigDescription"
-msgid "Interface preferences. These apply to your game only and never change transport, power draw or travel timings."
-msgstr "인터페이스 설정입니다. 내 게임에만 적용되며 운송, 전력 소모량, 이동 시간은 바뀌지 않습니다."
+msgid "Interface preferences and map markers. Nothing here changes transport, power draw or travel timings."
+msgstr "인터페이스와 지도 표시 설정입니다. 운송, 전력 소모량, 이동 시간은 바뀌지 않습니다."
 
 #: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigLogisticsTab"
@@ -164,6 +164,36 @@ msgstr "꺼짐: 텔레포터가 건설 메뉴의 전용 텔레포터 탭에 표�
 msgctxt "TeleportLogistics,ConfigLogisticsTabName"
 msgid "Show in the Logistics build menu tab"
 msgstr "건설 메뉴의 물류 탭에 표시"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapEndpoints"
+msgid "Show Item and Fluid Teleporters on the map"
+msgstr "지도에 아이템 및 유체 텔레포터 표시"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapHubs"
+msgid "Show Teleporter Hubs on the map"
+msgstr "지도에 텔레포터 허브 표시"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapLimit"
+msgid "The most hubs and Item and Fluid Teleporters to show on the map, hubs first. Lower it if the map is slow to open. Personnel Teleporters are not counted."
+msgstr "지도에 표시할 허브와 아이템 및 유체 텔레포터의 최대 개수입니다. 허브가 먼저 표시됩니다. 지도가 느리게 열리면 줄이세요. 작업자용 텔레포터는 세지 않습니다."
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapLimitName"
+msgid "Map marker limit"
+msgstr "지도 표시 최대 개수"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapPersonnel"
+msgid "Show Personnel Teleporters on the map"
+msgstr "지도에 작업자용 텔레포터 표시"
+
+#: TeleportLogisticsSettings.cpp
+msgctxt "TeleportLogistics,ConfigMapTip"
+msgid "Applies to everyone in the game, and in multiplayer only the host's setting counts. For a dedicated server, change it in the server's FactoryGame/Configs/TeleportLogistics.cfg and restart the server."
+msgstr "게임의 모든 플레이어에게 적용됩니다. 멀티플레이에서는 호스트의 설정만 적용됩니다. 전용 서버에서는 서버의 FactoryGame/Configs/TeleportLogistics.cfg에서 변경한 뒤 서버를 다시 시작하세요."
 
 #: TeleportLogisticsSettings.cpp
 msgctxt "TeleportLogistics,ConfigName"
@@ -700,6 +730,16 @@ msgctxt "TeleportLogistics,MapFluidOutput"
 msgid "Fluid Teleporter (Out)"
 msgstr "유체 텔레포터(출력)"
 
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapHeadHub"
+msgid "ONLY THIS HUB (UNTIL YOU QUIT)"
+msgstr "이 허브만(게임 종료 시까지)"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapHeadLimit"
+msgid "MARKER LIMIT"
+msgstr "표시 최대 개수"
+
 #: TeleportLogisticsSubsystem.cpp
 msgctxt "TeleportLogistics,MapItemsInput"
 msgid "Item Teleporter (In)"
@@ -715,10 +755,35 @@ msgctxt "TeleportLogistics,MapLogistics"
 msgid "Teleport Logistics"
 msgstr "Teleport Logistics"
 
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapMarkers"
+msgid "Map markers"
+msgstr "지도 표시"
+
 #: TeleportLogisticsMap.cpp
 msgctxt "TeleportLogistics,MapPersonnel"
 msgid "Teleport Personnel"
 msgstr "작업자 텔레포트"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapShowEndpoints"
+msgid "Item and Fluid Teleporters"
+msgstr "아이템 및 유체 텔레포터"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapShowHubs"
+msgid "Teleporter Hubs"
+msgstr "텔레포터 허브"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapShowPersonnel"
+msgid "Personnel Teleporters"
+msgstr "작업자용 텔레포터"
+
+#: TeleportLogisticsWidget.cpp
+msgctxt "TeleportLogistics,MapShown"
+msgid "{0} of {1} markers shown, not counting Personnel Teleporters"
+msgstr "표시 {1}개 중 {0}개 표시됨(작업자용 텔레포터 제외)"
 
 #: TeleportLogisticsWidget.cpp
 msgctxt "TeleportLogistics,MergeNote"

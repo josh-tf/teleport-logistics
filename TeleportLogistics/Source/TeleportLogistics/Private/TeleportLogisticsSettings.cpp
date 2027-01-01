@@ -7,6 +7,7 @@
 #include "Configuration/Properties/ConfigPropertyFloat.h"
 #include "Configuration/Properties/ConfigPropertySection.h"
 #include "Configuration/Properties/WidgetExtension/CP_Float.h"
+#include "Configuration/Properties/WidgetExtension/CP_Integer.h"
 #include "Configuration/Properties/WidgetExtension/CP_Section.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -21,6 +22,10 @@ const TCHAR *ConfirmKey = TEXT("ConfirmFluidFlush");
 const TCHAR *ThroughputKey = TEXT("LogThroughput");
 const TCHAR *CloseWithEKey = TEXT("CloseWithE");
 const TCHAR *LogisticsTabKey = TEXT("LogisticsTab");
+const TCHAR *MapEndpointsKey = TEXT("MapEndpoints");
+const TCHAR *MapHubsKey = TEXT("MapHubs");
+const TCHAR *MapPersonnelKey = TEXT("MapPersonnel");
+const TCHAR *MapLimitKey = TEXT("MapMarkerLimit");
 
 FConfigId ConfigId()
 {
@@ -69,8 +74,8 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     ConfigId = ::ConfigId();
     DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigName", "Teleport Logistics");
     Description = NSLOCTEXT("TeleportLogistics", "ConfigDescription",
-                            "Interface preferences. These apply to your game only and never change "
-                            "transport, power draw or travel timings.");
+                            "Interface preferences and map markers. Nothing here changes transport, "
+                            "power draw or travel timings.");
 
     const TCHAR *Properties = TEXT("/SML/Interface/UI/Menu/Mods/ConfigProperties/");
     auto *Section = Cast<UConfigPropertySection>(
@@ -160,7 +165,75 @@ UTeleportLogisticsConfig::UTeleportLogisticsConfig()
     LogisticsTab->Value = LogisticsTab->DefaultValue;
     Section->SectionProperties.Add(LogisticsTabKey, LogisticsTab);
 
+    const FTeleportLogisticsMapPolicy Map;
+    const FText MapTip = NSLOCTEXT("TeleportLogistics", "ConfigMapTip",
+                                   "Applies to everyone in the game, and in multiplayer only the host's setting counts. For a "
+                                   "dedicated server, change it in the server's FactoryGame/Configs/TeleportLogistics.cfg and "
+                                   "restart the server.");
+    const auto AddMapToggle = [&](const TCHAR *Key, const FText &Name, bool Default) {
+        auto *Toggle = Cast<UConfigPropertyBool>(Make(Key, BoolClass));
+        Toggle->DisplayName = Name;
+        Toggle->Tooltip = MapTip;
+        Toggle->DefaultValue = Default;
+        Toggle->Value = Default;
+        Section->SectionProperties.Add(Key, Toggle);
+    };
+    AddMapToggle(MapEndpointsKey, NSLOCTEXT("TeleportLogistics", "ConfigMapEndpoints", "Show Item and Fluid Teleporters on the map"), Map.Endpoints);
+    AddMapToggle(MapHubsKey, NSLOCTEXT("TeleportLogistics", "ConfigMapHubs", "Show Teleporter Hubs on the map"), Map.Hubs);
+    AddMapToggle(MapPersonnelKey, NSLOCTEXT("TeleportLogistics", "ConfigMapPersonnel", "Show Personnel Teleporters on the map"), Map.Personnel);
+    auto *Limit = Cast<UConfigPropertyInteger>(Make(MapLimitKey, WidgetCapableClass<UConfigPropertyInteger>(
+        *(FString(Properties) + TEXT("BP_ConfigPropertyInteger")))));
+    Limit->DisplayName = NSLOCTEXT("TeleportLogistics", "ConfigMapLimitName", "Map marker limit");
+    Limit->Tooltip = FText::Format(INVTEXT("{0}\n\n{1}"), NSLOCTEXT("TeleportLogistics", "ConfigMapLimit",
+        "The most hubs and Item and Fluid Teleporters to show on the map, hubs first. Lower it if the map is slow to "
+        "open. Personnel Teleporters are not counted."), MapTip);
+    if (auto *Slider = Cast<UCP_Integer>(Limit))
+    {
+        Slider->WidgetType = ECP_IntegerWidgetType::CPI_Spinbox;
+        Slider->MinValue = 0;
+        Slider->MaxValue = Map.MaxLimit;
+    }
+    Limit->DefaultValue = Map.Limit;
+    Limit->Value = Limit->DefaultValue;
+    Section->SectionProperties.Add(MapLimitKey, Limit);
+
     RootSection = Section;
+}
+
+FTeleportLogisticsMapPolicy UTeleportLogisticsConfig::MapPolicy(const UObject *Context)
+{
+    FTeleportLogisticsMapPolicy Policy;
+    const auto Read = [Context](const TCHAR *Key, bool &Into) {
+        if (const auto *Found = Property<UConfigPropertyBool>(Context, Key))
+            Into = Found->Value;
+    };
+    Read(MapEndpointsKey, Policy.Endpoints);
+    Read(MapHubsKey, Policy.Hubs);
+    Read(MapPersonnelKey, Policy.Personnel);
+    if (const auto *Limit = Property<UConfigPropertyInteger>(Context, MapLimitKey))
+        Policy.Limit = FMath::Clamp(Limit->Value, 0, Policy.MaxLimit);
+    return Policy;
+}
+
+bool UTeleportLogisticsConfig::SetMapPolicy(const UObject *Context, const FTeleportLogisticsMapPolicy &Policy)
+{
+    const UWorld *World = Context ? Context->GetWorld() : nullptr;
+    if (!World || World->GetNetMode() == NM_Client)
+        return false;
+    auto *Instance = World->GetGameInstance();
+    auto *Manager = Instance ? Instance->GetSubsystem<UConfigManager>() : nullptr;
+    auto *Endpoints = Property<UConfigPropertyBool>(Context, MapEndpointsKey);
+    auto *Hubs = Property<UConfigPropertyBool>(Context, MapHubsKey);
+    auto *Personnel = Property<UConfigPropertyBool>(Context, MapPersonnelKey);
+    auto *Limit = Property<UConfigPropertyInteger>(Context, MapLimitKey);
+    if (!Manager || !Endpoints || !Hubs || !Personnel || !Limit)
+        return false;
+    Endpoints->Value = Policy.Endpoints;
+    Hubs->Value = Policy.Hubs;
+    Personnel->Value = Policy.Personnel;
+    Limit->Value = FMath::Clamp(Policy.Limit, 0, Policy.MaxLimit);
+    Manager->MarkConfigurationDirty(::ConfigId());
+    return true;
 }
 
 float UTeleportLogisticsConfig::RefreshSeconds(const UObject *Context)

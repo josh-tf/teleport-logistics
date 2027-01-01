@@ -106,10 +106,10 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsTravelHub : public AFGBuildablePor
     {
         return FText::FromString(HubNetwork.IsEmpty() ? HubName : HubNetwork + TEXT(" · ") + HubName);
     }
-    virtual bool GetActorShouldShowOnMap() override
-    {
-        return true;
-    }
+    virtual bool GetActorShouldShowOnMap() override;
+    virtual bool AddAsRepresentation() override;
+    virtual bool UpdateRepresentation() override;
+    static bool RefreshMapMarkers(UWorld *World, bool Show);
     virtual bool GetActorShouldShowInCompass() override
     {
         return false;

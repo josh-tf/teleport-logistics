@@ -46,8 +46,8 @@ For a bug report, include the mod version, game build, other mods, save/new-worl
 
 ## Settings
 
-Pause menu, Mods, Teleport Logistics. These are your own preferences and never change transport rates, power
-draw or travel timings.
+Pause menu, Mods, Teleport Logistics. These never change transport rates, power draw or travel
+timings. All but the map settings are your own preferences.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
@@ -55,3 +55,7 @@ draw or travel timings.
 | Show route when looking at a building | On | Names the channel and route in the look-at panel. |
 | Confirm before flushing fluid | On | Asks before discarding a fluid buffer. Taking items back is never destructive, so it is never confirmed. |
 | Log endpoint throughput | Off | Writes each endpoint's items or fluid per minute to `FactoryGame.log` once a second, for troubleshooting. In multiplayer only the host's setting counts. |
+| Show Item and Fluid Teleporters, Teleporter Hubs, Personnel Teleporters on the map | On | Which markers the map has, for everyone in the game. In multiplayer only the host's settings count. |
+| Map marker limit | 5000 | The most hubs and Item and Fluid Teleporters to show, hubs first, up to 10,000. Lower it if the map is slow to open: tens of thousands of markers can crash the game. |
+
+In single player, or when you host, **Map markers** at the bottom of any teleporter window has the same map settings. It can also show one hub's markers only, until you leave the game.

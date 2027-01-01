@@ -107,6 +107,12 @@ class TELEPORTLOGISTICS_API UTeleportLogisticsWidget : public UFGInteractWidget
     void Section(const TSharedRef<SVerticalBox> &List, const FText &Title, TFunction<int32()> Count, bool &Folded, const TSharedRef<SWidget> &Body);
     TSharedRef<SWidget> BuildMetrics();
     TSharedRef<SWidget> ChannelPicker();
+    /** The channels as buttons, after "All hubs" (unset) if OfferAll. */
+    TSharedRef<SWidget> ChannelList(bool OfferAll, TOptional<FGuid> Chosen, TFunction<void(TOptional<FGuid>)> Pick);
+    TSharedRef<SWidget> MapOptions();
+    TSharedRef<SWidget> MapMenu();
+    /** The subsystem, if this player is the one who decides what the map shows; otherwise null. */
+    class ATeleportLogisticsSubsystem *MapHost() const;
     const FTeleportLogisticsRoute *FindRoute(FGuid Id) const;
     const FTeleportLogisticsRoute *Selected() const;
     const FTeleportLogisticsRoute *PreviewRoute() const;

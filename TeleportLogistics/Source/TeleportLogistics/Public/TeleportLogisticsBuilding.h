@@ -68,6 +68,8 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     virtual bool UpdateRepresentation() override;
     virtual bool RemoveAsRepresentation() override;
     bool HasRepresentation() const { return Representation.IsValid(); }
+    void SetMapMarkerAllowed(bool Allowed) { MapMarkerAllowed = Allowed; }
+    bool IsMapMarkerAllowed() const { return MapMarkerAllowed; }
     // The game resets mesh materials when it applies paint, a skin or shared material
     // instances, which drops the signal and screen overrides. These put them back.
     virtual void ApplyCustomizationData_Native(const FFactoryCustomizationData &Customization) override;
@@ -102,7 +104,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
     }
     virtual bool GetActorShouldShowOnMap() override
     {
-        return true;
+        return !HasAuthority() || MapMarkerAllowed;
     }
     // Server cache; the representation manager replicates text independently of actor relevancy.
     UPROPERTY(Transient)
@@ -121,6 +123,7 @@ class TELEPORTLOGISTICS_API ATeleportLogisticsBuilding : public AFGBuildableFact
   private:
     FTimerHandle RegistrationTimer;
     bool NetworkRegistered = false;
+    bool MapMarkerAllowed = false; // set by the subsystem's RefreshMap; no marker before then
   protected:
     void ApplyPowerVisual(bool HasPower);
     /** Re-applies the last visual state with freshly looked-up material slots. */
