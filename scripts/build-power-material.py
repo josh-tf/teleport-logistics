@@ -1,5 +1,6 @@
 """A guaranteed non-emissive hub lamp material, independent of factory atlas CPD."""
 import unreal
+
 p='/TeleportLogistics/Models/M_TeleporterSignalOff'
 m=unreal.EditorAssetLibrary.load_asset(p) if unreal.EditorAssetLibrary.does_asset_exist(p) else None
 if m is None:

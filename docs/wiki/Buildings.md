@@ -13,7 +13,7 @@ Six buildings, all in the **Teleporter** build category under **Teleporter Netwo
 
 The build menu clamps a tile label to two lines, so the endpoints use short names. The same name appears when you look at a placed building and in the use prompt. The configure window keeps the fuller Item Teleporter and Fluid Teleporter headings.
 
-<!-- IMG: WIKI_BUILDINGS_LINEUP, all six buildings placed side by side, powered -->
+![All six buildings side by side](images/lineup.png)
 
 ## Costs
 
@@ -38,7 +38,7 @@ Several inputs on one route merge their cargo. Several outputs on one route shar
 
 Each endpoint holds 256 items locally. That buffer exists to smooth belt timing, not to store anything. Treat a persistently full buffer as a sign the far end cannot keep up.
 
-<!-- IMG: WIKI_BUILDINGS_ITEM, Item (In) and Item (Out) with belts attached, window open -->
+![Item (In) and Item (Out) on belts](images/items.png)
 
 ## Fluid endpoints
 
@@ -48,20 +48,32 @@ Each endpoint holds 50 m³. The window shows what is buffered and which fluid th
 
 To repurpose a fluid route you must empty it. The endpoint window has a flush action that discards **only the local buffer**. Your pipe network is never touched. Flushing asks for confirmation, and requires the endpoint to be disabled first so nothing refills it mid-operation.
 
-Item endpoints have no flush. Instead you can **take the buffered items** straight into your own inventory, so nothing is ever destroyed.
+Item endpoints have no flush. Instead you can **take the buffered items** straight into your own inventory, so nothing is destroyed. What does not fit stays in the endpoint.
 
-<!-- IMG: WIKI_BUILDINGS_FLUID, Fluid (In) and Fluid (Out) on pipes, buffer visible -->
+Dismantling follows the game: an item endpoint gives you its buffered items back, and a fluid endpoint's fluid is lost, as with the game's own fluid buffers.
+
+![Fluid (In) and Fluid (Out) on pipes](images/fluids.png)
+
+![The window of a Fluid (In)](images/ui-fluid-in.png)
 
 ## Teleporter Hub
+
+![The Teleporter Hub](images/hub.png)
 
 Optional. See [Hubs](Hubs). Draws 5 MW and stores no cargo. Cutting its power stops the management interface, not the logistics. Routes carry on moving cargo regardless.
 
 ## Personnel Teleporter
 
+![The Personnel Teleporter](images/personnel.png)
+
 Tier 9, 50 MW at each end. See [Personnel Teleporters](Personnel-Teleporters).
+
+## Blueprints
+
+All six work in the Blueprint Designer, and endpoints keep their route. A hub in a blueprint gets a channel of its own each time you place it; see [Hubs](Hubs#hubs-in-blueprints).
 
 ## Appearance
 
-All six support the Customizer's colour swatches, patterns and paint finish, as any other building does. Lit displays show what each one handles. Item and fluid inputs glow blue and outputs amber, with arrows that point the way the cargo goes.
+All six support the Customizer's colour swatches, patterns and paint finish, as any other building does. Lit displays show what each one handles. Inputs glow blue and carry a dish; outputs glow amber and carry a mast. Arrows point the way the cargo goes.
 
 Logistics endpoints and Personnel Teleporters appear in two separate map sections, so a large network stays readable. **Map markers** at the bottom of any teleporter window turns each kind off, or shows one hub's only.

@@ -1,14 +1,13 @@
 """Generate TeleportLogistics's models, screen texture, and native-style icon family."""
 
-from pathlib import Path
+import runpy
 import sys
-import math
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import svg_glyph
-
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
@@ -116,7 +115,6 @@ for name in MODEL_NAMES:
         ICONS / f"T_Teleporter{name}_256.png", optimize=True)
 
 # Only milestone tiles use flat symbols; individual rewards retain model captures.
-import runpy
 runpy.run_path(str(ROOT / "scripts/generate-ui-symbols.py"))
 
 expected = ({f"M_Teleporter{name}.png" for name in MODEL_NAMES if name != "TravelHub"} |

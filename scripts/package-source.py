@@ -1,7 +1,7 @@
 """Create a review/build handoff archive, explicitly not an installable mod."""
-from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
 import json
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parents[1]
 version = json.loads((root / "TeleportLogistics" / "TeleportLogistics.uplugin").read_text())["SemVersion"]

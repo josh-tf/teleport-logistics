@@ -1,0 +1,8 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /tools/model-viewer
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups: {model-viewer: {patterns: ["*"]}}
+    commit-message: {prefix: "chore(deps)"}

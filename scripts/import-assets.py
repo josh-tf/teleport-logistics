@@ -6,10 +6,11 @@ TeleportLogistics. Meshes have three authored LODs; distant levels omit decals a
 use reduced geometry while preserving the source model and connector transforms.
 """
 
-from pathlib import Path
-import unreal
 import json
+import runpy
+from pathlib import Path
 
+import unreal
 
 root = Path(__file__).resolve().parents[1] / "assets"
 tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -87,7 +88,6 @@ for item in tasks:
 
 
 # Both map and sidebar need persistent cooked resources.
-import runpy
 runpy.run_path(str(Path(__file__).with_name("build-map-materials.py")))
 runpy.run_path(str(Path(__file__).with_name("build-power-material.py")))
 

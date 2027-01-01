@@ -1,9 +1,8 @@
 """Check that the models meet what the code snaps to them: belts, pipes, wires and signs."""
 
-from pathlib import Path
 import math
 import re
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "assets" / "models"

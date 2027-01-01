@@ -2,7 +2,9 @@
 Sources/derivatives: CC BY-SA 4.0, Deantendo and Treelo. See assets/ui/NOTICE.md.
 """
 from pathlib import Path
+
 from PIL import Image
+
 root = Path(__file__).resolve().parents[1]
 source = root / 'assets/ui/sfuikit'
 out = root / 'assets/ui/generated'

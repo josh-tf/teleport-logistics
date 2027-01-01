@@ -1,7 +1,9 @@
 """Check exported display faces select the correct network-direction icon."""
-from pathlib import Path
 import math
+from pathlib import Path
+
 from PIL import Image
+
 root=Path(__file__).resolve().parents[1]
 assert Image.open(root/'assets/textures/T_TeleporterScreen_Grid.png').size==(2048,1024)
 for name,expected in (('ItemInput',{0}),('ItemOutput',{1}),('FluidInput',{2}),('FluidOutput',{3}),('Hub',{0,2,4,5}),('TravelHub',{4,5})):

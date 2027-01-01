@@ -1,8 +1,9 @@
 """Run in the editor commandlet to validate TeleportLogistics's cooked-content defaults."""
 
-import unreal
 import json
 from pathlib import Path
+
+import unreal
 
 # Fresh commandlets may still be loading yesterday's cached registry. Register
 # newly imported DLC folders before asking EditorAssetLibrary to resolve them.

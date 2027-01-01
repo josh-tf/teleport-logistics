@@ -1,6 +1,6 @@
 """Draw milestone tile symbols without modifying building reward captures."""
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import svg_glyph
