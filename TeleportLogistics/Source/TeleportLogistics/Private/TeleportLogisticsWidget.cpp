@@ -32,6 +32,7 @@
 #include "Input/Reply.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "InputCoreTypes.h"
+#include "Misc/ComparisonUtility.h"
 #include "Framework/Application/SlateApplication.h"
 
 #define LOCTEXT_NAMESPACE "TeleportLogistics"
@@ -971,6 +972,15 @@ void UTeleportLogisticsWidget::Receive(const FTeleportLogisticsSnapshot &Snapsho
     LastReceivedRequestId = Snapshot.RequestId;
     const bool Completed = Pending && Snapshot.MutationRevision != Data.MutationRevision;
     Data = Snapshot;
+    // Every list shows these in this order: by name, Mine 2 before Mine 10, with Default (no id) first.
+    const auto ByName = [](const auto &A, const auto &B) {
+        const int32 Order = UE::ComparisonUtility::CompareNaturalOrder(*A.Name, *B.Name);
+        return Order == 0 ? A.Id < B.Id : Order < 0;
+    };
+    Data.Channels.Sort([&ByName](const auto &A, const auto &B) {
+        return A.Id.IsValid() == B.Id.IsValid() ? ByName(A, B) : !A.Id.IsValid();
+    });
+    Data.Routes.Sort(ByName);
     // Only accept the page the newest request asked for. A snapshot still in flight when
     // the player pages would otherwise pull the view straight back to where it was.
     if (Snapshot.RequestId == NextRequestId && RequestedPage == Page)

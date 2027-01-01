@@ -117,6 +117,13 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         Farm.Id = FGuid(1, 2, 3, 5);
         Farm.Name = TEXT("North West Farm");
         Snapshot.Channels.Add(Farm);
+        for (const int32 Number : {10, 2})
+        {
+            FTeleportLogisticsChannel Mine;
+            Mine.Id = FGuid(1, 2, 4, Number);
+            Mine.Name = FString::Printf(TEXT("%s %d"), Number == 2 ? TEXT("mine") : TEXT("Mine"), Number);
+            Snapshot.Channels.Add(Mine);
+        }
         for (int32 I = 0; I < 4; ++I)
         {
             FTeleportLogisticsRoute R;
@@ -152,6 +159,13 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
         Widget->SelectedRoute = Snapshot.AssignedRoute;
         Widget->RenderLists();
         TestTrue(TEXT("Server snapshot initializes the selection"), Widget->InitializedSelection);
+        const auto Names = [](const auto &Rows) {
+            return FString::JoinBy(Rows, TEXT(", "), [](const auto &Row) { return Row.Name; });
+        };
+        TestEqual(TEXT("Channels sort by name and number, with Default first"), Names(Widget->Data.Channels),
+                  FString(TEXT("Default, mine 2, Mine 10, North West Farm, Small Copper")));
+        TestEqual(TEXT("Routes sort by name"), Names(Widget->Data.Routes),
+                  FString(TEXT("mega_copper_ingot, north_farm, sink, small_copper_ingot")));
         // A snapshot carries the requested channel's routes and the context's own, so any
         // other channel waits for a snapshot of its own rather than showing as empty.
         const auto FirstRoute = [&Widget] {
@@ -240,7 +254,7 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
             Widget->RenderLists();
             // The 25th is what opens under the selected route.
             TestEqual(TEXT("A hub lists all its routes, and the open one's endpoints"), Widget->RoutesBox->NumSlots(), 25);
-            TestTrue(TEXT("Endpoints open right under their route"), Widget->RoutesBox->GetChildren()->GetChildAt(1) == Widget->RouteDetail.ToSharedRef());
+            TestTrue(TEXT("Endpoints open right under their route"), Widget->RoutesBox->GetChildren()->GetChildAt(2) == Widget->RouteDetail.ToSharedRef());
             TestEqual(TEXT("An unpowered hub says why it lists no endpoints"), Widget->EndpointsBox->NumSlots(), 1);
             Widget->Data.HubPowered = true;
             Widget->RenderLists();
