@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+
+- Pausing a route from a hub now stops its inputs filling. Its outputs still empty onto their belts and pipes, and each teleporter keeps its own on or standby setting.
+- A hub can clear every buffer on a paused route at once, after a confirmation. This destroys the items or fluid in them.
+- A hub can move a route to another channel. Its teleporters move with it, and nothing has to be emptied.
+- Choose what the map shows: item and fluid teleporters, hubs and Personnel Teleporters each have their own switch, and "Map markers" at the bottom of any teleporter window can show one hub's only. In multiplayer the host's settings count for everyone.
+- The map shows at most 5,000 hubs and item and fluid teleporters, hubs first. You can set this up to 10,000. Tens of thousands of markers could crash the game when the map opened.
+- Channels and routes are listed in natural order, so Mine 2 comes before Mine 10. Default stays first.
+- A teleporter shows Idle when its route is moving nothing. Its window no longer repeats the route's name or the word Enabled.
+- Teleporter Hubs and Personnel Teleporters work without a power line when the game's No Power setting is on.
+- Thanks to JiXeR-Droid for the map marker and sorting changes, and to dodgeress84 for the hub suggestions.
+
 ## 0.7.0
 
 - Personnel Teleporters can be assigned to a Teleporter Hub, like item and fluid teleporters. The destination list is grouped by hub, and you can narrow it to one. You can still travel to every teleporter, and you do not need a hub to travel.
