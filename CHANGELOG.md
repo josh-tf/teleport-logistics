@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- The item and fluid teleporter windows now tell you when the route name is missing. Apply stays greyed out until you choose a route or enter a new name, but the window only said "Apply to save". ([#28](https://github.com/josh-tf/teleport-logistics/issues/28))
+- The [wiki](https://github.com/josh-tf/teleport-logistics/wiki/Channels-and-Routes) explains routes and channels more clearly, with pictures of the current windows.
+
 ## 0.8.0
 
 - Pausing a route from a hub now stops its inputs filling. Its outputs still empty onto their belts and pipes, and each teleporter keeps its own on or standby setting.
