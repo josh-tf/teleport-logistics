@@ -1,8 +1,18 @@
 # Channels and routes
 
-A **route** is a name shared by two or more endpoints. A **channel** groups routes.
+- A **route** is the connection. Whatever goes into the inputs on a route comes out of the outputs on it. A route is for items or for fluid, never both. You make one by typing a route name on a teleporter and applying.
+- A **channel** is a folder of routes. It moves nothing by itself. There is always one called Default, and each Teleporter Hub you build adds one with the hub's name.
 
-Endpoints on the same channel and the same route are connected. Nothing else wires them together: no cables, no line of sight, no distance limit.
+| Input | Output | Connected? |
+| --- | --- | --- |
+| Default / `iron-plates` | Default / `iron-plates` | Yes |
+| Default / `iron-plates` | Default / `copper-sheets` | No, different routes |
+| Default / `iron-plates` | North Coast / `iron-plates` | No, different channels |
+| Default / no route | Default / no route | No, a channel alone connects nothing |
+
+The **endpoint label** is only that teleporter's own name. It doesn't connect anything.
+
+Nothing else wires endpoints together: no cables, no line of sight, no distance limit.
 
 ## The Default channel
 
@@ -12,7 +22,7 @@ Every endpoint starts on **Default**, which needs no hub and no power. If you ne
 
 ## Naming routes
 
-Press **E** on an endpoint, choose or create a route, and apply. The picker searches as you type, which is what makes a large network usable.
+Press **E** on an endpoint, choose a route from the list or type a new name under **Route name**, and apply. **Apply changes** stays greyed out while the route name or the label is empty. The picker searches as you type, which is what makes a large network usable.
 
 Route names are scoped to their channel, so `overflow` on Default and `overflow` on a hub channel are different routes. Pick names that say what the cargo is or where it goes. `plates-to-sink` beats `route 4` when you come back in a month.
 

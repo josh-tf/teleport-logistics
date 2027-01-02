@@ -890,10 +890,13 @@ TSharedRef<SWidget> UTeleportLogisticsWidget::BuildPanel()
         },
         [this] { return CanApply(); }, true)];
     Footer->AddSlot().FillWidth(1).VAlign(VAlign_Center)[Live(
-        [this] {
+        [this, IsHub] {
             return !Data.ContextAvailable ? LOCTEXT("ConnectingServer", "Connecting to server…")
                    : Pending ? LOCTEXT("Validating", "Validating with server…")
                    : NameTooLong() ? LOCTEXT("NameTooLong", "Names can contain up to 64 characters.")
+                   // Apply stays greyed out without a route, so say what is missing.
+                   : Dirty && !IsHub && RouteField && RouteField->GetText().ToString().TrimStartAndEnd().IsEmpty()
+                       ? LOCTEXT("RouteHint", "Choose a route or enter a new name")
                    : Dirty ? LOCTEXT("Unsaved", "Unsaved changes · Apply to save")
                            : LOCTEXT("NoUnsaved", "No unsaved changes");
         },

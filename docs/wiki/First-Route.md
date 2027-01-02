@@ -22,9 +22,9 @@ The build-menu tiles read `Item (In)` and `Item (Out)`; the same short names app
 
 ## 3. Name the route
 
-Press **E** on the input. Leave the channel as **Default**, type a route name, and apply. Then press **E** on the output and give it the **same** route name.
+Press **E** on the input. Leave the channel as **Default**, type a name under **Route name** at the bottom left, and apply. Then press **E** on the output and give it the **same** route name.
 
-The name is the whole mechanism. Two endpoints on the same channel and route are connected; that is all there is to it. `iron-plates` or `sink-feed` works well. Route names are per channel, so you can reuse a name on a different channel later.
+The route is the connection, and a channel is only a folder of routes, so being on the same channel is not enough: both ends need the same route too. `iron-plates` or `sink-feed` works well. Route names are per channel, so you can reuse a name on a different channel later.
 
 ![The endpoint window with a new route name typed in](images/ui-new-route.png)
 

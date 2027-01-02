@@ -133,6 +133,7 @@ bool FTeleportLogisticsWikiCaptureTest::RunTest(const FString &)
     S.Routes.RemoveAt(0);
     S.Capacity = 256;
     S.ContextLabel = TEXT("Iron Works Loading Bay");
+    Shoot(TEXT("ui-missing-route"), ItemIn, S, [](auto &W) { W.NameField->SetText(INVTEXT("Iron Works Unloading")); });
     Shoot(TEXT("ui-new-route"), ItemIn, S, [](auto &W) { W.RouteField->SetText(INVTEXT("iron-plates")); });
 
     S = Base();
