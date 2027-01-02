@@ -42,6 +42,17 @@ void CollectLayout(const TSharedRef<SWidget> &Widget, const FGeometry &Geometry,
     for (const FArrangedWidget &Child : Children.GetInternalArray())
         CollectLayout(Child.Widget, Child.Geometry, Rects, ScrollCount, Apply);
 }
+bool ShowsText(const TSharedRef<SWidget> &Widget, const FString &Expected)
+{
+    if (Widget->GetTypeAsString() == TEXT("STextBlock") &&
+        StaticCastSharedRef<STextBlock>(Widget)->GetText().ToString() == Expected)
+        return true;
+    FChildren *Children = Widget->GetChildren();
+    for (int32 I = 0; Children && I < Children->Num(); ++I)
+        if (ShowsText(Children->GetChildAt(I), Expected))
+            return true;
+    return false;
+}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTeleportLogisticsUIDesignTest, "TeleportLogistics.Interaction.DesignAndSnapshots",
@@ -193,7 +204,12 @@ bool FTeleportLogisticsUIDesignTest::RunTest(const FString &)
             Widget->SelectedChannel = Copper.Id;
             TestNull(TEXT("Route preview is isolated to the selected channel"), Widget->PreviewRoute());
             Widget->SelectedChannel.Invalidate();
+            const FString MissingRoute = TEXT("Choose a route or enter a new name");
+            Widget->RouteField->SetText(FText::FromString(TEXT(" ")));
+            TestFalse(TEXT("A label without a route cannot be applied"), Widget->CanApply());
+            TestTrue(TEXT("The footer says the route is missing"), ShowsText(Slate, MissingRoute));
             Widget->RouteField->SetText(FText::FromString(TEXT("new_route")));
+            TestFalse(TEXT("The footer stops asking once a route is entered"), ShowsText(Slate, MissingRoute));
         }
         Widget->SearchField->SetText(FText::FromString(TEXT("north")));
         const int32 RowCount = Widget->RoutesBox->NumSlots();

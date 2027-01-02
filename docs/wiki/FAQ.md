@@ -11,6 +11,14 @@ Check, in this order:
 5. **Can the output deliver?** If its buffer is full, the receiving belt cannot keep up. That is a factory problem, not a route problem.
 6. **Fluid route type.** A fluid route carries one fluid at a time; sending a second type does nothing until the route is emptied.
 
+## Why is Apply changes greyed out?
+
+The **Route name** at the bottom left is empty. Choose a route from the list or type a new name. The endpoint label can't be empty either.
+
+## My hub shows no routes
+
+A hub lists the routes on the channel you pick in its window. Teleporters start on Default, so choose the hub's channel on both ends, or pick Default in the hub's window. A route appears once you have applied it on a teleporter. See [Channels and routes](Channels-and-Routes).
+
 ## How do I tell In and Out apart?
 
 They are the same machine with different ends. The In has blue lights and a dish, the Out amber lights and a mast.
